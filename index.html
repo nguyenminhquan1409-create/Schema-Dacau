@@ -1152,6 +1152,10 @@
                   <option value="Sân 4">Sân 4</option>
                   <option value="Sân 5">Sân 5</option>
                   <option value="Sân 6">Sân 6</option>
+                  <option value="Sân 7">Sân 7</option>
+                  <option value="Sân 8">Sân 8</option>
+                  <option value="Sân 9">Sân 9</option>
+                  <option value="Sân 10">Sân 10</option>
                 </select>
               </div>
               <div>
@@ -1203,6 +1207,10 @@
                   <option value="Sân 4">Sân 4</option>
                   <option value="Sân 5">Sân 5</option>
                   <option value="Sân 6">Sân 6</option>
+                  <option value="Sân 7">Sân 7</option>
+                  <option value="Sân 8">Sân 8</option>
+                  <option value="Sân 9">Sân 9</option>
+                  <option value="Sân 10">Sân 10</option>
                 </select>
               </div>
               <div class="sm:col-span-8">
@@ -1331,6 +1339,9 @@
             <button id="openMatchSlipModalBtn" type="button" class="py-1.5 px-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-sm flex items-center gap-1.5 cursor-pointer" title="In phiếu thi đấu viết tay môn Đá Cầu cho trọng tài (tự chọn A5/A4 theo nội dung, tùy chỉnh số hiệp &amp; số điểm)">
               📄 In Phiếu Thi Đấu
             </button>
+            <button id="openRefereeHubModalBtn" type="button" class="py-1.5 px-3.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-xs rounded-xl shadow-sm flex items-center gap-1.5 cursor-pointer" title="Quản lý 10 Sân Trọng Tài, lấy Link bấm điểm điện thoại &amp; Link Bảng Điểm TV">
+              📱 Trọng Tài (10 Sân)
+            </button>
 
 </div>
           </div>
@@ -1437,16 +1448,16 @@
 
   <!-- ================= JAVASCRIPT LOGIC & HỆ THỐNG VƯỢT GIỚI HẠN 100 KẾT NỐI FIREBASE ================= -->
   <script>
-    // ================= CẤU HÌNH FIREBASE (TKD-MYTHUAN) =================
+    // ================= CẤU HÌNH FIREBASE (SCHEMA-7C1F5) =================
     const firebaseConfig = {
-      apiKey: "AIzaSyC3RM3iyHLTxgoSgmbl92uKRqHcr1JFyCA",
-      authDomain: "tkd-mythuan.firebaseapp.com",
-      databaseURL: "https://tkd-mythuan-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "tkd-mythuan",
-      storageBucket: "tkd-mythuan.firebasestorage.app",
-      messagingSenderId: "903899170919",
-      appId: "1:903899170919:web:383cd04f0cd9d085c9acc2",
-      measurementId: "G-EJ7VXXJVHL"
+      apiKey: "AIzaSyDGgau_naxHYnys20cEsbm_KnISnNUisRE",
+      authDomain: "schema-7c1f5.firebaseapp.com",
+      databaseURL: "https://schema-7c1f5-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "schema-7c1f5",
+      storageBucket: "schema-7c1f5.firebasestorage.app",
+      messagingSenderId: "166490635200",
+      appId: "1:166490635200:web:c25d3ff49e36fb1479a625",
+      measurementId: "G-DJGLGFXTNT"
     };
 
     const DB_BASE_URL = (firebaseConfig.databaseURL || '').trim().replace(/\/$/, '');
@@ -1474,6 +1485,15 @@
     if (IS_FIREBASE_CONFIGURED && typeof firebase !== 'undefined') {
       firebase.initializeApp(firebaseConfig);
       db = firebase.database();
+      // Tối ưu 0 kết nối đồng thời ngay từ lúc tải trang cho Link Xem (VĐV/HLV/Phụ huynh) & khi chưa đăng nhập
+      try {
+        const _bootParams = new URLSearchParams(window.location.search);
+        const _isBootPublicView = (_bootParams.get('view') === '1' || _bootParams.get('public') === '1') && Boolean(_bootParams.get('owner'));
+        const _hasBootAuthUser = Boolean(sessionStorage.getItem('nmq_v3_auth_user'));
+        if (_isBootPublicView || !_hasBootAuthUser) {
+          db.goOffline();
+        }
+      } catch (e) {}
     } else {
       db = createOfflineDbStub();
     }
@@ -2900,7 +2920,7 @@
     function getCourtNumber(courtValue) {
       const match = String(courtValue || 'Sân 1').match(/\d+/);
       const parsed = match ? parseInt(match[0], 10) : 1;
-      return Math.min(6, Math.max(1, Number.isFinite(parsed) ? parsed : 1));
+      return Math.min(10, Math.max(1, Number.isFinite(parsed) ? parsed : 1));
     }
 
     // Số sân hiển thị được suy ra từ số sân cao nhất đang được phân cho các nội dung.
@@ -5450,7 +5470,7 @@
       if (!s) return "Sân 1";
       const matchNum = s.match(/\d+/);
       if (matchNum) {
-        const n = Math.min(Math.max(parseInt(matchNum[0], 10), 1), 6);
+        const n = Math.min(Math.max(parseInt(matchNum[0], 10), 1), 10);
         return `Sân ${n}`;
       }
       return "Sân 1";
@@ -6614,31 +6634,27 @@
       return res;
     };
 
-    categoriesRef.on('child_changed', (childSnap) => {
-      const val = childSnap.val();
-      if (val && val.court) {
-        setTimeout(() => pushCourtMatchesToScoreboard(val.court || 'Sân 1'), 200);
-      }
-    });
+    if (!getBtcPublicLinkOwner()) {
+      categoriesRef.on('child_changed', (childSnap) => {
+        if (currentRole === 'viewer') return;
+        const val = childSnap.val();
+        if (val && val.court) {
+          setTimeout(() => pushCourtMatchesToScoreboard(val.court || 'Sân 1'), 200);
+        }
+      });
 
-    attachListenersForAllScoreboards();
+      attachListenersForAllScoreboards();
 
-    fetchFirebaseRest('viho_tournament_v1/scoreboardLinks').then(linksData => {
-      if (linksData) {
-        courtScoreboardUrls = { ...courtScoreboardUrls, ...linksData };
-        attachListenersForAllScoreboards();
-        renderCourtStatusBoard();
-      }
-    }).catch(() => {});
-
-    scoreboardLinksRef.on('value', (snap) => {
-      const val = snap.val();
-      if (val) {
-        courtScoreboardUrls = { ...courtScoreboardUrls, ...val };
-        attachListenersForAllScoreboards();
-        renderCourtStatusBoard();
-      }
-    });
+      scoreboardLinksRef.on('value', (snap) => {
+        if (currentRole === 'viewer') return;
+        const val = snap.val();
+        if (val) {
+          courtScoreboardUrls = { ...courtScoreboardUrls, ...val };
+          attachListenersForAllScoreboards();
+          renderCourtStatusBoard();
+        }
+      });
+    }
 
     const scoreboardLinksModal = document.getElementById('scoreboardLinksModal');
     const scoreboardLinksForm = document.getElementById('scoreboardLinksForm');
@@ -11910,7 +11926,7 @@
     } catch (e) {}
   }
 
-  const LEGACY_ACCOUNTS_SOURCE_URL = 'https://tkd-hoaphu-default-rtdb.asia-southeast1.firebasedatabase.app/nmq_sports_v3/accounts.json';
+  const LEGACY_ACCOUNTS_SOURCE_URL = 'https://tkd-mythuan-default-rtdb.asia-southeast1.firebasedatabase.app/nmq_sports_v3/accounts.json';
   let legacyAccountsCheckedOnce = false;
   let pendingAccountsSeedToNewDb = false;
 
@@ -11927,7 +11943,7 @@
       }
     } catch (e) {}
 
-    // Nếu Firebase mới (tkd-mythuan) chưa có node tài khoản -> kế thừa 1 lần từ nguồn cũ (tkd-hoaphu) hoặc localStorage
+    // Nếu Firebase mới (schema-7c1f5) chưa có node tài khoản -> kế thừa 1 lần từ nguồn cũ (tkd-mythuan) hoặc localStorage
     if (!legacyAccountsCheckedOnce) {
       legacyAccountsCheckedOnce = true;
       let migrated = null;
@@ -11953,7 +11969,7 @@
       }
       pendingAccountsSeedToNewDb = true;
 
-      // Tự động lưu bản sao danh sách tài khoản/mật khẩu sang Firebase mới (tkd-mythuan)
+      // Tự động lưu bản sao danh sách tài khoản/mật khẩu sang Firebase mới (schema-7c1f5)
       try {
         const putRes = await fetch(`${DB_BASE_URL}/${ACCOUNTS_FB_PATH}.json`, {
           method: 'PUT',
@@ -12026,7 +12042,7 @@
     updateConnectionStatusDot(true);
   });
 
-  if (IS_FIREBASE_CONFIGURED) {
+  if (IS_FIREBASE_CONFIGURED && !IS_BTC_PUBLIC_LINK_MODE) {
     db.ref('.info/connected').on('value', (snap) => {
       const connected = Boolean(snap.val());
       // Ở chế độ Viewer dùng REST API thì WebSocket chủ động offline -> xét theo navigator.onLine
@@ -14139,11 +14155,8 @@
   // 9. KHỞI TẠO PHIÊN TÀI KHOẢN & LINK XEM (?view=1&owner=...) KHI TẢI TRANG
   // -----------------------------------------------------------------------
   (async function bootstrapV3AuthAndWorkspace() {
-    if (IS_FIREBASE_CONFIGURED) {
-      await syncAccountsFromCurrentOrLegacyDb();
-    }
-
-    // 1. Ưu tiên Link Xem Trực Tiếp của BTC (?view=1&owner=<tài_khoản>): chỉ xem đúng giải đó & ẩn nút Đăng nhập
+    // 1. Ưu tiên Link Xem Trực Tiếp của BTC (?view=1&owner=<tài_khoản>):
+    // Chạy hoàn toàn bằng REST API (0 kết nối WebSocket) & bỏ qua bước tải danh sách tài khoản không cần thiết
     if (IS_BTC_PUBLIC_LINK_MODE) {
       if (typeof window.__nmqExitTrialRoom === 'function') {
         window.__nmqExitTrialRoom();
@@ -14158,6 +14171,10 @@
       switchWorkspaceToOwner(BTC_PUBLIC_LINK_OWNER, { isViewerLink: true });
       updateConnectionStatusDot();
       return;
+    }
+
+    if (IS_FIREBASE_CONFIGURED) {
+      await syncAccountsFromCurrentOrLegacyDb();
     }
 
     // 2. Nếu đang trong Phòng Dùng Thử 5 phút thì giữ nguyên phiên phòng dùng thử
@@ -16134,7 +16151,7 @@
   }
 
   // Khi kết nối lại Firebase (.info/connected), tự đăng ký lại onDisconnect().remove() + presence ngay
-  if (IS_FIREBASE_CONFIGURED) {
+  if (IS_FIREBASE_CONFIGURED && !getBtcPublicLinkOwner()) {
     db.ref('.info/connected').on('value', (snap) => {
       if (snap.val() === true) {
         const authUser = bridge.getCurrentAuthUser();
@@ -21798,18 +21815,23 @@
 
 
 // =========================================================================
-// BẢN NÂNG CẤP V18:
-// TÍCH HỢP CHỨC NĂNG IN PHIẾU THI ĐẤU VIẾT TAY MÔN ĐÁ CẦU (MẪU V3)
-// - Vị trí 1: Nút "📄 In Phiếu Thi Đấu" cạnh "🖨️ In Sơ Đồ" (in theo vòng / nội dung / chọn trận)
+// BẢN NÂNG CẤP V18.1 (HIỆU CHỈNH ĐẸP CHUẨN IN ẤN BIÊN BẢN ĐÁ CẦU):
+// TÍCH HỢP CHỨC NĂNG IN BIÊN BẢN / PHIẾU THI ĐẤU VIẾT TAY MÔN ĐÁ CẦU
+// - Vị trí 1: Nút "📄 In Phiếu Thi Đấu" cạnh "🖨️ In Sơ Đồ" (in theo vòng / bảng / nội dung)
 // - Vị trí 2: Nút "📄 In Phiếu" trong Modal Chi Tiết Trận Đấu (in nhanh lẻ 1 trận)
-// - Tự động chọn khổ giấy A5 (2 phiếu/tờ A4 đứng cho Đơn & Đôi) hoặc A4 ngang (Đội tuyển 3 / >25đ)
-// - BTC chủ động chọn số hiệp (1 hoặc 3 hiệp) & số điểm từng vòng, tự lưu cấu hình theo vòng
-// - Tự động hiện tên VĐV (Cá nhân) hoặc tên Đơn vị bỏ chữ "Trường" (Đôi/Đội 3) & tự co cỡ chữ
+// - Bố cục chuẩn liên đoàn sắc nét (Inter + tabular-nums, tương thích cả in đen trắng & màu):
+//   + Tiêu đề kèm biểu trưng Quả Cầu Đá & ô TRẬN SỐ nổi bật góc phải
+//   + Bảng thông tin gọn đẹp: NỘI DUNG | LỨA TUỔI | BẢNG | VÒNG | SÂN | Bắt đầu / Kết thúc
+//   + Thẻ danh sách 2 đội cân đối: Xanh vs Đỏ | huy hiệu GẶP chính giữa | SỐ ÁO | VĐV | CT | THAY NGƯỜI (H1–H3)
+//   + 3 thẻ điểm tách rời thoáng dễ viết: TT | P | Đ | P | Đ | P | Đ | GHI CHÚ (Hội ý 1/2, Thẻ phạt ☐V ☐Đ, Điểm kết thúc)
+//   + Hộp KẾT QUẢ có ô ghi tỉ số, dòng Chú thích viết tắt, TP.HCM ngày tháng, 6 ô ký có dòng chấm thẳng hàng
+// - Tự động chọn khổ A4 Đứng (Đội tuyển 3) / A5 Đứng ghép 2 trên A4 Ngang (Đơn/Đôi 3H) / A5 Ngang ghép 2 trên A4 Đứng (Đơn/Đôi 1H)
+// - Cân chỉnh kích thước theo mm đảm bảo vừa khít đúng 1 trang giấy, không tràn trang
 // =========================================================================
 (function applyV18ShuttlecockMatchSlipsPrintSystem() {
-  const SLIP_PRESET_STORAGE_KEY = 'nmq_shuttlecock_slip_round_presets_v1';
+  const SLIP_PRESET_STORAGE_KEY = 'nmq_shuttlecock_slip_round_presets_v2';
 
-  // 1. Style riêng cho Modal chọn in phiếu & bố cục Phiếu Thi Đấu Đá Cầu (đồng bộ chuẩn mẫu v3)
+  // 1. CSS cho Modal cấu hình in phiếu & Biên bản thi đấu chuẩn Đá Cầu (đã cân chỉnh mm chuẩn 1 trang)
   const v18Style = document.createElement('style');
   v18Style.id = 'nmqMatchSlipBaseStyle';
   v18Style.textContent = `
@@ -21819,168 +21841,494 @@
       box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), 0 0 32px rgba(14, 165, 233, 0.16);
     }
 
-    /* CSS Phiếu Thi Đấu Môn Đá Cầu (dùng cho cả Xem trước & In thực tế) */
+    /* Khung tờ giấy in Biên Bản Đá Cầu */
     .slip-sheet-paper {
       background: #ffffff;
-      color: #000000;
+      color: #0f172a;
       font-family: 'Inter', Arial, sans-serif;
       box-sizing: border-box;
       position: relative;
+      font-variant-numeric: tabular-nums;
     }
     .slip-sheet-paper * {
       box-sizing: border-box;
     }
+
+    /* 1 phiếu A4 đứng (chuẩn Đội tuyển 3 hoặc khi ép A4) */
     .slip-sheet-a4-portrait {
-      width: 198mm;
-      min-height: 284mm;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
+      width: 200mm;
       margin: 0 auto;
     }
-    .slip-sheet-a4-landscape {
-      width: 283mm;
-      min-height: 196mm;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
+
+    /* 2 phiếu A5 đứng đặt song song trái-phải trên 1 tờ A4 ngang (Đơn/Đôi đấu 3 hiệp) */
+    .slip-sheet-a4-land-dual {
+      width: 288mm;
+      display: table;
+      table-layout: fixed;
+      border-collapse: collapse;
       margin: 0 auto;
+    }
+    .slip-sheet-a4-land-dual > .slip-slot-half {
+      display: table-cell;
+      vertical-align: top;
+      width: 48.9%;
+    }
+    .slip-sheet-a4-land-dual > .slip-cut-line-v-cell {
+      display: table-cell;
+      vertical-align: middle;
+      text-align: center;
+      width: 2.2%;
+      position: relative;
+    }
+    .slip-cut-v-inner {
+      border-left: 1px dashed #94a3b8;
+      height: 194mm;
+      width: 0;
+      margin: 0 auto;
+      position: relative;
+    }
+    .slip-cut-v-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #ffffff;
+      color: #64748b;
+      font-size: 9px;
+      padding: 2px 0;
+      line-height: 1;
+    }
+
+    /* 2 phiếu A5 ngang xếp trên-dưới trên 1 tờ A4 đứng (Đơn/Đôi đấu 1 hiệp) */
+    .slip-sheet-a4-port-dual {
+      width: 200mm;
+      margin: 0 auto;
+    }
+
+    .slip-cut-line-h {
+      text-align: center;
+      font-family: 'Inter', Arial, sans-serif;
+      font-size: 6.2pt;
+      font-weight: 700;
+      color: #64748b;
+      margin: 2.8mm 0 2.5mm;
+      letter-spacing: 0.4px;
+      border-top: 1px dashed #94a3b8;
+      padding-top: 0.7mm;
+      user-select: none;
     }
 
     .slip-preview-frame {
       background: #ffffff;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
       border-radius: 4px;
-      padding: 6mm;
+      padding: 4.5mm;
       overflow: hidden;
       margin: 0 auto;
+      transform-origin: top center;
     }
     .slip-preview-frame.is-a4-land {
-      width: 295mm;
-      padding: 6mm;
+      width: 297mm;
     }
     .slip-preview-frame.is-a4-port {
       width: 210mm;
-      padding: 6mm;
     }
-
-    .slip-cut-line {
+    .slip-preview-scale-wrap {
       display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 2.5mm 0;
-      color: #64748b;
-      font-size: 8.5px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      user-select: none;
-    }
-    .slip-cut-line::before,
-    .slip-cut-line::after {
-      content: "";
-      flex: 1;
-      border-top: 1px dashed #94a3b8;
+      justify-content: center;
+      overflow: hidden;
     }
 
-    .dc-match-slip {
-      border: 1.5px solid #0f172a;
-      border-radius: 4px;
-      padding: 3.2mm 3.8mm;
+    /* ========== CẤU TRÚC BIÊN BẢN ĐÃ HIỆU CHỈNH ========== */
+    .dc-official-slip {
+      width: 100%;
       background: #ffffff;
       color: #0f172a;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .dc-match-slip.mode-a5 {
-      height: 137.5mm;
-    }
-    .dc-match-slip.mode-a4 {
-      min-height: 192mm;
-      height: 192mm;
-      padding: 5mm 6mm;
+      font-family: 'Inter', Arial, sans-serif;
+      font-variant-numeric: tabular-nums;
     }
 
-    .dc-score-table {
+    /* Tiêu đề giải đấu mang nền & 2 quả cầu đá đồng bộ hoàn toàn với Header phần mềm */
+    .dc-title-banner {
+      position: relative;
+      display: block;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 4px;
+      border: 1px solid rgba(14, 165, 233, 0.35);
+      border-bottom: 1.8px solid #0f172a;
+      background:
+        radial-gradient(ellipse at 10% 50%, rgba(14, 165, 233, 0.16) 0%, rgba(14, 165, 233, 0) 44%),
+        radial-gradient(ellipse at 90% 50%, rgba(249, 115, 22, 0.16) 0%, rgba(249, 115, 22, 0) 44%),
+        linear-gradient(95deg, #e6f4ff 0%, #f5fbff 22%, #ffffff 50%, #fffaf5 78%, #fff0e0 100%) !important;
+      margin-bottom: 1.2mm;
+    }
+    .dc-title-art-left {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 1;
+      pointer-events: none;
+      line-height: 0;
+    }
+    .dc-title-art-right {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 1;
+      pointer-events: none;
+      line-height: 0;
+    }
+    .dc-title-inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+    .dc-title-brand-tbl {
+      display: inline-table;
+      border-collapse: collapse;
+      margin: 0 auto;
+      max-width: 100%;
+    }
+    .dc-title-brand-tbl td {
+      border: 0;
+      padding: 0;
+      vertical-align: middle;
+    }
+    .dc-title-logo-img {
+      width: auto;
+      object-fit: contain;
+      object-position: center;
+      background: transparent;
+      display: block;
+      filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.15));
+    }
+    .dc-meta-matchno-cell {
+      background: #f1f5f9 !important;
+    }
+
+    /* Bảng thông tin trận đấu */
+    .dc-meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      border: 1.2px solid #0f172a;
+      margin-bottom: 1.3mm;
+    }
+    .dc-meta-table td {
+      border: 0.65px solid #475569;
+      padding: 0.6mm 1.2mm;
+      vertical-align: middle;
+      text-align: center;
+    }
+    .dc-meta-lbl {
+      display: block;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.15px;
+      line-height: 1.15;
+      margin-bottom: 0.2mm;
+    }
+    .dc-meta-val {
+      display: block;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    /* Thẻ đối đầu & Danh sách VĐV */
+    .dc-roster-card {
+      width: 100%;
+      border: 1.2px solid #0f172a;
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 1.2mm;
+    }
+    .dc-vs-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      border-bottom: 1px solid #0f172a;
+    }
+    .dc-vs-side-a {
+      width: 47.4%;
+      background: #eff6ff;
+      border-left: 3px solid #1d4ed8;
+      vertical-align: middle;
+      padding: 0.65mm 1.4mm;
+      overflow: hidden;
+    }
+    .dc-vs-center {
+      width: 5.2%;
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 900;
+      text-align: center;
+      vertical-align: middle;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+    .dc-vs-side-b {
+      width: 47.4%;
+      background: #fff1f2;
+      border-right: 3px solid #be123c;
+      vertical-align: middle;
+      padding: 0.65mm 1.4mm;
+      overflow: hidden;
+    }
+    .dc-vs-inner {
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
     }
-    .dc-score-table th,
-    .dc-score-table td {
-      border: 1px solid #1e293b;
+    .dc-vs-inner td {
+      padding: 0;
+      border: 0;
+      vertical-align: middle;
+      overflow: hidden;
+    }
+
+    .dc-roster-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .dc-roster-table th,
+    .dc-roster-table td {
+      border: 0.55px solid #475569;
+      padding: 0;
       text-align: center;
       vertical-align: middle;
-      padding: 0;
+      color: #0f172a;
     }
-    .dc-score-table .dc-side-cell {
-      text-align: left;
-      padding: 1px 4px;
+    .dc-roster-table thead th {
+      background: #f1f5f9;
       font-weight: 800;
+      border-bottom: 0.85px solid #0f172a;
+    }
+    .dc-roster-table .dc-mid {
+      border-right: 1.4px solid #0f172a !important;
+    }
+    .dc-roster-table .dc-sub-ra {
+      border-right: 0.5px dashed #64748b !important;
+    }
+    .dc-roster-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+    .dc-roster-table .dc-reserve-row td {
+      background: #f8fafc;
+    }
+
+    /* Thẻ Bảng Điểm từng Hiệp (tách rời nhau rõ ràng) */
+    .dc-set-card {
+      width: 100%;
+      border: 1.2px solid #0f172a;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .dc-set-hdr-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      background: #f1f5f9;
+      border-bottom: 1px solid #0f172a;
+    }
+    .dc-set-hdr-tbl td {
+      padding: 0;
+      border: 0;
+      vertical-align: middle;
+    }
+    .dc-set-hdr-a {
+      width: 41%;
+      background: #eff6ff;
+      border-left: 2.5px solid #1d4ed8;
+      padding: 0.45mm 1.2mm !important;
+      overflow: hidden;
+    }
+    .dc-set-hdr-mid {
+      width: 18%;
+      text-align: center;
+      padding: 0.4mm 0.4mm !important;
+      white-space: nowrap;
+    }
+    .dc-set-hdr-b {
+      width: 41%;
+      background: #fff1f2;
+      border-right: 2.5px solid #be123c;
+      padding: 0.45mm 1.2mm !important;
+      overflow: hidden;
+    }
+    .dc-set-pill {
+      display: inline-block;
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 900;
+      border-radius: 2px;
+      padding: 0.2mm 1.35mm;
+      letter-spacing: 0.3px;
+      vertical-align: middle;
+    }
+
+    .dc-score-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .dc-score-tbl th,
+    .dc-score-tbl td {
+      border: 0.5px solid #64748b;
+      padding: 0;
+      text-align: center;
+      vertical-align: middle;
+      color: #0f172a;
+    }
+    .dc-score-tbl thead th {
+      background: #f8fafc;
+      font-weight: 800;
+      border-bottom: 0.85px solid #0f172a;
+    }
+    .dc-score-tbl tbody tr:last-child td {
+      border-bottom: 0;
+    }
+    .dc-score-tbl .dc-mid {
+      border-right: 1.4px solid #0f172a !important;
+    }
+    .dc-score-tbl .dc-strip-sep {
+      border-left: 0.9px solid #0f172a !important;
+    }
+    .dc-score-tbl .dc-tt-col {
+      background: #fafafa;
+    }
+    .dc-score-tbl .dc-pt-win {
+      background: #e2e8f0;
+      font-weight: 900;
+      border-top: 0.9px solid #0f172a;
+      border-bottom: 0.9px solid #0f172a;
+    }
+    .dc-score-tbl .dc-pt-max {
+      font-weight: 900;
+      text-decoration: underline;
+    }
+    .dc-score-tbl .dc-pt-swap {
+      background: #fef3c7;
+      font-weight: 900;
+    }
+    .dc-score-tbl .dc-pt-unused {
+      background: #f1f5f9;
+      color: #cbd5e1;
+    }
+    .dc-note-cell {
+      text-align: left !important;
+      vertical-align: middle !important;
+      padding: 0.15mm 1.0mm !important;
+      background: #ffffff;
+      line-height: 1.22;
+    }
+    .dc-note-head {
+      display: block;
+      text-align: center;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: 0.1px;
+      border-bottom: 0.5px solid #cbd5e1;
+      margin-bottom: 0.2mm;
+      padding-bottom: 0.1mm;
+    }
+    .dc-note-end-cell {
+      text-align: center !important;
+      vertical-align: middle !important;
+      background: #f8fafc !important;
+      padding: 0.15mm 0.8mm !important;
+      line-height: 1.2;
+    }
+    .dc-chk-sq {
+      display: inline-block;
+      border: 0.85px solid #0f172a;
+      background: #ffffff;
+      vertical-align: middle;
+      margin-right: 0.5mm;
+    }
+
+    /* Hộp Kết Quả + Dòng chú thích + Ngày tháng + 6 chữ ký */
+    .dc-result-box {
+      width: 100%;
+      border: 1.2px solid #0f172a;
+      border-radius: 2px;
+      background: #f8fafc;
+      display: table;
+      table-layout: fixed;
+      margin-top: 1.2mm;
+    }
+    .dc-result-left {
+      display: table-cell;
+      width: 56%;
+      vertical-align: middle;
+      padding: 0.8mm 1.6mm;
+      white-space: nowrap;
+    }
+    .dc-result-right {
+      display: table-cell;
+      width: 44%;
+      vertical-align: middle;
+      text-align: right;
+      border-left: 0.8px solid #94a3b8;
+      padding: 0.8mm 1.6mm;
       overflow: hidden;
       white-space: nowrap;
     }
+    .dc-score-slot {
+      display: inline-block;
+      border: 0.75px solid #334155;
+      background: #ffffff;
+      border-radius: 2px;
+      text-align: center;
+      font-weight: 700;
+    }
+    .dc-legend-bar {
+      font-style: italic;
+      color: #475569;
+      text-align: center;
+      margin-top: 0.55mm;
+    }
+    .dc-date-line {
+      text-align: right;
+      font-style: italic;
+      font-weight: 600;
+      color: #0f172a;
+      margin-top: 0.45mm;
+      margin-bottom: 0.9mm;
+    }
+    .dc-sign-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .dc-sign-table td {
+      text-align: center;
+      vertical-align: top;
+      padding: 0 0.6mm;
+    }
+    .dc-sign-line {
+      border-bottom: 0.65px dotted #64748b;
+      width: 84%;
+      margin: 0 auto;
+    }
+
     .slip-auto-fit-label {
       display: inline-block;
       white-space: nowrap;
       line-height: 1.15;
       vertical-align: middle;
-    }
-    .dc-score-table .dc-pt-cell {
-      font-weight: 700;
-      color: #0f172a;
-      position: relative;
-      user-select: none;
-    }
-    .dc-score-table .dc-pt-win {
-      background: #e2e8f0 !important;
-      font-weight: 900;
-      border-left: 1.8px solid #0f172a !important;
-      border-right: 1.8px solid #0f172a !important;
-    }
-    .dc-score-table .dc-pt-swap {
-      background: #fef3c7 !important;
-      font-weight: 900;
-    }
-    .dc-swap-mark {
-      display: block;
-      font-size: 7px;
-      line-height: 1;
-      font-weight: 900;
-      color: #92400e;
-    }
-
-    .dc-info-table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-    }
-    .dc-info-table td,
-    .dc-info-table th {
-      border: 1px solid #334155;
-      padding: 3px 6px;
-      vertical-align: top;
-    }
-
-    .dc-chk-box {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border: 1.1px solid #0f172a;
-      vertical-align: -1px;
-      margin-right: 2px;
-      background: #fff;
-    }
-    .dc-match-slip.mode-a4 .dc-chk-box {
-      width: 11px;
-      height: 11px;
-      vertical-align: -1.5px;
-    }
-    .dc-sign-title-wrap {
-      overflow: hidden;
-      width: 100%;
-      padding: 0 2px;
-      text-align: center;
     }
 
     @media print {
@@ -22016,22 +22364,20 @@
         page: nmq_slip_landscape;
       }
       body.slip-printing-mode .slip-sheet-a4-portrait,
-      body.slip-printing-mode .slip-sheet-a4-landscape {
+      body.slip-printing-mode .slip-sheet-a4-port-dual,
+      body.slip-printing-mode .slip-sheet-a4-land-dual {
         width: 100% !important;
         min-height: 0 !important;
       }
-      body.slip-printing-mode .dc-match-slip.mode-a5 {
-        height: 137.5mm !important;
-      }
-      body.slip-printing-mode .dc-match-slip.mode-a4 {
-        height: 192mm !important;
-        min-height: 192mm !important;
+      body.slip-printing-mode .dc-official-slip,
+      body.slip-printing-mode .dc-official-slip * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
     }
   `;
   document.head.appendChild(v18Style);
 
-  // Thẻ <style> động để đặt @page (A4 đứng cho A5, A4 ngang cho A4) chỉ trong lúc in Phiếu Thi Đấu
   let dynamicSlipPageStyle = document.getElementById('nmqMatchSlipDynamicPageStyle');
   if (!dynamicSlipPageStyle) {
     dynamicSlipPageStyle = document.createElement('style');
@@ -22039,7 +22385,7 @@
     document.head.appendChild(dynamicSlipPageStyle);
   }
 
-  // 2. Đồng bộ ẩn/hiện nút "📄 In Phiếu Thi Đấu" theo quyền Viewer/Admin/GV
+  // 2. Đồng bộ ẩn/hiện nút theo quyền Viewer / Admin / GV
   const _v18OrigUpdateViewerLayout = updateViewerControlLayout;
   updateViewerControlLayout = function() {
     _v18OrigUpdateViewerLayout();
@@ -22049,24 +22395,20 @@
     if (slipBtn) slipBtn.classList.toggle('hidden', isViewer);
   };
 
-  // Ẩn/hiện nút "📄 In Phiếu" trong Modal Chi Tiết Trận Đấu mỗi khi mở Modal
   function syncSingleSlipBtnVisibility() {
     const btn = document.getElementById('mdPrintSingleSlipBtn');
     if (!btn) return;
     const current = getActiveCategory();
-    const editable = canEditCategory(current);
-    btn.classList.toggle('hidden', !editable);
+    btn.classList.toggle('hidden', !canEditCategory(current));
   }
   const mdModalEl = document.getElementById('matchDetailModal');
   if (mdModalEl && typeof MutationObserver !== 'undefined') {
     new MutationObserver(() => {
-      if (!mdModalEl.classList.contains('hidden')) {
-        syncSingleSlipBtnVisibility();
-      }
+      if (!mdModalEl.classList.contains('hidden')) syncSingleSlipBtnVisibility();
     }).observe(mdModalEl, { attributes: true, attributeFilter: ['class'] });
   }
 
-  // 3. Helper định dạng Tên Đơn Vị rút gọn (bỏ chữ "Trường") & danh sách VĐV cho từng loại nội dung
+  // 3. Helper xử lý tên đơn vị rút gọn & danh sách VĐV
   function formatSlipShortUnitName(rawUnit) {
     let text = String(rawUnit || '').trim().replace(/\s+/g, ' ');
     if (!text) return '---';
@@ -22082,64 +22424,6 @@
     return compKey === 'team_3_men' || compKey === 'team_3_women';
   }
 
-  function buildSlipSideObject(player, compKey, fallbackLabel = 'Chờ kết quả') {
-    const cfg = COMP_CONFIG_SAFE(compKey);
-    const isValid = Boolean(player && !player.isEmpty && !player.isPlaceholder && isRealDrawParticipant(player));
-    if (!isValid) {
-      const phName = player?.isPlaceholder && player?.name ? player.name : fallbackLabel;
-      return {
-        isTBD: true,
-        seed: player?.seed || '',
-        unit: '',
-        players: [],
-        tbdText: phName,
-        displayLabel: '........................'
-      };
-    }
-
-    const unit = String(player.unit || '').trim();
-    const isSingle = cfg.count === 1;
-    let players = [];
-
-    if (isSingle) {
-      const nm = String(player.name || '').trim() || `VĐV #${player.seed || ''}`;
-      players = [nm];
-    } else {
-      const members = Array.isArray(player.members) ? player.members : [];
-      const filled = members.filter(m => String(m?.name || '').trim() !== '');
-      if (filled.length > 0) {
-        if (cfg.isTeam3) {
-          players = filled.map((m, idx) => `${idx + 1}. ${m.name.trim()}`);
-        } else if (compKey === 'double_mixed') {
-          players = filled.map(m => {
-            const roleTag = (m.role || '').includes('Nữ') ? ' (Nữ)' : ((m.role || '').includes('Nam') ? ' (Nam)' : '');
-            return `${m.name.trim()}${roleTag}`;
-          });
-        } else {
-          players = filled.map(m => m.name.trim());
-        }
-      } else {
-        const splitNames = String(player.name || '').split(/\s*-\s*|\s*,\s*/).map(s => s.trim()).filter(Boolean);
-        players = cfg.isTeam3
-          ? splitNames.map((n, idx) => `${idx + 1}. ${n}`)
-          : (splitNames.length ? splitNames : [`Đội #${player.seed || ''}`]);
-      }
-    }
-
-    const displayLabel = isSingle
-      ? (players[0] || formatSlipShortUnitName(unit))
-      : (unit ? formatSlipShortUnitName(unit) : (players[0] || `Đội #${player.seed || ''}`));
-
-    return {
-      isTBD: false,
-      seed: player.seed || '',
-      unit: unit || '---',
-      players,
-      tbdText: '',
-      displayLabel
-    };
-  }
-
   function COMP_CONFIG_SAFE(rawType) {
     const key = normalizeCompTypeKey(rawType);
     const base = COMP_TYPE_CONFIG[key] || COMP_TYPE_CONFIG.single_men;
@@ -22151,7 +22435,235 @@
     };
   }
 
-  // 4. Thu thập toàn bộ các trận đấu thực tế từ Schema (hỗ trợ cả Loại trực tiếp, Vòng tròn + VCK, Chia bảng A-F + VCK)
+  function buildSlipSideObject(player, compKey, fallbackLabel = 'Chờ kết quả') {
+    const cfg = COMP_CONFIG_SAFE(compKey);
+    const isValid = Boolean(player && !player.isEmpty && !player.isPlaceholder && isRealDrawParticipant(player));
+    if (!isValid) {
+      const phName = player?.isPlaceholder && player?.name ? player.name : fallbackLabel;
+      return {
+        isTBD: true,
+        seed: player?.seed || '',
+        unit: '',
+        shortUnit: '',
+        players: [],
+        tbdText: phName,
+        displayLabel: '........................'
+      };
+    }
+
+    const unit = String(player.unit || '').trim();
+    const shortUnit = unit ? formatSlipShortUnitName(unit) : '';
+    const isSingle = cfg.count === 1;
+    let players = [];
+
+    if (isSingle) {
+      const nm = String(player.name || '').trim() || `VĐV #${player.seed || ''}`;
+      players = [nm];
+    } else {
+      const members = Array.isArray(player.members) ? player.members : [];
+      const filled = members.filter(m => String(m?.name || '').trim() !== '');
+      if (filled.length > 0) {
+        if (compKey === 'double_mixed') {
+          players = filled.map(m => {
+            const roleTag = (m.role || '').includes('Nữ') ? ' (Nữ)' : ((m.role || '').includes('Nam') ? ' (Nam)' : '');
+            return `${m.name.trim()}${roleTag}`;
+          });
+        } else {
+          players = filled.map(m => m.name.trim());
+        }
+      } else {
+        const splitNames = String(player.name || '').split(/\s*-\s*|\s*,\s*/).map(s => s.trim()).filter(Boolean);
+        players = splitNames.length ? splitNames : [`Đội #${player.seed || ''}`];
+      }
+    }
+
+    const displayLabel = isSingle
+      ? (players[0] || shortUnit || '---')
+      : (shortUnit || players[0] || `Đội #${player.seed || ''}`);
+
+    return {
+      isTBD: false,
+      seed: player.seed || '',
+      unit: unit || '---',
+      shortUnit: shortUnit || '---',
+      players,
+      tbdText: '',
+      displayLabel
+    };
+  }
+
+  let _slipArtSeq = 0;
+
+  // Lấy Logo giải đấu hiện tại đang hiển thị trên phần mềm (ưu tiên logo BTC tải lên)
+  function getActiveSlipTournamentLogoSrc() {
+    const bWrap = document.getElementById('bracketLogoWrap');
+    const bImg = document.getElementById('bracketLogoImg');
+    if (bImg && bWrap && !bWrap.classList.contains('hidden')) {
+      const s = (bImg.getAttribute('src') || '').trim();
+      if (s) return s;
+    }
+    const cImg = document.getElementById('customLogoImg');
+    if (cImg && !cImg.classList.contains('hidden')) {
+      const s = (cImg.getAttribute('src') || '').trim();
+      if (s) return s;
+    }
+    try {
+      const cached = (localStorage.getItem(LOCAL_LOGO_CACHE_KEY) || '').trim();
+      if (cached) return cached;
+    } catch (e) {}
+    const dImg = document.getElementById('defaultLogoSvg');
+    return (dImg && dImg.getAttribute('src')) ? dImg.getAttribute('src').trim() : '';
+  }
+
+  // Hai đồ họa Quả Cầu Đá + dải lụa năng lượng + lưới chìm giống hệt Header chính của phần mềm (mã ID riêng cho từng phiếu)
+  function buildSlipShuttlecockBannerArts(artHeightMm) {
+    const u = `sa${++_slipArtSeq}`;
+    const leftSvg = `<svg viewBox="0 0 320 108" style="height:${artHeightMm}mm; width:auto; display:block;" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="scRibbonL1_${u}" x1="0" y1="88" x2="305" y2="14" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#0284c7" stop-opacity="0.34"/>
+          <stop offset="48%" stop-color="#38bdf8" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="scRibbonL2_${u}" x1="0" y1="102" x2="270" y2="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#f97316" stop-opacity="0.28"/>
+          <stop offset="52%" stop-color="#fbbf24" stop-opacity="0.12"/>
+          <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="scArcL_${u}" x1="16" y1="88" x2="178" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#0284c7" stop-opacity="0"/>
+          <stop offset="55%" stop-color="#0ea5e9" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#f97316" stop-opacity="0.88"/>
+        </linearGradient>
+        <linearGradient id="scFeatherBackL_${u}" x1="0" y1="-60" x2="0" y2="-8" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#0284c7"/>
+          <stop offset="55%" stop-color="#7dd3fc"/>
+          <stop offset="100%" stop-color="#e0f2fe"/>
+        </linearGradient>
+        <linearGradient id="scFeatherFrontL_${u}" x1="0" y1="-66" x2="0" y2="-8" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="70%" stop-color="#f0f9ff"/>
+          <stop offset="100%" stop-color="#bae6fd"/>
+        </linearGradient>
+        <linearGradient id="scFeatherAccentL_${u}" x1="0" y1="-64" x2="0" y2="-8" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#f97316"/>
+          <stop offset="42%" stop-color="#fdba74"/>
+          <stop offset="100%" stop-color="#fff7ed"/>
+        </linearGradient>
+        <linearGradient id="scBrassL_${u}" x1="-5" y1="0" x2="5" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#b45309"/>
+          <stop offset="50%" stop-color="#fde68a"/>
+          <stop offset="100%" stop-color="#d97706"/>
+        </linearGradient>
+        <linearGradient id="scNetFadeL_${u}" x1="0" y1="0" x2="115" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#0284c7" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <g stroke="url(#scNetFadeL_${u})" stroke-width="1">
+        <path d="M0 18 L92 18 M0 34 L106 34 M0 50 L114 50 M0 66 L104 66 M0 82 L88 82"/>
+        <path d="M18 8 L6 96 M40 8 L28 96 M62 8 L50 96 M84 8 L72 96"/>
+      </g>
+      <path d="M-10 86 C62 42 152 16 310 18 L310 26 C158 26 70 54 -10 100 Z" fill="url(#scRibbonL1_${u})"/>
+      <path d="M-10 102 C74 68 164 46 276 48 L276 53 C168 52 80 75 -10 110 Z" fill="url(#scRibbonL2_${u})"/>
+      <path d="M18 86 Q88 38 168 44" stroke="url(#scArcL_${u})" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M34 94 Q102 52 164 53" stroke="#0ea5e9" stroke-opacity="0.28" stroke-width="1.3" stroke-linecap="round"/>
+      <g transform="translate(178, 56) rotate(44) scale(0.76)">
+        <path d="M-1.5 -9 C-14 -24 -25 -42 -21 -56 C-15 -62 -6 -44 -2 -26 Z" fill="url(#scFeatherBackL_${u})" stroke="#0284c7" stroke-opacity="0.35" stroke-width="0.7"/>
+        <path d="M1.5 -9 C14 -24 25 -42 21 -56 C15 -62 6 -44 2 -26 Z" fill="url(#scFeatherAccentL_${u})" stroke="#ea580c" stroke-opacity="0.35" stroke-width="0.7"/>
+        <path d="M-1.5 -10 Q-12 -34 -18 -54" stroke="#ffffff" stroke-opacity="0.75" stroke-width="0.9" stroke-linecap="round"/>
+        <path d="M1.5 -10 Q12 -34 18 -54" stroke="#ffffff" stroke-opacity="0.75" stroke-width="0.9" stroke-linecap="round"/>
+        <path d="M-1 -9 C-10 -25 -15 -47 -8 -63 C-1 -66 2 -45 0 -18 Z" fill="url(#scFeatherFrontL_${u})" stroke="#0284c7" stroke-opacity="0.45" stroke-width="0.85"/>
+        <path d="M1 -9 C10 -25 15 -47 8 -63 C1 -66 -2 -45 0 -18 Z" fill="url(#scFeatherFrontL_${u})" stroke="#0ea5e9" stroke-opacity="0.45" stroke-width="0.85"/>
+        <path d="M-0.8 -10 Q-7 -36 -7.5 -61" stroke="#38bdf8" stroke-width="0.95" stroke-linecap="round"/>
+        <path d="M0.8 -10 Q7 -36 7.5 -61" stroke="#fb923c" stroke-width="0.95" stroke-linecap="round"/>
+        <path d="M-4.2 -10 L-4.2 1 A4.2 1.6 0 0 0 4.2 1 L4.2 -10 Z" fill="url(#scBrassL_${u})"/>
+        <ellipse cx="0" cy="-10" rx="4.2" ry="1.3" fill="#fef3c7" stroke="#d97706" stroke-width="0.6"/>
+        <path d="M-15 7.5 L-15 11 A15 4.2 0 0 0 15 11 L15 7.5 Z" fill="#0f172a"/>
+        <ellipse cx="0" cy="7.5" rx="15" ry="4.2" fill="#1e293b"/>
+        <path d="M-14 4 L-14 7.2 A14 3.9 0 0 0 14 7.2 L14 4 Z" fill="#cbd5e1"/>
+        <ellipse cx="0" cy="4" rx="14" ry="3.9" fill="#f8fafc" stroke="#94a3b8" stroke-width="0.5"/>
+        <path d="M-12.5 0.6 L-12.5 3.6 A12.5 3.5 0 0 0 12.5 3.6 L12.5 0.6 Z" fill="#dc2626"/>
+        <ellipse cx="0" cy="0.6" rx="12.5" ry="3.5" fill="#ef4444"/>
+        <ellipse cx="0" cy="0.6" rx="5.2" ry="1.6" fill="#fef08a" fill-opacity="0.7"/>
+      </g>
+    </svg>`;
+
+    const rightSvg = `<svg viewBox="0 0 320 108" style="height:${artHeightMm}mm; width:auto; display:block;" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="scRibbonR1_${u}" x1="320" y1="88" x2="15" y2="14" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#f97316" stop-opacity="0.34"/>
+          <stop offset="48%" stop-color="#fbbf24" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="scRibbonR2_${u}" x1="320" y1="102" x2="50" y2="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#0284c7" stop-opacity="0.28"/>
+          <stop offset="52%" stop-color="#38bdf8" stop-opacity="0.12"/>
+          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="scArcR_${u}" x1="304" y1="88" x2="142" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#ea580c" stop-opacity="0"/>
+          <stop offset="55%" stop-color="#f97316" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.88"/>
+        </linearGradient>
+        <linearGradient id="scNetFadeR_${u}" x1="320" y1="0" x2="205" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#ea580c" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#ea580c" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="scFeatherBackR_${u}" x1="0" y1="-60" x2="0" y2="-8" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#0284c7"/>
+          <stop offset="55%" stop-color="#7dd3fc"/>
+          <stop offset="100%" stop-color="#e0f2fe"/>
+        </linearGradient>
+        <linearGradient id="scFeatherFrontR_${u}" x1="0" y1="-66" x2="0" y2="-8" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="70%" stop-color="#f0f9ff"/>
+          <stop offset="100%" stop-color="#bae6fd"/>
+        </linearGradient>
+        <linearGradient id="scFeatherAccentR_${u}" x1="0" y1="-64" x2="0" y2="-8" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#f97316"/>
+          <stop offset="42%" stop-color="#fdba74"/>
+          <stop offset="100%" stop-color="#fff7ed"/>
+        </linearGradient>
+        <linearGradient id="scBrassR_${u}" x1="-5" y1="0" x2="5" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#b45309"/>
+          <stop offset="50%" stop-color="#fde68a"/>
+          <stop offset="100%" stop-color="#d97706"/>
+        </linearGradient>
+      </defs>
+      <g stroke="url(#scNetFadeR_${u})" stroke-width="1">
+        <path d="M320 18 L228 18 M320 34 L214 34 M320 50 L206 50 M320 66 L216 66 M320 82 L232 82"/>
+        <path d="M302 8 L314 96 M280 8 L292 96 M258 8 L270 96 M236 8 L248 96"/>
+      </g>
+      <path d="M330 86 C258 42 168 16 10 18 L10 26 C162 26 250 54 330 100 Z" fill="url(#scRibbonR1_${u})"/>
+      <path d="M330 102 C246 68 156 46 44 48 L44 53 C152 52 240 75 330 110 Z" fill="url(#scRibbonR2_${u})"/>
+      <path d="M302 86 Q232 38 152 44" stroke="url(#scArcR_${u})" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M286 94 Q218 52 156 53" stroke="#f97316" stroke-opacity="0.28" stroke-width="1.3" stroke-linecap="round"/>
+      <g transform="translate(142, 56) rotate(-44) scale(0.76)">
+        <path d="M-1.5 -9 C-14 -24 -25 -42 -21 -56 C-15 -62 -6 -44 -2 -26 Z" fill="url(#scFeatherAccentR_${u})" stroke="#ea580c" stroke-opacity="0.35" stroke-width="0.7"/>
+        <path d="M1.5 -9 C14 -24 25 -42 21 -56 C15 -62 6 -44 2 -26 Z" fill="url(#scFeatherBackR_${u})" stroke="#0284c7" stroke-opacity="0.35" stroke-width="0.7"/>
+        <path d="M-1.5 -10 Q-12 -34 -18 -54" stroke="#ffffff" stroke-opacity="0.75" stroke-width="0.9" stroke-linecap="round"/>
+        <path d="M1.5 -10 Q12 -34 18 -54" stroke="#ffffff" stroke-opacity="0.75" stroke-width="0.9" stroke-linecap="round"/>
+        <path d="M-1 -9 C-10 -25 -15 -47 -8 -63 C-1 -66 2 -45 0 -18 Z" fill="url(#scFeatherFrontR_${u})" stroke="#ea580c" stroke-opacity="0.45" stroke-width="0.85"/>
+        <path d="M1 -9 C10 -25 15 -47 8 -63 C1 -66 -2 -45 0 -18 Z" fill="url(#scFeatherFrontR_${u})" stroke="#0284c7" stroke-opacity="0.45" stroke-width="0.85"/>
+        <path d="M-0.8 -10 Q-7 -36 -7.5 -61" stroke="#fb923c" stroke-width="0.95" stroke-linecap="round"/>
+        <path d="M0.8 -10 Q7 -36 7.5 -61" stroke="#38bdf8" stroke-width="0.95" stroke-linecap="round"/>
+        <path d="M-4.2 -10 L-4.2 1 A4.2 1.6 0 0 0 4.2 1 L4.2 -10 Z" fill="url(#scBrassR_${u})"/>
+        <ellipse cx="0" cy="-10" rx="4.2" ry="1.3" fill="#fef3c7" stroke="#d97706" stroke-width="0.6"/>
+        <path d="M-15 7.5 L-15 11 A15 4.2 0 0 0 15 11 L15 7.5 Z" fill="#0f172a"/>
+        <ellipse cx="0" cy="7.5" rx="15" ry="4.2" fill="#1e293b"/>
+        <path d="M-14 4 L-14 7.2 A14 3.9 0 0 0 14 7.2 L14 4 Z" fill="#cbd5e1"/>
+        <ellipse cx="0" cy="4" rx="14" ry="3.9" fill="#f8fafc" stroke="#94a3b8" stroke-width="0.5"/>
+        <path d="M-12.5 0.6 L-12.5 3.6 A12.5 3.5 0 0 0 12.5 3.6 L12.5 0.6 Z" fill="#dc2626"/>
+        <ellipse cx="0" cy="0.6" rx="12.5" ry="3.5" fill="#ef4444"/>
+        <ellipse cx="0" cy="0.6" rx="5.2" ry="1.6" fill="#fef08a" fill-opacity="0.7"/>
+      </g>
+    </svg>`;
+
+    return { leftSvg, rightSvg };
+  }
+
+  // 4. Thu thập toàn bộ các trận từ Schema (Loại trực tiếp, Vòng tròn + VCK, Chia bảng A-F + VCK)
   function collectCategoryMatchesForSlips(cat) {
     if (!cat || !cat.isBracketVisible) return [];
     const compKey = normalizeCompTypeKey(cat.compType);
@@ -22163,7 +22675,7 @@
     const fmt = cat.format || 'elimination';
     const items = [];
 
-    const pushMatch = ({ matchId, roundName, roundBucket, matchNoFallback, p1, p2, isBye, winnerPos }) => {
+    const pushMatch = ({ matchId, groupLabel = '', roundShortName = '', roundName, roundBucket, matchNoFallback, p1, p2, isBye, winnerPos }) => {
       const sideA = buildSlipSideObject(p1, compKey, 'Chờ kết quả');
       const sideB = buildSlipSideObject(p2, compKey, 'Chờ kết quả');
       const scheduledNo = matchNumbers[matchId];
@@ -22180,7 +22692,10 @@
         compLabel: cfg.label,
         isTeam3: cfg.isTeam3,
         isSingle: cfg.count === 1,
+        playerCount: cfg.count,
         court,
+        groupLabel,
+        roundShortName: roundShortName || roundName,
         roundName,
         roundBucket,
         matchNo: matchNoStr,
@@ -22204,6 +22719,8 @@
           (rd.matches || []).forEach((m, mIdx) => {
             pushMatch({
               matchId: m.id,
+              groupLabel: 'Vòng tròn',
+              roundShortName: `Vòng ${rIdx + 1}`,
               roundName: `Vòng Tròn - Vòng ${rIdx + 1}`,
               roundBucket: 'Vòng Tròn / Vòng Bảng',
               matchNoFallback: `VT${rIdx + 1}.${mIdx + 1}`,
@@ -22219,10 +22736,12 @@
       if (rrFull?.hasFinals && rrFull.finalsKnockout?.rounds) {
         const koRounds = rrFull.finalsKnockout.rounds;
         koRounds.forEach((rd, rIdx) => {
-          rd.forEach((m, mIdx) => {
+          rd.forEach((m) => {
             const rLabel = m.isThirdPlace ? 'Tranh Hạng 3' : getRoundTitle(rIdx, koRounds.length);
             pushMatch({
               matchId: m.id,
+              groupLabel: 'VCK',
+              roundShortName: rLabel,
               roundName: `VCK - ${rLabel}`,
               roundBucket: rLabel,
               matchNoFallback: '',
@@ -22238,6 +22757,8 @@
           (rd.matches || []).forEach((m, mIdx) => {
             pushMatch({
               matchId: m.id,
+              groupLabel: 'VCK',
+              roundShortName: `Vòng ${rIdx + 1}`,
               roundName: `VCK Vòng Tròn - Vòng ${rIdx + 1}`,
               roundBucket: 'VCK Vòng Tròn',
               matchNoFallback: `CK${rIdx + 1}.${mIdx + 1}`,
@@ -22256,6 +22777,8 @@
           (rd.matches || []).forEach((m, mIdx) => {
             pushMatch({
               matchId: m.id,
+              groupLabel: g.letter,
+              roundShortName: `Vòng ${rIdx + 1}`,
               roundName: `Bảng ${g.letter} - Vòng ${rIdx + 1}`,
               roundBucket: 'Vòng Bảng',
               matchNoFallback: `${g.letter}${rIdx + 1}.${mIdx + 1}`,
@@ -22271,10 +22794,12 @@
       if (gs.finalsKnockout?.rounds) {
         const koRounds = gs.finalsKnockout.rounds;
         koRounds.forEach((rd, rIdx) => {
-          rd.forEach((m, mIdx) => {
+          rd.forEach((m) => {
             const rLabel = m.isThirdPlace ? 'Tranh Hạng 3' : getRoundTitle(rIdx, koRounds.length);
             pushMatch({
               matchId: m.id,
+              groupLabel: 'VCK',
+              roundShortName: rLabel,
               roundName: `VCK - ${rLabel}`,
               roundBucket: rLabel,
               matchNoFallback: '',
@@ -22290,6 +22815,8 @@
           (rd.matches || []).forEach((m, mIdx) => {
             pushMatch({
               matchId: m.id,
+              groupLabel: 'VCK',
+              roundShortName: `Vòng ${rIdx + 1}`,
               roundName: `VCK Vòng Tròn - Vòng ${rIdx + 1}`,
               roundBucket: 'VCK Vòng Tròn',
               matchNoFallback: `CK${rIdx + 1}.${mIdx + 1}`,
@@ -22302,14 +22829,15 @@
         });
       }
     } else {
-      // Loại trực tiếp (elimination)
       const br = calculateCategoryBracket(cat);
       const totalRounds = br.rounds.length;
       br.rounds.forEach((rd, rIdx) => {
-        rd.forEach((m, mIdx) => {
+        rd.forEach((m) => {
           const rLabel = m.isThirdPlace ? 'Tranh Hạng 3' : getRoundTitle(rIdx, totalRounds);
           pushMatch({
             matchId: m.id,
+            groupLabel: '',
+            roundShortName: rLabel,
             roundName: rLabel,
             roundBucket: rLabel,
             matchNoFallback: '',
@@ -22325,7 +22853,7 @@
     return items;
   }
 
-  // 5. Lưu & đọc cấu hình số hiệp / số điểm theo từng vòng đấu trong localStorage
+  // 5. Ghi nhớ cấu hình số hiệp & số điểm theo từng vòng
   function loadRoundPresetsMap() {
     try {
       return JSON.parse(localStorage.getItem(SLIP_PRESET_STORAGE_KEY) || '{}') || {};
@@ -22351,312 +22879,471 @@
     } catch (e) {}
   }
 
-  // 6. Dựng HTML của 1 Phiếu Thi Đấu Đá Cầu (đồng bộ 100% mẫu v3 đã chốt)
-  function resolveSlipPaperSize(matchItem, paperMode, maxPointsOverall) {
-    if (paperMode === 'a4') return 'a4';
-    if (paperMode === 'a5') return 'a5';
-    if (matchItem.isTeam3) return 'a4';
-    if (maxPointsOverall > 25) return 'a4';
-    return 'a5';
+  // 6. Tự động quyết định layout giấy theo nội dung & số hiệp
+  function resolveSlipLayoutMode(matchItem, cfg) {
+    if (cfg.paperMode === 'a4') return 'a4_port';
+    if (cfg.paperMode === 'a5') {
+      return cfg.setsCount === 1 ? 'a5_land_dual' : 'a5_port_dual';
+    }
+    if (matchItem.isTeam3) return 'a4_port';
+    return cfg.setsCount === 1 ? 'a5_land_dual' : 'a5_port_dual';
   }
 
-  function buildSlipSetTableHtml({ setLabel, winPts, maxPts, swapPts, showSubCol, isA4, compactHeight, labelA, labelB, sideColTitle }) {
-    const cols = [];
-    for (let i = 1; i <= maxPts; i++) cols.push(i);
+  // Format dòng ngày tháng chuẩn góc phải dưới: "TP.HCM, ngày ... tháng ... năm 2026"
+  function formatOfficialDateLine(rawDate, placeName) {
+    const place = (placeName || 'TP.HCM').trim();
+    const curYear = new Date().getFullYear() || 2026;
+    const raw = String(rawDate || '').trim();
+    if (!raw) {
+      return `${escapeHtml(place)}, ngày ....... tháng ....... năm ${curYear}`;
+    }
+    const m = raw.match(/^(\d{1,2})[\/\-\.](\d{1,2})(?:[\/\-\.](\d{2,4}))?$/);
+    if (m) {
+      const dd = m[1].padStart(2, '0');
+      const mm = m[2].padStart(2, '0');
+      const yy = m[3] ? (m[3].length === 2 ? `20${m[3]}` : m[3]) : String(curYear);
+      return `${escapeHtml(place)}, ngày ${dd} tháng ${mm} năm ${yy}`;
+    }
+    return `${escapeHtml(place)}, ngày ${escapeHtml(raw)}`;
+  }
 
-    const cellHeight = isA4
-      ? (compactHeight ? '22px' : '26px')
-      : (compactHeight ? '17px' : '21px');
-    const numFont = isA4
-      ? (maxPts > 25 ? '9.5px' : '10.5px')
-      : (maxPts > 22 ? '7.3px' : '8.2px');
+  // Bảng thông số kích thước chuẩn đã kiểm chứng vừa khít 1 trang bằng mm/pt
+  const SLIP_SCALE_PRESETS = {
+    a4_port: {
+      bannerH: '13.2mm', artH: 13.0, logoH: '10.0mm', logoGap: '2.4mm', bannerPadX: '25mm',
+      tSub: '7.2pt', tMain: '11.0pt', mnVal: '9.0pt',
+      mLbl: '4.9pt', mVal: '7.1pt', mTime: '6.0pt',
+      vsFs: '7.0pt', vsChk: '5.3pt', vsBox: '1.95mm', vsGapFs: '5.8pt',
+      rTh: '5.5pt', rTd: '6.7pt', rH: '4.05mm', rThH: '3.05mm',
+      setGap: '1.45mm', setPill: '6.5pt', setTm: '6.3pt', setP: '5.1pt',
+      scTh: '5.5pt', scThH: '3.2mm', scTd: '6.6pt', scH: '3.24mm',
+      noteH: '4.8pt', noteT: '5.0pt',
+      resFs: '6.3pt', resSlotP: '0.28mm 1.6mm', resW: '6.1pt',
+      legFs: '5.0pt', dateFs: '6.5pt', sgFs: '5.7pt', sgSub: '4.9pt', sgH: '10.2mm',
+      fitTitleMax: 9.6, fitTitleMin: 6.2, fitVsMax: 9.2, fitVsMin: 6.0, fitRMax: 8.8, fitRMin: 5.8, fitSetMax: 8.4, fitSetMin: 5.6, fitWinMax: 8.2, fitWinMin: 5.6
+    },
+    a5_port_dual: {
+      bannerH: '9.2mm', artH: 9.0, logoH: '6.8mm', logoGap: '1.5mm', bannerPadX: '17mm',
+      tSub: '4.8pt', tMain: '7.1pt', mnVal: '6.4pt',
+      mLbl: '3.6pt', mVal: '4.9pt', mTime: '4.2pt',
+      vsFs: '4.8pt', vsChk: '3.8pt', vsBox: '1.3mm', vsGapFs: '4.1pt',
+      rTh: '3.9pt', rTd: '4.7pt', rH: '3.0mm', rThH: '2.25mm',
+      setGap: '0.95mm', setPill: '4.5pt', setTm: '4.5pt', setP: '3.7pt',
+      scTh: '3.9pt', scThH: '2.35mm', scTd: '4.6pt', scH: '2.34mm',
+      noteH: '3.35pt', noteT: '3.55pt',
+      resFs: '4.4pt', resSlotP: '0.16mm 0.75mm', resW: '4.3pt',
+      legFs: '3.55pt', dateFs: '4.6pt', sgFs: '3.9pt', sgSub: '3.4pt', sgH: '6.2mm',
+      fitTitleMax: 6.4, fitTitleMin: 4.4, fitVsMax: 6.4, fitVsMin: 4.4, fitRMax: 6.2, fitRMin: 4.4, fitSetMax: 6.0, fitSetMin: 4.3, fitWinMax: 5.8, fitWinMin: 4.2
+    },
+    a5_land_dual: {
+      bannerH: '11.2mm', artH: 11.0, logoH: '8.4mm', logoGap: '2.0mm', bannerPadX: '22mm',
+      tSub: '6.2pt', tMain: '9.4pt', mnVal: '8.0pt',
+      mLbl: '4.5pt', mVal: '6.5pt', mTime: '5.3pt',
+      vsFs: '6.4pt', vsChk: '5.0pt', vsBox: '1.7mm', vsGapFs: '5.4pt',
+      rTh: '5.2pt', rTd: '6.2pt', rH: '3.9mm', rThH: '3.0mm',
+      setGap: '1.3mm', setPill: '6.0pt', setTm: '5.8pt', setP: '4.8pt',
+      scTh: '5.3pt', scThH: '3.2mm', scTd: '6.3pt', scH: '3.22mm',
+      noteH: '4.6pt', noteT: '4.9pt',
+      resFs: '5.8pt', resSlotP: '0.22mm 1.4mm', resW: '5.6pt',
+      legFs: '4.6pt', dateFs: '5.9pt', sgFs: '5.2pt', sgSub: '4.4pt', sgH: '7.6mm',
+      fitTitleMax: 8.2, fitTitleMin: 5.6, fitVsMax: 8.4, fitVsMin: 5.6, fitRMax: 8.2, fitRMin: 5.5, fitSetMax: 7.8, fitSetMin: 5.3, fitWinMax: 7.5, fitWinMin: 5.2
+    }
+  };
 
-    const sideColW = isA4 ? '148px' : '107px';
-    const serveColW = isA4 ? '34px' : '26px';
-    const toColW = isA4 ? '44px' : '31px';
-    const subColW = isA4 ? '48px' : '34px';
-    const cardColW = isA4 ? '40px' : '27px';
-    const totalColW = isA4 ? '42px' : '31px';
+  // Dựng thẻ Bảng Điểm dọc của 1 HIỆP
+  function buildOfficialSetCardHtml({ setTitle, winPts, maxPts, swapPts, labelA, labelB, layoutMode }) {
+    const S = SLIP_SCALE_PRESETS[layoutMode] || SLIP_SCALE_PRESETS.a4_port;
+    const chk = `<span class="dc-chk-sq" style="width:${S.vsBox}; height:${S.vsBox};"></span>`;
 
-    const maxLabelPx = isA4 ? 10.5 : 8.5;
-    const minLabelPx = isA4 ? 7.0 : 5.5;
+    // Tối thiểu 11 hàng/cột (0..10 | 11..21 | 22..30+); tự tăng nếu tối đa > 32
+    const rowsPerCol = Math.max(11, Math.ceil((maxPts + 1) / 3));
+    const endRowSpan = Math.max(2, rowsPerCol - 9);
 
-    const buildPointCells = () => cols.map(n => {
-      const isWin = n === winPts;
-      const isSwap = swapPts > 0 && n === swapPts;
-      const cls = isWin ? 'dc-pt-cell dc-pt-win' : (isSwap ? 'dc-pt-cell dc-pt-swap' : 'dc-pt-cell');
-      return `<td class="${cls}" style="height:${cellHeight}; font-size:${numFont};">${n}${isSwap ? '<span class="dc-swap-mark">⇄</span>' : ''}</td>`;
-    }).join('');
+    const renderPointVal = (val) => {
+      if (val > maxPts) return { cls: 'dc-pt-unused', html: '' };
+      const clsList = [];
+      if (val === winPts) clsList.push('dc-pt-win');
+      else if (swapPts > 0 && val === swapPts) clsList.push('dc-pt-swap');
+      if (val === maxPts && maxPts > winPts) clsList.push('dc-pt-max');
+      const swapTag = (swapPts > 0 && val === swapPts)
+        ? `<span style="font-size:${S.legFs}; color:#92400e;">⇄</span>`
+        : '';
+      return { cls: clsList.join(' '), html: `${val}${swapTag}` };
+    };
 
-    const swapBadge = swapPts > 0
-      ? `<span style="margin-left:6px; padding:1px 6px; border-radius:4px; background:#fef3c7; border:1px solid #fbbf24; color:#78350f; font-weight:900; font-size:${isA4 ? '9.5px' : '8px'};">⇄ Đổi sân tại điểm ${swapPts}</span>`
-      : '';
+    const renderNoteCellForRow = (rowIdx, isLeftHalf) => {
+      const midCls = isLeftHalf ? ' dc-mid' : '';
+      if (rowIdx === 0) {
+        return `<td rowspan="3" class="dc-note-cell${midCls}" style="font-size:${S.noteH};">
+          <span class="dc-note-head" style="font-size:${S.noteT};">HỘI Ý LẦN 1</span>
+          <div>Điểm: <span style="color:#64748b;">..........</span></div>
+          <div>Giờ: <span style="color:#64748b;">...h...</span></div>
+        </td>`;
+      }
+      if (rowIdx === 3) {
+        return `<td rowspan="3" class="dc-note-cell${midCls}" style="font-size:${S.noteH};">
+          <span class="dc-note-head" style="font-size:${S.noteT};">HỘI Ý LẦN 2</span>
+          <div>Điểm: <span style="color:#64748b;">..........</span></div>
+          <div>Giờ: <span style="color:#64748b;">...h...</span></div>
+        </td>`;
+      }
+      if (rowIdx === 6) {
+        return `<td rowspan="3" class="dc-note-cell${midCls}" style="font-size:${S.noteH};">
+          <span class="dc-note-head" style="font-size:${S.noteT};">THẺ PHẠT</span>
+          <div>Số áo: <span style="color:#64748b;">...</span> ${chk}V ${chk}Đ</div>
+          <div>Điểm: <span style="color:#64748b;">..........</span></div>
+        </td>`;
+      }
+      if (rowIdx === 9) {
+        return `<td rowspan="${endRowSpan}" class="dc-note-end-cell${midCls}" style="font-size:${S.noteT};">
+          <div style="font-weight:800;">ĐIỂM KẾT THÚC</div>
+          <div style="margin-top:0.25mm; font-weight:700; color:#64748b;">..........</div>
+        </td>`;
+      }
+      return '';
+    };
+
+    let rowsHtml = '';
+    for (let r = 0; r < rowsPerCol; r++) {
+      const p1 = renderPointVal(r);
+      const p2 = renderPointVal(r + rowsPerCol);
+      const p3 = renderPointVal(r + rowsPerCol * 2);
+
+      rowsHtml += `
+        <tr style="height:${S.scH}; font-size:${S.scTd};">
+          <td class="dc-tt-col"></td><td></td><td class="${p1.cls}">${p1.html}</td>
+          <td class="dc-strip-sep"></td><td class="${p2.cls}">${p2.html}</td>
+          <td class="dc-strip-sep"></td><td class="${p3.cls}">${p3.html}</td>
+          ${renderNoteCellForRow(r, true)}
+          <td class="dc-tt-col"></td><td></td><td class="${p1.cls}">${p1.html}</td>
+          <td class="dc-strip-sep"></td><td class="${p2.cls}">${p2.html}</td>
+          <td class="dc-strip-sep"></td><td class="${p3.cls}">${p3.html}</td>
+          ${renderNoteCellForRow(r, false)}
+        </tr>
+      `;
+    }
 
     return `
-      <div style="margin-bottom:${isA4 ? '6px' : '3.5px'};">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:2px; font-size:${isA4 ? '10.5px' : '8.5px'};">
-          <div style="font-weight:900; text-transform:uppercase; color:#0f172a; display:flex; align-items:center; flex-wrap:wrap;">
-            <span>${escapeHtml(setLabel)}</span>
-            <span style="font-weight:600; color:#475569; text-transform:none; margin-left:6px;">(${winPts} điểm thắng${maxPts > winPts ? `, tối đa ${maxPts}` : ''})</span>
-            ${swapBadge}
-          </div>
-          <div style="color:#334155; font-weight:600; white-space:nowrap; font-size:${isA4 ? '10px' : '8px'};">
-            Giờ: ____:____ – ____:____
-          </div>
-        </div>
-
-        <table class="dc-score-table">
+      <div class="dc-set-card" style="margin-top:${S.setGap};">
+        <table class="dc-set-hdr-tbl">
+          <tr>
+            <td class="dc-set-hdr-a">
+              <table class="dc-vs-inner"><tr>
+                <td style="width:78%; text-align:left; font-size:${S.setTm}; font-weight:800; white-space:nowrap;">
+                  <span class="slip-auto-fit-label" data-max-px="${S.fitSetMax}" data-min-px="${S.fitSetMin}" data-align="left">${escapeHtml(labelA)}</span>
+                </td>
+                <td style="width:22%; text-align:right; font-size:${S.setP}; font-weight:700; color:#334155; white-space:nowrap;">${chk}Phát</td>
+              </tr></table>
+            </td>
+            <td class="dc-set-hdr-mid">
+              <span class="dc-set-pill" style="font-size:${S.setPill};">${escapeHtml(setTitle)}</span>
+            </td>
+            <td class="dc-set-hdr-b">
+              <table class="dc-vs-inner"><tr>
+                <td style="width:22%; text-align:left; font-size:${S.setP}; font-weight:700; color:#334155; white-space:nowrap;">Phát ${chk}</td>
+                <td style="width:78%; text-align:right; font-size:${S.setTm}; font-weight:800; white-space:nowrap;">
+                  <span class="slip-auto-fit-label" data-max-px="${S.fitSetMax}" data-min-px="${S.fitSetMin}" data-align="right">${escapeHtml(labelB)}</span>
+                </td>
+              </tr></table>
+            </td>
+          </tr>
+        </table>
+        <table class="dc-score-tbl">
+          <colgroup>
+            <col style="width:3.8%;" /><col style="width:3.6%;" /><col style="width:4.6%;" />
+            <col style="width:3.6%;" /><col style="width:4.6%;" />
+            <col style="width:3.6%;" /><col style="width:4.6%;" />
+            <col style="width:21.6%;" />
+            <col style="width:3.8%;" /><col style="width:3.6%;" /><col style="width:4.6%;" />
+            <col style="width:3.6%;" /><col style="width:4.6%;" />
+            <col style="width:3.6%;" /><col style="width:4.6%;" />
+            <col style="width:21.6%;" />
+          </colgroup>
           <thead>
-            <tr style="background:#f1f5f9; font-size:${isA4 ? '8.8px' : '7.2px'}; font-weight:800; color:#0f172a;">
-              <th style="width:${sideColW}; height:${isA4 ? '21px' : '18px'};">${escapeHtml(sideColTitle)}</th>
-              <th style="width:${serveColW}; font-size:${isA4 ? '7px' : '5.5px'}; line-height:1.1; padding:1.5px 1px; letter-spacing:-0.15px;">PHÁT<br>CẦU</th>
-              <th colspan="${maxPts}">DIỄN BIẾN ĐIỂM SỐ (GẠCH CHÉO / TỪNG ĐIỂM)</th>
-              <th style="width:${toColW};">HỘI Ý</th>
-              ${showSubCol ? `<th style="width:${subColW};">THAY</th>` : ''}
-              <th style="width:${cardColW};">THẺ</th>
-              <th style="width:${totalColW};">ĐIỂM</th>
+            <tr style="font-size:${S.scTh}; height:${S.scThH};">
+              <th>TT</th><th>P</th><th>Đ</th><th class="dc-strip-sep">P</th><th>Đ</th><th class="dc-strip-sep">P</th><th>Đ</th><th class="dc-mid">GHI CHÚ</th>
+              <th>TT</th><th>P</th><th>Đ</th><th class="dc-strip-sep">P</th><th>Đ</th><th class="dc-strip-sep">P</th><th>Đ</th><th>GHI CHÚ</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td class="dc-side-cell" style="height:${cellHeight}; background:#eff6ff;">
-                <span class="slip-auto-fit-label" data-max-px="${maxLabelPx}" data-min-px="${minLabelPx}" data-align="left" style="font-size:${maxLabelPx}px;">${escapeHtml(labelA)}</span>
-              </td>
-              <td><span class="dc-chk-box" style="margin-right:0;"></span></td>
-              ${buildPointCells()}
-              <td style="font-size:${isA4 ? '9px' : '7.5px'};"><span class="dc-chk-box"></span><span class="dc-chk-box"></span></td>
-              ${showSubCol ? `<td style="font-size:${isA4 ? '9px' : '7.5px'};"><span class="dc-chk-box"></span><span class="dc-chk-box"></span><span class="dc-chk-box"></span></td>` : ''}
-              <td style="font-size:${isA4 ? '8.5px' : '7px'}; color:#64748b;">V / Đ</td>
-              <td style="font-weight:900; background:#f8fafc;"></td>
-            </tr>
-            <tr>
-              <td class="dc-side-cell" style="height:${cellHeight}; background:#fef2f2;">
-                <span class="slip-auto-fit-label" data-max-px="${maxLabelPx}" data-min-px="${minLabelPx}" data-align="left" style="font-size:${maxLabelPx}px;">${escapeHtml(labelB)}</span>
-              </td>
-              <td><span class="dc-chk-box" style="margin-right:0;"></span></td>
-              ${buildPointCells()}
-              <td style="font-size:${isA4 ? '9px' : '7.5px'};"><span class="dc-chk-box"></span><span class="dc-chk-box"></span></td>
-              ${showSubCol ? `<td style="font-size:${isA4 ? '9px' : '7.5px'};"><span class="dc-chk-box"></span><span class="dc-chk-box"></span><span class="dc-chk-box"></span></td>` : ''}
-              <td style="font-size:${isA4 ? '8.5px' : '7px'}; color:#64748b;">V / Đ</td>
-              <td style="font-weight:900; background:#f8fafc;"></td>
-            </tr>
+            ${rowsHtml}
           </tbody>
         </table>
       </div>
     `;
   }
 
-  function buildSingleMatchSlipHtml(matchItem, cfg, isA4) {
+  // Dựng toàn bộ 1 Biên Bản / Phiếu Thi Đấu Đá Cầu hoàn chỉnh
+  function buildSingleMatchSlipHtml(matchItem, cfg, layoutMode) {
+    const S = SLIP_SCALE_PRESETS[layoutMode] || SLIP_SCALE_PRESETS.a4_port;
+    const isA5Port = layoutMode === 'a5_port_dual';
     const setsCount = cfg.setsCount;
-    const showSubCol = matchItem.isTeam3;
-    const isSingle = matchItem.isSingle;
+    const chk = `<span class="dc-chk-sq" style="width:${S.vsBox}; height:${S.vsBox};"></span>`;
 
-    const labelA = matchItem.a.displayLabel;
-    const labelB = matchItem.b.displayLabel;
-    const sideColTitle = isSingle ? 'VẬN ĐỘNG VIÊN' : 'ĐƠN VỊ';
+    const labelA = matchItem.a.isTBD ? (matchItem.isSingle ? 'VĐV 1' : 'Đội 1') : matchItem.a.displayLabel;
+    const labelB = matchItem.b.isTBD ? (matchItem.isSingle ? 'VĐV 2' : 'Đội 2') : matchItem.b.displayLabel;
 
-    const setBlocks = [];
-    if (setsCount === 1) {
-      setBlocks.push(buildSlipSetTableHtml({
-        setLabel: 'HIỆP THI ĐẤU (1 HIỆP DUY NHẤT)',
-        winPts: cfg.winPtsMain,
-        maxPts: cfg.maxPtsMain,
-        swapPts: cfg.swapPtsMain,
-        showSubCol,
-        isA4,
-        compactHeight: false,
-        labelA,
-        labelB,
-        sideColTitle
-      }));
-    } else {
-      setBlocks.push(buildSlipSetTableHtml({
-        setLabel: 'HIỆP 1',
+    // Số dòng danh sách VĐV (luôn giữ 2 dòng cho Đơn/Đôi trên A5 đứng để 2 phiếu song song cân đối tuyệt đối)
+    const rosterRowsCount = matchItem.isTeam3
+      ? (layoutMode === 'a5_land_dual' ? 4 : 5)
+      : 2;
+
+    const showSet23Sub = setsCount === 3;
+    const subColCount = showSet23Sub ? 6 : 2;
+    const colWName = showSet23Sub ? '21.6%' : '33.6%';
+    const subColgroups = showSet23Sub
+      ? '<col style="width:3.3%;" />'.repeat(6)
+      : '<col style="width:3.9%;" />'.repeat(2);
+
+    let rosterBodyRowsHtml = '';
+    for (let i = 0; i < rosterRowsCount; i++) {
+      const nameA = !matchItem.a.isTBD && matchItem.a.players[i]
+        ? matchItem.a.players[i]
+        : (i === 0 && matchItem.a.isTBD ? matchItem.a.tbdText : '');
+      const nameB = !matchItem.b.isTBD && matchItem.b.players[i]
+        ? matchItem.b.players[i]
+        : (i === 0 && matchItem.b.isTBD ? matchItem.b.tbdText : '');
+
+      const isReserve = matchItem.isTeam3 && i >= 3;
+      const resRowCls = isReserve ? 'dc-reserve-row' : '';
+      const resPlaceholder = isReserve
+        ? `<span style="color:#94a3b8; font-style:italic; font-size:${S.mLbl};">Dự bị ${i - 2}</span>`
+        : '';
+
+      const leftSub = showSet23Sub
+        ? '<td class="dc-sub-ra"></td><td></td><td class="dc-sub-ra"></td><td></td><td class="dc-sub-ra"></td><td class="dc-mid"></td>'
+        : '<td class="dc-sub-ra"></td><td class="dc-mid"></td>';
+      const rightSub = showSet23Sub
+        ? '<td class="dc-sub-ra"></td><td></td><td class="dc-sub-ra"></td><td></td><td class="dc-sub-ra"></td><td></td>'
+        : '<td class="dc-sub-ra"></td><td></td>';
+
+      rosterBodyRowsHtml += `
+        <tr class="${resRowCls}" style="height:${S.rH}; font-size:${S.rTd};">
+          <td></td>
+          <td style="text-align:left; padding:0 1.2mm; font-weight:700; white-space:nowrap; overflow:hidden;">
+            ${nameA ? `<span class="slip-auto-fit-label" data-max-px="${S.fitRMax}" data-min-px="${S.fitRMin}" data-align="left">${escapeHtml(nameA)}</span>` : resPlaceholder}
+          </td>
+          <td></td>${leftSub}
+          <td></td>
+          <td style="text-align:left; padding:0 1.2mm; font-weight:700; white-space:nowrap; overflow:hidden;">
+            ${nameB ? `<span class="slip-auto-fit-label" data-max-px="${S.fitRMax}" data-min-px="${S.fitRMin}" data-align="left">${escapeHtml(nameB)}</span>` : resPlaceholder}
+          </td>
+          <td></td>${rightSub}
+        </tr>
+      `;
+    }
+
+    // Dựng các thẻ Hiệp
+    let setsHtml = buildOfficialSetCardHtml({
+      setTitle: 'HIỆP 1',
+      winPts: cfg.winPtsMain,
+      maxPts: cfg.maxPtsMain,
+      swapPts: setsCount === 1 ? cfg.swapPtsMain : 0,
+      labelA,
+      labelB,
+      layoutMode
+    });
+    if (setsCount === 3) {
+      setsHtml += buildOfficialSetCardHtml({
+        setTitle: 'HIỆP 2',
         winPts: cfg.winPtsMain,
         maxPts: cfg.maxPtsMain,
         swapPts: 0,
-        showSubCol,
-        isA4,
-        compactHeight: true,
         labelA,
         labelB,
-        sideColTitle
-      }));
-      setBlocks.push(buildSlipSetTableHtml({
-        setLabel: 'HIỆP 2 (Đổi sân)',
-        winPts: cfg.winPtsMain,
-        maxPts: cfg.maxPtsMain,
-        swapPts: 0,
-        showSubCol,
-        isA4,
-        compactHeight: true,
-        labelA,
-        labelB,
-        sideColTitle
-      }));
-      setBlocks.push(buildSlipSetTableHtml({
-        setLabel: 'HIỆP 3 — QUYẾT THẮNG',
+        layoutMode
+      });
+      setsHtml += buildOfficialSetCardHtml({
+        setTitle: 'HIỆP 3',
         winPts: cfg.winPtsDecider,
         maxPts: cfg.maxPtsDecider,
         swapPts: cfg.swapPtsDecider,
-        showSubCol,
-        isA4,
-        compactHeight: true,
         labelA,
         labelB,
-        sideColTitle
-      }));
+        layoutMode
+      });
     }
 
-    const renderRosterLines = (sideObj) => {
-      if (sideObj.isTBD) {
-        return `
-          <div style="font-weight:700; color:#475569; font-style:italic; font-size:${isA4 ? '11.5px' : '9px'}; margin-top:2px;">
-            ${escapeHtml(sideObj.tbdText || '................................................')}
-          </div>
-        `;
-      }
-      if (matchItem.isTeam3) {
-        return `
-          <div style="font-size:${isA4 ? '11px' : '8.5px'}; line-height:1.42; margin-top:3px;">
-            ${sideObj.players.map(p => `<div style="font-weight:700; color:#0f172a;">${escapeHtml(p)}</div>`).join('')}
-            <div style="color:#475569; font-size:${isA4 ? '10px' : '8px'}; margin-top:2px;">
-              Dự bị 1: ........................................ &nbsp;&nbsp; Dự bị 2: ........................................
-            </div>
-          </div>
-        `;
-      }
-      return `
-        <div style="font-weight:900; color:#0f172a; font-size:${isA4 ? '12.5px' : '10px'}; line-height:1.3; margin-top:2px;">
-          ${escapeHtml(sideObj.players.join('  —  '))}
-        </div>
-      `;
-    };
+    const vsSidePrefix = matchItem.isSingle ? 'ĐƠN VỊ' : 'ĐỘI';
+    const vsNameW = isA5Port ? '56%' : '62%';
+    const vsChkW = isA5Port ? '44%' : '38%';
+    const teamAUnitDisplay = matchItem.a.isTBD ? '' : escapeHtml(matchItem.a.shortUnit || matchItem.a.unit);
+    const teamBUnitDisplay = matchItem.b.isTBD ? '' : escapeHtml(matchItem.b.shortUnit || matchItem.b.unit);
 
-    const sideSignSub = isSingle ? '(VĐV ký xác nhận)' : '(Đại diện đội ký tên)';
     const signCols = [
-      { title: matchItem.a.isTBD ? (isSingle ? 'VĐV 1' : 'Đội 1') : labelA, sub: sideSignSub, autoFit: true },
-      { title: matchItem.b.isTBD ? (isSingle ? 'VĐV 2' : 'Đội 2') : labelB, sub: sideSignSub, autoFit: true },
-      { title: 'Trọng tài thư ký', sub: '(Ký & ghi rõ họ tên)', autoFit: false },
-      { title: 'Trọng tài chính', sub: '(Ký & ghi rõ họ tên)', autoFit: false }
+      matchItem.isSingle ? 'VĐV THẮNG' : 'ĐỘI THẮNG',
+      matchItem.isSingle ? 'VĐV THUA' : 'ĐỘI THUA',
+      'TRỌNG TÀI BÀN',
+      'TRỌNG TÀI 2',
+      'TRỌNG TÀI 1'
     ];
-    if (cfg.showChiefRef) {
-      signCols.push({ title: 'Tổng trọng tài', sub: '(Ký & ghi rõ họ tên)', autoFit: false });
-    }
+    if (cfg.showChiefRef) signCols.push('TỔNG TRỌNG TÀI');
 
-    const setScoreSummaryStr = setsCount === 1
-      ? `<strong>Tỉ số:</strong> ____ – ____`
-      : `H1: ___–___ &nbsp;|&nbsp; H2: ___–___ &nbsp;|&nbsp; H3: ___–___ &nbsp;•&nbsp; <strong>Tỉ số hiệp:</strong> ___ – ___`;
+    const resScoresHtml = setsCount === 1
+      ? `<strong>Tỉ số:</strong> <span class="dc-score-slot" style="padding:${S.resSlotP};">__ : __</span>`
+      : `<strong>KẾT QUẢ:</strong> `
+        + `H1 <span class="dc-score-slot" style="padding:${S.resSlotP};">__ : __</span> &nbsp;`
+        + `H2 <span class="dc-score-slot" style="padding:${S.resSlotP};">__ : __</span> &nbsp;`
+        + `H3 <span class="dc-score-slot" style="padding:${S.resSlotP};">__ : __</span> &nbsp;•&nbsp; `
+        + `<strong>Hiệp:</strong> <span class="dc-score-slot" style="padding:${S.resSlotP};">_ : _</span>`;
 
-    const signTitleMaxPx = isA4 ? 10.5 : 8.5;
-    const signTitleMinPx = isA4 ? 7.5 : 6.0;
-    const dateDisplay = cfg.matchDate ? escapeHtml(cfg.matchDate) : '..../..../2026';
-    const courtDisplay = matchItem.court ? escapeHtml(matchItem.court) : 'Sân: .....';
-    const matchNoDisplay = matchItem.matchNo ? escapeHtml(matchItem.matchNo) : '......';
-    const winLabelA = matchItem.a.isTBD ? '......................' : escapeHtml(labelA);
-    const winLabelB = matchItem.b.isTBD ? '......................' : escapeHtml(labelB);
+    const winLabelA = matchItem.a.isTBD ? '................' : escapeHtml(labelA);
+    const winLabelB = matchItem.b.isTBD ? '................' : escapeHtml(labelB);
+    const dateLineStr = formatOfficialDateLine(cfg.matchDate, cfg.placeName);
+    const bannerArts = buildSlipShuttlecockBannerArts(S.artH);
+    const logoSrc = getActiveSlipTournamentLogoSrc();
+    const logoCellHtml = logoSrc
+      ? `<td style="padding-right:${S.logoGap};"><img src="${logoSrc}" alt="Logo Giải" class="dc-title-logo-img" style="height:${S.logoH}; max-width:22mm;" /></td>`
+      : '';
 
     return `
-      <article class="dc-match-slip ${isA4 ? 'mode-a4' : 'mode-a5'}">
-        <!-- PHẦN 1: TIÊU ĐỀ & THÔNG TIN TRẬN -->
-        <div>
-          <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px; padding-bottom:5px; border-bottom:1.2px solid #1e293b;">
-            <div style="text-align:left; min-width:0;">
-              <div style="font-weight:900; text-transform:uppercase; color:#1e293b; font-size:${isA4 ? '12px' : '9px'}; letter-spacing:0.3px;">
-                ${escapeHtml(matchItem.tournamentName)}
-              </div>
-              <div style="font-weight:900; text-transform:uppercase; color:#020617; font-size:${isA4 ? '18px' : '12.5px'}; line-height:1.15; margin-top:1px;">
-                PHIẾU THI ĐẤU MÔN ĐÁ CẦU
-              </div>
-            </div>
-            <div style="text-align:right; flex-shrink:0;">
-              <div style="display:inline-block; border:2px solid #0f172a; border-radius:4px; padding:2px 9px; font-weight:900; text-transform:uppercase; font-size:${isA4 ? '13px' : '10px'};">
-                TRẬN SỐ: ${matchNoDisplay}
-              </div>
-              <div style="font-weight:700; color:#334155; margin-top:2px; font-size:${isA4 ? '10.5px' : '8.5px'};">
-                ${courtDisplay} • Ngày: ${dateDisplay}
-              </div>
-            </div>
-          </div>
-
-          <!-- Thanh thông tin Lứa tuổi / Nội dung / Vòng / Thể thức -->
-          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; padding:3.5px 8px; background:#f1f5f9; border-left:1px solid #334155; border-right:1px solid #334155; border-bottom:1px solid #334155; font-weight:700; font-size:${isA4 ? '11px' : '8.5px'};">
-            <span>Lứa tuổi: <strong style="text-transform:uppercase;">${escapeHtml(matchItem.ageGroup)}</strong></span>
-            <span>Nội dung: <strong style="text-transform:uppercase;">${escapeHtml(matchItem.compLabel)}</strong></span>
-            <span>Vòng: <strong style="text-transform:uppercase;">${escapeHtml(matchItem.roundName)}</strong></span>
-            <span>Thể thức: <strong>${setsCount === 1 ? `1 hiệp (${cfg.winPtsMain}đ)` : `3 hiệp thắng 2 (${cfg.winPtsMain}/${cfg.winPtsDecider}đ)`}</strong></span>
-          </div>
-
-          <!-- PHẦN 2: THÔNG TIN 2 BÊN THI ĐẤU -->
-          <table class="dc-info-table" style="margin-top:${isA4 ? '6px' : '3.5px'}; margin-bottom:${isA4 ? '7px' : '4px'};">
-            <tbody>
+      <article class="dc-official-slip">
+        <!-- BANNER TIÊU ĐỀ ĐỒNG BỘ PHẦN MỀM: NỀN ĐÁ CẦU + 2 QUẢ CẦU TRÁI/PHẢI + LOGO GIẢI ĐẤU -->
+        <div class="dc-title-banner" style="height:${S.bannerH};">
+          <div class="dc-title-art-left">${bannerArts.leftSvg}</div>
+          <div class="dc-title-art-right">${bannerArts.rightSvg}</div>
+          <div class="dc-title-inner" style="padding:0 ${S.bannerPadX};">
+            <table class="dc-title-brand-tbl">
               <tr>
-                <td style="width:50%; background:#f8fafc;">
-                  <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:6px; font-size:${isA4 ? '10.5px' : '8.2px'};">
-                    <div style="font-weight:700; color:#334155; min-width:0; line-height:1.25;">
-                      Đơn vị: <span style="font-weight:900; color:#020617; text-transform:uppercase;">${matchItem.a.isTBD ? '........................' : escapeHtml(matchItem.a.unit)}</span>
-                    </div>
-                    <div style="font-weight:700; color:#1e293b; white-space:nowrap; flex-shrink:0; font-size:${isA4 ? '10px' : '7.8px'};">
-                      Bốc thăm: <span class="dc-chk-box"></span>Phát cầu &nbsp;<span class="dc-chk-box"></span>Chọn sân
-                    </div>
+                ${logoCellHtml}
+                <td style="text-align:center;">
+                  <div style="font-size:${S.tSub}; font-weight:800; text-transform:uppercase; color:#1e293b; letter-spacing:0.25px; line-height:1.25; margin-bottom:0.45mm; white-space:nowrap;">
+                    <span class="slip-auto-fit-label" data-max-px="${S.fitTitleMax}" data-min-px="${S.fitTitleMin}" data-align="center">${escapeHtml(matchItem.tournamentName)}</span>
                   </div>
-                  ${renderRosterLines(matchItem.a)}
-                </td>
-                <td style="width:50%; background:#f8fafc;">
-                  <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:6px; font-size:${isA4 ? '10.5px' : '8.2px'};">
-                    <div style="font-weight:700; color:#334155; min-width:0; line-height:1.25;">
-                      Đơn vị: <span style="font-weight:900; color:#020617; text-transform:uppercase;">${matchItem.b.isTBD ? '........................' : escapeHtml(matchItem.b.unit)}</span>
-                    </div>
-                    <div style="font-weight:700; color:#1e293b; white-space:nowrap; flex-shrink:0; font-size:${isA4 ? '10px' : '7.8px'};">
-                      Bốc thăm: <span class="dc-chk-box"></span>Phát cầu &nbsp;<span class="dc-chk-box"></span>Chọn sân
-                    </div>
+                  <div style="font-size:${S.tMain}; font-weight:900; text-transform:uppercase; color:#0f172a; letter-spacing:0.4px; line-height:1.15; white-space:nowrap;">
+                    BIÊN BẢN THI ĐẤU MÔN ĐÁ CẦU
                   </div>
-                  ${renderRosterLines(matchItem.b)}
                 </td>
               </tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- BẢNG THÔNG TIN TRẬN ĐẤU -->
+        <table class="dc-meta-table">
+          <colgroup>
+            <col style="width:21%;" /><col style="width:19%;" /><col style="width:8%;" />
+            <col style="width:7%;" /><col style="width:13%;" /><col style="width:9%;" /><col style="width:23%;" />
+          </colgroup>
+          <tbody>
+            <tr>
+              <td style="text-align:left;">
+                <span class="dc-meta-lbl" style="font-size:${S.mLbl};">Nội dung</span>
+                <span class="dc-meta-val" style="font-size:${S.mVal}; text-transform:uppercase;">${escapeHtml(matchItem.compLabel)}</span>
+              </td>
+              <td style="text-align:left;">
+                <span class="dc-meta-lbl" style="font-size:${S.mLbl};">Lứa tuổi</span>
+                <span class="dc-meta-val" style="font-size:${S.mVal};">${escapeHtml(matchItem.ageGroup)}</span>
+              </td>
+              <td class="dc-meta-matchno-cell">
+                <span class="dc-meta-lbl" style="font-size:${S.mLbl};">Trận</span>
+                <span class="dc-meta-val" style="font-size:${S.mnVal}; font-weight:900;">${matchItem.matchNo ? escapeHtml(matchItem.matchNo) : '--'}</span>
+              </td>
+              <td>
+                <span class="dc-meta-lbl" style="font-size:${S.mLbl};">Bảng</span>
+                <span class="dc-meta-val" style="font-size:${S.mVal};">${escapeHtml(matchItem.groupLabel)}</span>
+              </td>
+              <td>
+                <span class="dc-meta-lbl" style="font-size:${S.mLbl};">Vòng</span>
+                <span class="dc-meta-val" style="font-size:${S.mVal};">${escapeHtml(matchItem.roundShortName)}</span>
+              </td>
+              <td>
+                <span class="dc-meta-lbl" style="font-size:${S.mLbl};">Sân</span>
+                <span class="dc-meta-val" style="font-size:${S.mVal};">${escapeHtml(matchItem.court)}</span>
+              </td>
+              <td style="text-align:left; font-size:${S.mTime}; font-style:italic; font-weight:600; line-height:1.3;">
+                <div>Bắt đầu: <span style="color:#475569;">.....h.....</span></div>
+                <div>Kết thúc: <span style="color:#475569;">.....h.....</span></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- THẺ ĐỐI ĐẦU & DANH SÁCH VĐV / THAY NGƯỜI -->
+        <div class="dc-roster-card">
+          <table class="dc-vs-tbl">
+            <tr>
+              <td class="dc-vs-side-a">
+                <table class="dc-vs-inner"><tr>
+                  <td style="width:${vsNameW}; text-align:left; font-size:${S.vsFs}; font-weight:900; text-transform:uppercase; color:#0f172a; white-space:nowrap;">
+                    <span class="slip-auto-fit-label" data-max-px="${S.fitVsMax}" data-min-px="${S.fitVsMin}" data-align="left">${vsSidePrefix}: ${teamAUnitDisplay}</span>
+                  </td>
+                  <td style="width:${vsChkW}; text-align:right; font-size:${S.vsChk}; font-weight:700; color:#334155; white-space:nowrap;">${chk}Phát cầu &nbsp;${chk}Chọn sân</td>
+                </tr></table>
+              </td>
+              <td class="dc-vs-center" style="font-size:${S.vsGapFs};">GẶP</td>
+              <td class="dc-vs-side-b">
+                <table class="dc-vs-inner"><tr>
+                  <td style="width:${vsNameW}; text-align:left; font-size:${S.vsFs}; font-weight:900; text-transform:uppercase; color:#0f172a; white-space:nowrap;">
+                    <span class="slip-auto-fit-label" data-max-px="${S.fitVsMax}" data-min-px="${S.fitVsMin}" data-align="left">${vsSidePrefix}: ${teamBUnitDisplay}</span>
+                  </td>
+                  <td style="width:${vsChkW}; text-align:right; font-size:${S.vsChk}; font-weight:700; color:#334155; white-space:nowrap;">${chk}Phát cầu &nbsp;${chk}Chọn sân</td>
+                </tr></table>
+              </td>
+            </tr>
+          </table>
+          <table class="dc-roster-table">
+            <colgroup>
+              <col style="width:4.4%;" /><col style="width:${colWName};" /><col style="width:4.2%;" />${subColgroups}
+              <col style="width:4.4%;" /><col style="width:${colWName};" /><col style="width:4.2%;" />${subColgroups}
+            </colgroup>
+            <thead>
+              <tr style="font-size:${S.rTh}; height:${S.rThH};">
+                <th rowspan="2">SỐ<br>ÁO</th>
+                <th rowspan="2">VĐV</th>
+                <th rowspan="2" title="Đấu thủ chính thức">CT</th>
+                <th colspan="${subColCount}" class="dc-mid">THAY NGƯỜI</th>
+                <th rowspan="2">SỐ<br>ÁO</th>
+                <th rowspan="2">VĐV</th>
+                <th rowspan="2" title="Đấu thủ chính thức">CT</th>
+                <th colspan="${subColCount}">THAY NGƯỜI</th>
+              </tr>
+              <tr style="font-size:${S.rTh}; height:${S.rThH};">
+                ${showSet23Sub
+                  ? '<th colspan="2">H1</th><th colspan="2">H2</th><th colspan="2" class="dc-mid">H3</th><th colspan="2">H1</th><th colspan="2">H2</th><th colspan="2">H3</th>'
+                  : '<th colspan="2" class="dc-mid">H1</th><th colspan="2">H1</th>'}
+              </tr>
+            </thead>
+            <tbody>
+              ${rosterBodyRowsHtml}
             </tbody>
           </table>
         </div>
 
-        <!-- PHẦN 3: BẢNG GẠCH ĐIỂM CÁC HIỆP -->
-        <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
-          ${setBlocks.join('')}
-          ${matchItem.isTeam3 ? `
-            <div style="border:1px solid #64748b; border-radius:4px; padding:4px 8px; margin-top:4px; font-size:10px;">
-              <strong style="text-transform:uppercase;">Ghi chú thay người / Kỷ luật (nếu có):</strong>
-              <span style="color:#475569;">Hiệp / Đơn vị / VĐV ra – VĐV vào / Thẻ phạt:</span>
-              .............................................................................................................
-            </div>
-          ` : ''}
+        <!-- CÁC THẺ BẢNG ĐIỂM TỪNG HIỆP -->
+        ${setsHtml}
+
+        <!-- HỘP KẾT QUẢ CHUNG CUỘC -->
+        <div class="dc-result-box">
+          <div class="dc-result-left" style="font-size:${S.resFs};">${resScoresHtml}</div>
+          <div class="dc-result-right" style="font-size:${S.resW}; font-weight:800;">
+            <span class="slip-auto-fit-label" data-max-px="${S.fitWinMax}" data-min-px="${S.fitWinMin}" data-align="right">THẮNG: &nbsp;${chk}${winLabelA} &nbsp;&nbsp;${chk}${winLabelB}</span>
+          </div>
         </div>
 
-        <!-- PHẦN 4: TỔNG KẾT & CHỮ KÝ XÁC NHẬN -->
-        <div style="margin-top:${isA4 ? '6px' : '2px'};">
-          <div style="border:1px solid #1e293b; border-radius:4px; padding:4px 8px; background:#f8fafc; font-size:${isA4 ? '11px' : '8.5px'};">
-            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">
-              <div>${setScoreSummaryStr}</div>
-              <div style="font-weight:900; color:#020617; display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px;">
-                <span style="text-transform:uppercase;">THẮNG CUỘC:</span>
-                <span style="display:inline-flex; align-items:center;"><span class="dc-chk-box"></span><span>${winLabelA}</span></span>
-                <span style="display:inline-flex; align-items:center;"><span class="dc-chk-box"></span><span>${winLabelB}</span></span>
-              </div>
-            </div>
-          </div>
+        <!-- DÒNG CHÚ THÍCH VIẾT TẮT CHO TRỌNG TÀI -->
+        <div class="dc-legend-bar" style="font-size:${S.legFs};">
+          Chú thích: <strong>CT</strong>: Đấu thủ chính thức &nbsp;•&nbsp; <strong>TT</strong>: Thứ tự phát cầu &nbsp;•&nbsp; <strong>P</strong>: Phát cầu &nbsp;•&nbsp; <strong>Đ</strong>: Điểm &nbsp;•&nbsp; <strong>V/Đ</strong>: Thẻ vàng / Thẻ đỏ &nbsp;•&nbsp; <strong>H1–H3</strong>: Hiệp đấu &nbsp;•&nbsp; <strong>⇄</strong>: Đổi sân
+        </div>
 
-          <div style="display:grid; grid-template-columns: repeat(${signCols.length}, minmax(0, 1fr)); gap:6px; margin-top:${isA4 ? '8px' : '4px'}; text-align:center;">
-            ${signCols.map(col => `
-              <div style="min-width:0;">
-                <div class="dc-sign-title-wrap">
-                  <span class="${col.autoFit ? 'slip-auto-fit-label' : ''}"
-                    ${col.autoFit ? `data-max-px="${signTitleMaxPx}" data-min-px="${signTitleMinPx}" data-align="center"` : ''}
-                    style="font-weight:900; text-transform:uppercase; color:#020617; font-size:${signTitleMaxPx}px;">${escapeHtml(col.title)}</span>
-                </div>
-                <div style="font-style:italic; color:#64748b; font-size:${isA4 ? '8.5px' : '7px'};">${col.sub}</div>
-                <div style="height:${isA4 ? '36px' : '20px'};"></div>
-              </div>
+        <!-- NGÀY THÁNG -->
+        <div class="dc-date-line" style="font-size:${S.dateFs};">
+          ${dateLineStr}
+        </div>
+
+        <!-- 6 CHỮ KÝ ĐỒNG ĐỀU THẲNG HÀNG -->
+        <table class="dc-sign-table">
+          <tr>
+            ${signCols.map(t => `
+              <td>
+                <div style="font-size:${S.sgFs}; font-weight:800; line-height:1.2; white-space:nowrap;">${escapeHtml(t)}</div>
+                <div style="font-size:${S.sgSub}; font-style:italic; color:#475569; margin-top:0.25mm;">(Ký, ghi rõ họ tên)</div>
+                <div style="height:${S.sgH};"></div>
+                <div class="dc-sign-line"></div>
+              </td>
             `).join('')}
-          </div>
-        </div>
+          </tr>
+        </table>
       </article>
     `;
   }
@@ -22668,10 +23355,10 @@
       if (!parent || parent.clientWidth <= 10) return;
 
       const maxPx = parseFloat(el.dataset.maxPx) || 8.5;
-      const minPx = parseFloat(el.dataset.minPx) || 5.5;
+      const minPx = parseFloat(el.dataset.minPx) || 4.8;
       const align = el.dataset.align || 'left';
-      const padReserve = align === 'center' ? 4 : 8;
-      const availW = Math.max(20, parent.clientWidth - padReserve);
+      const padReserve = align === 'center' ? 4 : 5;
+      const availW = Math.max(16, parent.clientWidth - padReserve);
 
       el.style.transform = 'none';
       el.style.fontSize = `${maxPx}px`;
@@ -22685,59 +23372,85 @@
       }
 
       if (el.scrollWidth > availW) {
-        const ratio = Math.max(0.58, availW / el.scrollWidth);
-        el.style.transformOrigin = align === 'center' ? 'center center' : 'left center';
+        const ratio = Math.max(0.55, availW / el.scrollWidth);
+        el.style.transformOrigin = align === 'right' ? 'right center' : (align === 'center' ? 'center center' : 'left center');
         el.style.transform = `scaleX(${ratio.toFixed(3)})`;
       }
     });
   }
 
-  // Đóng gói danh sách trận đã chọn thành các trang A4 đứng (ghép 2 phiếu A5/trang) và/hoặc A4 ngang (1 phiếu/trang)
-  function buildPrintPagesForSlips(selectedMatches, cfg, forPreview = false) {
-    const maxPtsOverall = cfg.setsCount === 1
-      ? cfg.maxPtsMain
-      : Math.max(cfg.maxPtsMain, cfg.maxPtsDecider);
+  // Đóng gói danh sách trận đã chọn thành các trang giấy chuẩn
+  function buildPrintPagesForSlips(selectedMatches, cfg) {
+    const a4FullList = [];
+    const a5PortList = [];
+    const a5LandList = [];
 
-    const a5List = [];
-    const a4List = [];
     selectedMatches.forEach(m => {
-      const sz = resolveSlipPaperSize(m, cfg.paperMode, maxPtsOverall);
-      if (sz === 'a4') a4List.push(m);
-      else a5List.push(m);
+      const mode = resolveSlipLayoutMode(m, cfg);
+      if (mode === 'a4_port') a4FullList.push(m);
+      else if (mode === 'a5_land_dual') a5LandList.push(m);
+      else a5PortList.push(m);
     });
 
     const pages = [];
 
-    // Ghép từng cặp 2 phiếu A5 lên 1 tờ A4 đứng
-    for (let i = 0; i < a5List.length; i += 2) {
-      const m1 = a5List[i];
-      const m2 = a5List[i + 1] || null;
-      const innerHtml = `
-        <div class="slip-sheet-paper slip-sheet-a4-portrait">
-          ${buildSingleMatchSlipHtml(m1, cfg, false)}
-          <div class="slip-cut-line">✂ CẮT ĐÔI TỜ A4 THEO ĐƯỜNG NÉT ĐỨT THÀNH 2 PHIẾU A5</div>
-          ${m2 ? buildSingleMatchSlipHtml(m2, cfg, false) : ''}
-        </div>
-      `;
-      pages.push({ orientation: 'portrait', html: innerHtml });
-    }
-
-    // Mỗi phiếu A4 nằm trên 1 tờ A4 ngang riêng
-    a4List.forEach(m => {
-      const innerHtml = `
-        <div class="slip-sheet-paper slip-sheet-a4-landscape">
-          ${buildSingleMatchSlipHtml(m, cfg, true)}
-        </div>
-      `;
-      pages.push({ orientation: 'landscape', html: innerHtml });
+    // 1. Nhóm A4 Đứng (1 phiếu/trang A4 Portrait)
+    a4FullList.forEach(m => {
+      pages.push({
+        orientation: 'portrait',
+        html: `
+          <div class="slip-sheet-paper slip-sheet-a4-portrait">
+            ${buildSingleMatchSlipHtml(m, cfg, 'a4_port')}
+          </div>
+        `
+      });
     });
 
-    return { pages, a5Count: a5List.length, a4Count: a4List.length };
+    // 2. Nhóm A5 Đứng (ghép 2 phiếu song song trái-phải trên 1 tờ A4 Ngang — Đơn/Đôi 3 hiệp)
+    for (let i = 0; i < a5PortList.length; i += 2) {
+      const m1 = a5PortList[i];
+      const m2 = a5PortList[i + 1] || null;
+      pages.push({
+        orientation: 'landscape',
+        html: `
+          <div class="slip-sheet-paper slip-sheet-a4-land-dual">
+            <div class="slip-slot-half">${buildSingleMatchSlipHtml(m1, cfg, 'a5_port_dual')}</div>
+            <div class="slip-cut-line-v-cell"><div class="slip-cut-v-inner"><span class="slip-cut-v-icon">✂</span></div></div>
+            <div class="slip-slot-half">${m2 ? buildSingleMatchSlipHtml(m2, cfg, 'a5_port_dual') : ''}</div>
+          </div>
+        `
+      });
+    }
+
+    // 3. Nhóm A5 Ngang (ghép 2 phiếu trên-dưới trên 1 tờ A4 Đứng — Đơn/Đôi 1 hiệp)
+    for (let i = 0; i < a5LandList.length; i += 2) {
+      const m1 = a5LandList[i];
+      const m2 = a5LandList[i + 1] || null;
+      pages.push({
+        orientation: 'portrait',
+        html: `
+          <div class="slip-sheet-paper slip-sheet-a4-port-dual">
+            ${buildSingleMatchSlipHtml(m1, cfg, 'a5_land_dual')}
+            <div class="slip-cut-line-h">✂ CẮT ĐÔI TỜ A4 THEO ĐƯỜNG NÉT ĐỨT THÀNH 2 PHIẾU A5</div>
+            ${m2 ? buildSingleMatchSlipHtml(m2, cfg, 'a5_land_dual') : ''}
+          </div>
+        `
+      });
+    }
+
+    return {
+      pages,
+      a4Count: a4FullList.length,
+      a5Count: a5PortList.length + a5LandList.length,
+      a5PortCount: a5PortList.length,
+      a5LandCount: a5LandList.length
+    };
   }
 
-  // 7. Tạo Modal Cấu Hình & Chọn Trận In Phiếu Thi Đấu (#matchSlipPrintModal)
+  // 7. Modal Cấu Hình & Chọn Trận In Phiếu Thi Đấu (#matchSlipPrintModal)
   let selectedSlipMatchUids = new Set();
   let isSlipPreviewTab = false;
+  let isSlipPreviewFitMode = true;
   let lastRoundPresetBucket = 'ALL';
 
   function ensureMatchSlipModal() {
@@ -22752,10 +23465,10 @@
           <div class="px-4 sm:px-6 py-3 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0">
             <div class="min-w-0">
               <h3 class="text-base sm:text-lg font-black uppercase tracking-wider text-emerald-400">
-                📄 In Phiếu Thi Đấu Viết Tay Môn Đá Cầu
+                📄 In Biên Bản / Phiếu Thi Đấu Chuẩn Môn Đá Cầu
               </h3>
               <p class="text-[11px] text-slate-300 mt-0.5">
-                Tự động chọn A5 (2 phiếu/tờ A4 đứng cho Đơn/Đôi) hoặc A4 ngang (Đội tuyển 3) • Chủ động chọn số hiệp &amp; điểm cho từng vòng
+                Bố cục chuẩn liên đoàn • Đầy đủ Số áo, CT, Thay người (H1–H3), Bảng điểm dọc (TT / P / Đ), Hội ý, Thẻ phạt ☐V ☐Đ, Chú thích &amp; 6 chữ ký thẳng hàng
               </p>
             </div>
             <button id="closeMatchSlipModalBtn" type="button" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 cursor-pointer text-lg font-bold shrink-0">✕</button>
@@ -22763,7 +23476,6 @@
 
           <!-- Khu vực cấu hình BTC -->
           <div class="px-4 sm:px-5 py-3 bg-slate-900/90 border-b border-slate-800 space-y-2.5 shrink-0 text-xs">
-            <!-- Hàng 1: Nội dung, Vòng đấu, Khổ giấy, Ngày thi đấu -->
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
               <div class="sm:col-span-4">
                 <label class="block text-[10px] font-bold text-emerald-400 uppercase mb-1">1. Nội dung in phiếu</label>
@@ -22777,13 +23489,13 @@
                 <label class="block text-[10px] font-bold text-cyan-400 uppercase mb-1">3. Khổ giấy in</label>
                 <select id="slipPaperModeSelect" class="w-full h-8 bg-slate-800 border border-cyan-500/40 text-cyan-200 rounded-lg px-2 text-xs font-bold cursor-pointer">
                   <option value="auto" selected>⚡ Tự động theo nội dung</option>
-                  <option value="a5">📄 Ép in A5 (2 phiếu / A4 đứng)</option>
-                  <option value="a4">📰 Ép in A4 (1 phiếu / A4 ngang)</option>
+                  <option value="a5">📄 Ép in A5 (2 phiếu / tờ A4)</option>
+                  <option value="a4">📰 Ép in A4 Đứng (1 phiếu / trang)</option>
                 </select>
               </div>
               <div class="sm:col-span-2">
                 <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">4. Ngày thi đấu</label>
-                <input id="slipMatchDateInput" type="text" placeholder="Để trống = ..../...." class="w-full h-8 bg-slate-800 border border-slate-700 text-white rounded-lg px-2 text-xs focus:outline-none focus:border-amber-400 placeholder-slate-500" />
+                <input id="slipMatchDateInput" type="text" placeholder="VD: 18/12/2026" class="w-full h-8 bg-slate-800 border border-slate-700 text-white rounded-lg px-2 text-xs focus:outline-none focus:border-amber-400 placeholder-slate-500" />
               </div>
             </div>
 
@@ -22792,14 +23504,15 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="text-[10.5px] font-black text-amber-300 uppercase mr-1">⚡ Chọn nhanh:</span>
-                  <button type="button" data-slip-preset="standard_3" class="slip-preset-btn px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10.5px] font-bold text-slate-200 cursor-pointer">Chuẩn Luật (3H: 21/15)</button>
+                  <button type="button" data-slip-preset="hcm_30" class="slip-preset-btn px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-cyan-500/50 text-[10.5px] font-bold text-cyan-300 cursor-pointer">Chuẩn TP.HCM (3H: 21/30)</button>
+                  <button type="button" data-slip-preset="standard_3" class="slip-preset-btn px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10.5px] font-bold text-slate-200 cursor-pointer">Chuẩn Luật (3H: 21/25 • 15/17)</button>
                   <button type="button" data-slip-preset="school_3" class="slip-preset-btn px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10.5px] font-bold text-emerald-300 cursor-pointer">Cấp Trường (3H: 15/11)</button>
                   <button type="button" data-slip-preset="quick_1_21" class="slip-preset-btn px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10.5px] font-bold text-sky-300 cursor-pointer">Vòng Loại (1H: 21đ)</button>
                   <button type="button" data-slip-preset="quick_1_15" class="slip-preset-btn px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10.5px] font-bold text-amber-300 cursor-pointer">Nhanh (1H: 15đ)</button>
                 </div>
-                <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-300 cursor-pointer select-none">
-                  <input id="slipShowChiefRefCb" type="checkbox" class="w-3.5 h-3.5 accent-sky-500 cursor-pointer" />
-                  <span>Thêm ô chữ ký Tổng Trọng Tài</span>
+                <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-200 cursor-pointer select-none">
+                  <input id="slipShowChiefRefCb" type="checkbox" checked class="w-3.5 h-3.5 accent-sky-500 cursor-pointer" />
+                  <span>Hiện ô ký Tổng Trọng Tài</span>
                 </label>
               </div>
 
@@ -22817,7 +23530,7 @@
                   <label class="text-[10px] text-slate-400">Thắng</label>
                   <input id="slipWinPtsMain" type="number" min="5" max="30" value="21" class="w-11 h-6 bg-slate-800 border border-slate-600 rounded text-center font-black text-white text-xs" />
                   <label class="text-[10px] text-slate-400">Tối đa</label>
-                  <input id="slipMaxPtsMain" type="number" min="5" max="35" value="25" class="w-11 h-6 bg-slate-800 border border-slate-600 rounded text-center font-black text-amber-300 text-xs" />
+                  <input id="slipMaxPtsMain" type="number" min="5" max="35" value="30" class="w-11 h-6 bg-slate-800 border border-slate-600 rounded text-center font-black text-amber-300 text-xs" />
                   <span id="slipSwapMainWrap" class="hidden items-center gap-1 ml-1 pl-1.5 border-l border-slate-700">
                     <label class="text-[10px] text-amber-300 font-bold">Đổi sân</label>
                     <input id="slipSwapPtsMain" type="number" min="0" max="30" value="11" class="w-10 h-6 bg-slate-800 border border-amber-500/50 rounded text-center font-black text-amber-300 text-xs" />
@@ -22827,15 +23540,15 @@
                 <div id="slipSet3Group" class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-lg px-2 py-0.5">
                   <span class="text-[10.5px] font-bold text-orange-300">Hiệp 3:</span>
                   <label class="text-[10px] text-slate-400">Thắng</label>
-                  <input id="slipWinPtsDecider" type="number" min="5" max="30" value="15" class="w-11 h-6 bg-slate-800 border border-slate-600 rounded text-center font-black text-white text-xs" />
+                  <input id="slipWinPtsDecider" type="number" min="5" max="30" value="21" class="w-11 h-6 bg-slate-800 border border-slate-600 rounded text-center font-black text-white text-xs" />
                   <label class="text-[10px] text-slate-400">Tối đa</label>
-                  <input id="slipMaxPtsDecider" type="number" min="5" max="35" value="17" class="w-11 h-6 bg-slate-800 border border-slate-600 rounded text-center font-black text-orange-300 text-xs" />
+                  <input id="slipMaxPtsDecider" type="number" min="5" max="35" value="30" class="w-11 h-6 bg-slate-800 border border-slate-600 rounded text-center font-black text-orange-300 text-xs" />
                   <label class="text-[10px] text-amber-300 font-bold ml-1">Đổi sân</label>
-                  <input id="slipSwapPtsDecider" type="number" min="0" max="30" value="8" class="w-10 h-6 bg-slate-800 border border-amber-500/50 rounded text-center font-black text-amber-300 text-xs" />
+                  <input id="slipSwapPtsDecider" type="number" min="0" max="30" value="11" class="w-10 h-6 bg-slate-800 border border-amber-500/50 rounded text-center font-black text-amber-300 text-xs" />
                 </div>
 
                 <div id="slipEffectivePaperBadge" class="ml-auto px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-black text-[10.5px]">
-                  ⚡ A5 • 2 phiếu / A4 đứng
+                  ⚡ A4 Đứng • 1 phiếu/trang
                 </div>
               </div>
             </div>
@@ -22886,7 +23599,7 @@
             <div id="slipMatchesChecklist" class="space-y-1.5"></div>
           </div>
 
-          <div id="slipLivePreviewPane" class="hidden p-4 overflow-auto custom-scrollbar flex-1 bg-slate-900/90 space-y-5 min-h-[260px]"></div>
+          <div id="slipLivePreviewPane" class="hidden p-4 overflow-auto custom-scrollbar flex-1 bg-slate-900/90 space-y-3 min-h-[260px]"></div>
 
           <!-- Footer -->
           <div class="px-4 sm:px-6 py-3 bg-slate-950/90 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 shrink-0">
@@ -22914,11 +23627,17 @@
     modal.querySelector('#cancelMatchSlipModalBtn')?.addEventListener('click', closeModal);
     modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
-    // Presets nhanh
     modal.querySelectorAll('.slip-preset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const p = btn.getAttribute('data-slip-preset');
-        if (p === 'standard_3') {
+        if (p === 'hcm_30') {
+          modal.querySelector('#slipSetsCountSelect').value = '3';
+          modal.querySelector('#slipWinPtsMain').value = 21;
+          modal.querySelector('#slipMaxPtsMain').value = 30;
+          modal.querySelector('#slipWinPtsDecider').value = 21;
+          modal.querySelector('#slipMaxPtsDecider').value = 30;
+          modal.querySelector('#slipSwapPtsDecider').value = 11;
+        } else if (p === 'standard_3') {
           modal.querySelector('#slipSetsCountSelect').value = '3';
           modal.querySelector('#slipWinPtsMain').value = 21;
           modal.querySelector('#slipMaxPtsMain').value = 25;
@@ -23031,12 +23750,12 @@
     const maxPtsMain = Math.max(winPtsMain, Math.min(35, Number(modal?.querySelector('#slipMaxPtsMain')?.value) || winPtsMain));
     const swapPtsMain = Math.max(0, Math.min(maxPtsMain, Number(modal?.querySelector('#slipSwapPtsMain')?.value) || 0));
 
-    const winPtsDecider = Math.max(5, Math.min(30, Number(modal?.querySelector('#slipWinPtsDecider')?.value) || 15));
+    const winPtsDecider = Math.max(5, Math.min(30, Number(modal?.querySelector('#slipWinPtsDecider')?.value) || 21));
     const maxPtsDecider = Math.max(winPtsDecider, Math.min(35, Number(modal?.querySelector('#slipMaxPtsDecider')?.value) || winPtsDecider));
     const swapPtsDecider = Math.max(0, Math.min(maxPtsDecider, Number(modal?.querySelector('#slipSwapPtsDecider')?.value) || 0));
 
     return {
-      setsCount, paperMode, showChiefRef, matchDate,
+      setsCount, paperMode, showChiefRef, matchDate, placeName: 'TP.HCM',
       winPtsMain, maxPtsMain, swapPtsMain,
       winPtsDecider, maxPtsDecider, swapPtsDecider
     };
@@ -23090,11 +23809,8 @@
     });
     sel.innerHTML = `<option value="ALL">Tất cả các vòng (${raw.length} trận)</option>` +
       buckets.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
-    if (preferRoundVal !== 'ALL' && seen.has(preferRoundVal)) {
-      sel.value = preferRoundVal;
-    } else {
-      sel.value = 'ALL';
-    }
+    if (preferRoundVal !== 'ALL' && seen.has(preferRoundVal)) sel.value = preferRoundVal;
+    else sel.value = 'ALL';
     lastRoundPresetBucket = sel.value;
   }
 
@@ -23133,6 +23849,29 @@
     renderMatchSlipModalBody();
   }
 
+  function applyPreviewZoomFit(prevPane) {
+    if (!prevPane) return;
+    const availW = Math.max(320, prevPane.clientWidth - 40);
+    prevPane.querySelectorAll('.slip-preview-scale-wrap').forEach(wrap => {
+      const frame = wrap.querySelector('.slip-preview-frame');
+      if (!frame) return;
+      if (!isSlipPreviewFitMode) {
+        frame.style.transform = 'none';
+        wrap.style.height = '';
+        wrap.style.overflow = 'visible';
+        return;
+      }
+      frame.style.transform = 'none';
+      const natW = frame.offsetWidth || 800;
+      const natH = frame.offsetHeight || 600;
+      const scale = Math.min(1, availW / natW);
+      frame.style.transformOrigin = 'top center';
+      frame.style.transform = scale < 0.99 ? `scale(${scale.toFixed(3)})` : 'none';
+      wrap.style.height = `${Math.ceil(natH * scale) + 8}px`;
+      wrap.style.overflow = 'hidden';
+    });
+  }
+
   function renderSlipPreviewPane() {
     const modal = document.getElementById('matchSlipPrintModal');
     const prevPane = modal?.querySelector('#slipLivePreviewPane');
@@ -23147,22 +23886,42 @@
       return;
     }
 
-    // Xem trước tối đa 4 tờ đầu tiên để mượt mà (khi bấm In sẽ in đủ 100% các trận đã chọn)
-    const { pages } = buildPrintPagesForSlips(selected, cfg, true);
+    const { pages } = buildPrintPagesForSlips(selected, cfg);
     const previewPages = pages.slice(0, 4);
 
     prevPane.innerHTML = `
-      ${pages.length > 4 ? `<div class="text-center text-[11px] font-bold text-amber-300 mb-2">Đang hiển thị xem trước 4 / ${pages.length} trang đầu tiên (khi bấm In sẽ xuất đủ toàn bộ ${selected.length} trận).</div>` : ''}
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
+        <div class="text-[11px] font-bold ${pages.length > 4 ? 'text-amber-300' : 'text-slate-300'}">
+          ${pages.length > 4
+            ? `Đang hiển thị xem trước 4 / ${pages.length} trang đầu tiên (khi bấm In sẽ xuất đủ toàn bộ ${selected.length} trận).`
+            : `Xem trước ${pages.length} trang in thực tế (${selected.length} trận).`}
+        </div>
+        <button id="slipPreviewZoomToggleBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-cyan-300 cursor-pointer">
+          ${isSlipPreviewFitMode ? '🔍 Xem tỉ lệ 100%' : '📐 Thu vừa khung'}
+        </button>
+      </div>
       <div class="space-y-4 overflow-x-auto pb-2">
         ${previewPages.map(p => `
-          <div class="slip-preview-frame ${p.orientation === 'landscape' ? 'is-a4-land' : 'is-a4-port'}">
-            ${p.html}
+          <div class="slip-preview-scale-wrap">
+            <div class="slip-preview-frame ${p.orientation === 'landscape' ? 'is-a4-land' : 'is-a4-port'}">
+              ${p.html}
+            </div>
           </div>
         `).join('')}
       </div>
     `;
 
-    requestAnimationFrame(() => autoFitAllSlipLabelsInRoot(prevPane));
+    prevPane.querySelector('#slipPreviewZoomToggleBtn')?.addEventListener('click', () => {
+      isSlipPreviewFitMode = !isSlipPreviewFitMode;
+      const btn = prevPane.querySelector('#slipPreviewZoomToggleBtn');
+      if (btn) btn.textContent = isSlipPreviewFitMode ? '🔍 Xem tỉ lệ 100%' : '📐 Thu vừa khung';
+      applyPreviewZoomFit(prevPane);
+    });
+
+    requestAnimationFrame(() => {
+      autoFitAllSlipLabelsInRoot(prevPane);
+      applyPreviewZoomFit(prevPane);
+    });
   }
 
   function renderMatchSlipModalBody() {
@@ -23170,7 +23929,6 @@
     if (!modal) return;
     const cfg = readSlipConfigFromModal();
 
-    // Ẩn/hiện cụm Hiệp 3
     const set3Group = modal.querySelector('#slipSet3Group');
     const set12Label = modal.querySelector('#slipSet12Label');
     const swapMainWrap = modal.querySelector('#slipSwapMainWrap');
@@ -23188,25 +23946,26 @@
 
     const filtered = getFilteredSlipMatches();
     const selected = filtered.filter(m => selectedSlipMatchUids.has(m.uid));
-    const { pages, a5Count, a4Count } = buildPrintPagesForSlips(selected, cfg, false);
+    const { pages, a5Count, a4Count, a5PortCount, a5LandCount } = buildPrintPagesForSlips(selected, cfg);
 
-    // Cập nhật nhãn khổ giấy tự động
     const paperBadge = modal.querySelector('#slipEffectivePaperBadge');
     if (selected.length === 0) {
       const sampleCat = categories.find(c => String(c.id) === String(modal.querySelector('#slipCatScopeSelect')?.value)) || getActiveCategory();
       const isTeam3Sample = isSlipTeam3Comp(normalizeCompTypeKey(sampleCat?.compType));
-      const maxPts = cfg.setsCount === 1 ? cfg.maxPtsMain : Math.max(cfg.maxPtsMain, cfg.maxPtsDecider);
-      const sz = cfg.paperMode === 'a4' ? 'a4' : (cfg.paperMode === 'a5' ? 'a5' : ((isTeam3Sample || maxPts > 25) ? 'a4' : 'a5'));
-      paperBadge.textContent = sz === 'a4' ? '⚡ A4 Ngang • 1 phiếu/trang' : '⚡ A5 • 2 phiếu / A4 đứng';
+      const mode = cfg.paperMode === 'a4' ? 'a4_port' : (cfg.paperMode === 'a5' ? (cfg.setsCount === 1 ? 'a5_land_dual' : 'a5_port_dual') : (isTeam3Sample ? 'a4_port' : (cfg.setsCount === 1 ? 'a5_land_dual' : 'a5_port_dual')));
+      paperBadge.textContent = mode === 'a4_port'
+        ? '⚡ A4 Đứng • 1 phiếu/trang'
+        : (mode === 'a5_land_dual' ? '⚡ A5 Ngang • 2 phiếu / A4 đứng' : '⚡ A5 Đứng • 2 phiếu / A4 ngang');
     } else if (a5Count > 0 && a4Count > 0) {
       paperBadge.textContent = `⚡ Hỗn hợp: ${a5Count} phiếu A5 + ${a4Count} phiếu A4 (${pages.length} trang)`;
     } else if (a4Count > 0) {
-      paperBadge.textContent = `📰 Khổ A4 Ngang • ${a4Count} phiếu (${pages.length} trang)`;
+      paperBadge.textContent = `📰 A4 Đứng • ${a4Count} phiếu (${pages.length} trang)`;
+    } else if (a5LandCount > 0) {
+      paperBadge.textContent = `📄 A5 Ngang • ${a5LandCount} phiếu (${pages.length} tờ A4 đứng)`;
     } else {
-      paperBadge.textContent = `📄 Khổ A5 • ${a5Count} phiếu (${pages.length} tờ A4 đứng)`;
+      paperBadge.textContent = `📄 A5 Đứng • ${a5PortCount} phiếu (${pages.length} tờ A4 ngang)`;
     }
 
-    // Cập nhật bộ đếm & nút In
     const counterBadge = modal.querySelector('#slipSelectedCounterBadge');
     if (counterBadge) {
       counterBadge.textContent = `Đã chọn: ${selected.length} trận • ${pages.length} trang giấy`;
@@ -23224,7 +23983,6 @@
         : '🖨️ IN PHIẾU THI ĐẤU';
     }
 
-    // Render danh sách trận
     const listEl = modal.querySelector('#slipMatchesChecklist');
     if (filtered.length === 0) {
       listEl.innerHTML = `
@@ -23237,8 +23995,8 @@
     } else {
       listEl.innerHTML = filtered.map((m, idx) => {
         const checked = selectedSlipMatchUids.has(m.uid);
-        const maxPts = cfg.setsCount === 1 ? cfg.maxPtsMain : Math.max(cfg.maxPtsMain, cfg.maxPtsDecider);
-        const slipSize = resolveSlipPaperSize(m, cfg.paperMode, maxPts).toUpperCase();
+        const mode = resolveSlipLayoutMode(m, cfg);
+        const slipSize = mode === 'a4_port' ? 'A4' : 'A5';
         const aName = m.a.isTBD ? `<span class="italic text-slate-400">${escapeHtml(m.a.tbdText)}</span>` : `<span class="text-sky-200 font-extrabold">${escapeHtml(m.a.displayLabel)}</span>`;
         const bName = m.b.isTBD ? `<span class="italic text-slate-400">${escapeHtml(m.b.tbdText)}</span>` : `<span class="text-rose-200 font-extrabold">${escapeHtml(m.b.displayLabel)}</span>`;
         const statusBadge = m.isCompleted
@@ -23283,12 +24041,10 @@
       });
     }
 
-    if (isSlipPreviewTab) {
-      renderSlipPreviewPane();
-    }
+    if (isSlipPreviewTab) renderSlipPreviewPane();
   }
 
-  // 8. Mở Modal In Phiếu (chế độ hàng loạt hoặc chế độ lẻ 1 trận từ Modal Chi Tiết Trận Đấu)
+  // 8. Mở Modal In Phiếu
   function openMatchSlipModal(options = {}) {
     const { singleCatId = null, singleMatchId = null } = options;
     const modal = ensureMatchSlipModal();
@@ -23302,7 +24058,6 @@
     const activeCat = getActiveCategory();
     const targetCatId = singleCatId || (activeCat && activeCat.isBracketVisible ? activeCat.id : editableDrawnCats[0].id);
 
-    // Đổ danh sách nội dung
     const catSelect = modal.querySelector('#slipCatScopeSelect');
     catSelect.innerHTML = editableDrawnCats.map(c => {
       const cfg = COMP_CONFIG_SAFE(c.compType);
@@ -23310,7 +24065,6 @@
     }).join('') + (editableDrawnCats.length > 1 ? `<option value="ALL">⚡ Tất cả nội dung đã bốc thăm (${editableDrawnCats.length} nội dung)</option>` : '');
     catSelect.value = String(targetCatId);
 
-    // Nếu mở in lẻ 1 trận từ Modal Chi Tiết Trận Đấu -> bật đủ bộ lọc để luôn thấy đúng trận đó và chỉ tích chọn đúng 1 trận
     if (singleMatchId) {
       modal.querySelector('#slipSkipByeCb').checked = false;
       modal.querySelector('#slipSkipDoneCb').checked = false;
@@ -23324,9 +24078,7 @@
         modal.querySelector('#slipRoundFilterSelect').value = matchedItem.roundBucket;
         lastRoundPresetBucket = matchedItem.roundBucket;
         const savedMap = loadRoundPresetsMap();
-        if (savedMap[matchedItem.roundBucket]) {
-          applySlipConfigToInputs(savedMap[matchedItem.roundBucket]);
-        }
+        if (savedMap[matchedItem.roundBucket]) applySlipConfigToInputs(savedMap[matchedItem.roundBucket]);
       }
       selectedSlipMatchUids.clear();
       selectedSlipMatchUids.add(targetUid);
@@ -23343,7 +24095,7 @@
     modal.classList.remove('hidden');
   }
 
-  // 9. Thực thi in các Phiếu Thi Đấu đã chọn (tự động co chữ chính xác trước khi gọi window.print)
+  // 9. Thực thi in các Phiếu Thi Đấu đã chọn
   async function executePrintSelectedMatchSlips() {
     if (!batchPrintContainer) return;
     const cfg = readSlipConfigFromModal();
@@ -23355,21 +24107,18 @@
       return;
     }
 
-    // Lưu cấu hình vòng hiện tại để lần sau mở lại nhớ sẵn
     if (lastRoundPresetBucket && lastRoundPresetBucket !== 'ALL') {
       saveRoundPreset(lastRoundPresetBucket, cfg);
     }
 
-    const { pages, a5Count, a4Count } = buildPrintPagesForSlips(selected, cfg, false);
-
-    // Thiết lập quy tắc @page tự động đúng hướng giấy
-    const primaryOrientation = (a5Count > 0 && a4Count === 0) ? 'portrait' : (a4Count > 0 && a5Count === 0 ? 'landscape' : pages[0].orientation);
-    const defaultMargin = primaryOrientation === 'portrait' ? '6mm' : '7mm';
+    const { pages } = buildPrintPagesForSlips(selected, cfg);
+    const primaryOrientation = pages[0]?.orientation || 'portrait';
+    const defaultMargin = primaryOrientation === 'portrait' ? '5mm' : '4.5mm';
     dynamicSlipPageStyle.textContent = `
       @media print {
         @page { size: A4 ${primaryOrientation}; margin: ${defaultMargin}; }
-        @page nmq_slip_portrait { size: A4 portrait; margin: 6mm; }
-        @page nmq_slip_landscape { size: A4 landscape; margin: 7mm; }
+        @page nmq_slip_portrait { size: A4 portrait; margin: 5mm; }
+        @page nmq_slip_landscape { size: A4 landscape; margin: 4.5mm; }
       }
     `;
 
@@ -23381,7 +24130,7 @@
       batchPrintContainer.appendChild(sec);
     });
 
-    // Bước đo ngoài màn hình để hàm tự co cỡ chữ tính toán chính xác theo đúng bề rộng milimet thực tế trước khi in
+    // Đo ngoài màn hình để tự co cỡ chữ chính xác trước khi in
     batchPrintContainer.style.display = 'block';
     batchPrintContainer.style.position = 'fixed';
     batchPrintContainer.style.left = '-99999px';
@@ -23391,7 +24140,6 @@
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     autoFitAllSlipLabelsInRoot(batchPrintContainer);
 
-    // Trả lại style sạch trước khi bật chế độ in chính thức
     batchPrintContainer.style.display = '';
     batchPrintContainer.style.position = '';
     batchPrintContainer.style.left = '';
@@ -23410,7 +24158,7 @@
     if (dynamicSlipPageStyle) dynamicSlipPageStyle.textContent = '';
   });
 
-  // 10. Gắn sự kiện cho 2 vị trí nút bấm đã chốt
+  // 10. Gắn sự kiện cho 2 vị trí nút bấm
   document.getElementById('openMatchSlipModalBtn')?.addEventListener('click', () => {
     openMatchSlipModal();
   });
@@ -23427,10 +24175,789 @@
     });
   });
 
-  // Cập nhật ngay trạng thái nút theo quyền hiện tại
+  window.__nmqCollectCategoryMatchesForSlips = collectCategoryMatchesForSlips;
   updateViewerControlLayout();
 })();
 
+// =========================================================================
+// BẢN NÂNG CẤP V21 (HỆ THỐNG LIÊN KẾT 10 SÂN TRỌNG TÀI & BẢNG ĐIỂM ĐÁ CẦU):
+// - Mở đủ 10 Sân (Sân 1 -> Sân 10 tương ứng 10 Trọng tài điều hành)
+// - Trong Modal Chi Tiết Trận Đấu: Thư ký chọn Sân Trọng tài (1–10) + luật điểm
+//   -> Bấm "Xác Nhận Đẩy Trận" là thông tin VĐV & trận đấu đẩy realtime xuống máy Trọng tài
+// - Hiển thị trạng thái trực tiếp của cả 10 Sân (Trống / Đã đẩy / Đang đấu tỉ số live / Đã gửi KQ)
+// - Nút "📱 Trọng Tài (10 Sân)" trên thanh công cụ: quản lý tập trung 10 sân, copy/mở nhanh Link Trọng Tài & Link Bảng Điểm TV
+// - Tự động nhận kết quả ngay khi Trọng tài bấm "Gửi lên Schema" & cập nhật tức thì sơ đồ + bảng xếp hạng
+// - Giữ nguyên 0 kết nối WebSocket cho chế độ Link Xem công khai (VĐV / HLV / Phụ huynh)
+// =========================================================================
+(function applyV21TenCourtsRefereeDispatchSystem() {
+  const TOTAL_REF_COURTS = 10;
+  const REF_RULE_PREF_KEY = 'nmq_v21_ref_rule_preset';
+  const REF_APP_URL_PREF_KEY = 'nmq_v21_ref_app_url';
+
+  const REF_RULE_PRESETS = {
+    hcm_30:     { label: 'Chuẩn TP.HCM (3H: 21/30 • ĐS 11)', setsCount: 3, winPtsMain: 21, maxPtsMain: 30, swapPtsMain: 0,  winPtsDecider: 21, maxPtsDecider: 30, swapPtsDecider: 11 },
+    standard_3: { label: 'Chuẩn Luật (3H: 21/25 • H3 15/17)', setsCount: 3, winPtsMain: 21, maxPtsMain: 25, swapPtsMain: 0, winPtsDecider: 15, maxPtsDecider: 17, swapPtsDecider: 8 },
+    school_3:   { label: 'Cấp Trường (3H: 15/17 • H3 11/13)', setsCount: 3, winPtsMain: 15, maxPtsMain: 17, swapPtsMain: 0, winPtsDecider: 11, maxPtsDecider: 13, swapPtsDecider: 6 },
+    quick_1_21: { label: 'Đấu 1 Hiệp (21/25đ • ĐS 11)', setsCount: 1, winPtsMain: 21, maxPtsMain: 25, swapPtsMain: 11, winPtsDecider: 21, maxPtsDecider: 25, swapPtsDecider: 11 },
+    quick_1_15: { label: 'Đấu 1 Hiệp Nhanh (15/17đ • ĐS 8)', setsCount: 1, winPtsMain: 15, maxPtsMain: 17, swapPtsMain: 8,  winPtsDecider: 15, maxPtsDecider: 17, swapPtsDecider: 8 }
+  };
+
+  let refereeCourtsMap = {};
+  let attachedRefCourtsRef = null;
+  let attachedRefOwner = '';
+  let selectedDispatchCourtNo = 1;
+  const processedSubmissionKeys = new Set();
+
+  // 1. CSS bổ sung cho khối Đẩy Trận trong Modal Chi Tiết & Modal 10 Sân
+  const v21Style = document.createElement('style');
+  v21Style.id = 'nmqV21RefereeStyle';
+  v21Style.textContent = `
+    #refereeHubModal > div {
+      background: linear-gradient(160deg, #071929 0%, #0d1f33 55%, #1c1514 100%);
+      border: 1.5px solid rgba(245, 158, 11, 0.45);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85);
+    }
+    .v21-court-chip {
+      transition: all 0.14s ease;
+    }
+    .v21-court-chip:hover {
+      transform: translateY(-1px);
+    }
+    @media print {
+      #refereeHubModal, #openRefereeHubModalBtn, #mdRefereeDispatchPanel {
+        display: none !important;
+      }
+    }
+  `;
+  document.head.appendChild(v21Style);
+
+  // 2. Tính URL mặc định tới file trong_tai_da_cau.html nằm cùng thư mục với index.html
+  function getDefaultRefereeAppBaseUrl() {
+    try {
+      const saved = (localStorage.getItem(REF_APP_URL_PREF_KEY) || '').trim();
+      if (saved) return saved.split('?')[0];
+      const u = new URL(window.location.href);
+      const dir = u.pathname.endsWith('/') ? u.pathname : u.pathname.replace(/[^/]*$/, '');
+      return `${u.origin}${dir}trong_tai_da_cau.html`;
+    } catch (e) {
+      return 'trong_tai_da_cau.html';
+    }
+  }
+
+  function buildRefereeCourtLink(courtNo, mode = 'ref') {
+    const base = getDefaultRefereeAppBaseUrl();
+    const owner = (ACTIVE_WORKSPACE_OWNER || 'admin').trim() || 'admin';
+    const modePart = mode === 'board' ? 'mode=board&' : '';
+    return `${base}?${modePart}owner=${encodeURIComponent(owner)}&court=${courtNo}`;
+  }
+
+  // 3. Gắn/Gỡ 1 listener duy nhất lên nhánh referee_courts của tài khoản hiện tại (không tốn slot cho người xem công khai)
+  function detachRefereeCourtsListener() {
+    if (attachedRefCourtsRef) {
+      try { attachedRefCourtsRef.off(); } catch (e) {}
+      attachedRefCourtsRef = null;
+    }
+    attachedRefOwner = '';
+  }
+
+  function isInV21EditableCloudMode() {
+    if (!IS_FIREBASE_CONFIGURED) return false;
+    if (typeof getBtcPublicLinkOwner === 'function' && getBtcPublicLinkOwner()) return false;
+    if (currentRole === 'viewer') return false;
+    if (typeof window.__nmqIsAdminInspecting === 'function' && window.__nmqIsAdminInspecting()) return false;
+    try {
+      const raw = sessionStorage.getItem('nmq_trial_session_v2');
+      if (raw) {
+        const obj = JSON.parse(raw);
+        if (obj && obj.roomId && obj.expiresAt > Date.now()) return false;
+      }
+    } catch (e) {}
+    return Boolean(ACTIVE_WORKSPACE_OWNER);
+  }
+
+  function syncRefereeCourtsListener() {
+    if (!isInV21EditableCloudMode()) {
+      detachRefereeCourtsListener();
+      refereeCourtsMap = {};
+      return;
+    }
+
+    const owner = ACTIVE_WORKSPACE_OWNER;
+    if (attachedRefCourtsRef && attachedRefOwner === owner) return;
+
+    detachRefereeCourtsListener();
+    attachedRefOwner = owner;
+    attachedRefCourtsRef = db.ref(`nmq_sports_v3/workspaces/${owner}/referee_courts`);
+
+    attachedRefCourtsRef.on('value', (snap) => {
+      const val = snap.val() || {};
+      refereeCourtsMap = val;
+
+      // Kiểm tra xem có sân nào vừa bấm Gửi kết quả lên Schema hay không
+      for (let i = 1; i <= TOTAL_REF_COURTS; i++) {
+        const c = val[`court_${i}`];
+        if (!c || c.status !== 'submitted' || !c.match || !c.result || !c.result.submittedAt) continue;
+
+        const subKey = `${owner}__c${i}__${c.assignmentId || ''}__${c.result.submittedAt}`;
+        if (processedSubmissionKeys.has(subKey)) continue;
+        processedSubmissionKeys.add(subKey);
+
+        // Chỉ xử lý tự động nếu mới gửi trong vòng 15 phút gần đây (tránh thông báo lại các trận cũ từ hôm trước khi tải trang)
+        const isFresh = (Date.now() - Number(c.result.submittedAt)) < 15 * 60 * 1000;
+        applyRefereeSubmittedResultLocally(c, i, isFresh);
+      }
+
+      refreshDispatchPanelInsideMatchModal();
+      const hubModal = document.getElementById('refereeHubModal');
+      if (hubModal && !hubModal.classList.contains('hidden')) {
+        renderRefereeHubModalGrid();
+      }
+    });
+  }
+
+  function applyRefereeSubmittedResultLocally(courtNode, courtNo, showNotify) {
+    const m = courtNode.match;
+    const res = courtNode.result;
+    if (!m || !res || !m.matchId) return;
+
+    const targetCat = categories.find(c => String(c.id) === String(m.catId));
+    if (!targetCat) return;
+
+    if (!targetCat.winners) targetCat.winners = {};
+    if (!targetCat.matchScores) targetCat.matchScores = {};
+
+    const prevWin = targetCat.winners[m.matchId];
+    const prevScStr = JSON.stringify(targetCat.matchScores[m.matchId] || null);
+    const nextScStr = JSON.stringify(res.scoreObj || null);
+
+    const changed = (String(prevWin || '') !== String(res.winnerPos || '')) || (prevScStr !== nextScStr);
+    if (changed) {
+      targetCat.winners[m.matchId] = res.winnerPos;
+      if (res.scoreObj) targetCat.matchScores[m.matchId] = res.scoreObj;
+      else delete targetCat.matchScores[m.matchId];
+
+      saveToLocalCache(Date.now());
+      renderCategoryTabs();
+      renderBracket();
+      if (isSummaryView) renderSummaryView();
+
+      // Nếu Modal Chi Tiết Trận đang mở đúng trận này -> đồng bộ ngay ô điểm
+      const mdModal = document.getElementById('matchDetailModal');
+      if (mdModal && !mdModal.classList.contains('hidden') && activeModalMatch && activeModalMatch.matchId === m.matchId && String(getActiveCategory()?.id) === String(m.catId)) {
+        const sc = res.scoreObj || {};
+        if (typeof r1BlueInput !== 'undefined') r1BlueInput.value = sc.r1B ?? '';
+        if (typeof r1RedInput !== 'undefined') r1RedInput.value = sc.r1R ?? '';
+        if (typeof r2BlueInput !== 'undefined') r2BlueInput.value = sc.r2B ?? '';
+        if (typeof r2RedInput !== 'undefined') r2RedInput.value = sc.r2R ?? '';
+        if (typeof r3BlueInput !== 'undefined') r3BlueInput.value = sc.r3B ?? '';
+        if (typeof r3RedInput !== 'undefined') r3RedInput.value = sc.r3R ?? '';
+        if (typeof updateLiveScoreModalPreview === 'function') updateLiveScoreModalPreview(res.winnerPos);
+      }
+    }
+
+    if (showNotify) {
+      const nA = m.sideA?.name || 'Xanh';
+      const nB = m.sideB?.name || 'Đỏ';
+      const mNo = m.matchNo ? `Trận ${m.matchNo}` : 'Trận đấu';
+      const winTxt = res.winnerPos === 1 ? `${nA} thắng` : (res.winnerPos === 2 ? `${nB} thắng` : 'Hòa');
+      showToast(`✅ Sân ${courtNo} đã gửi kết quả ${mNo}: ${winTxt} (${res.setsWonA ?? 0}-${res.setsWonB ?? 0})!`);
+    }
+  }
+
+  // 4. Trích xuất thông tin đầy đủ của trận đang mở trong #matchDetailModal (hỗ trợ mọi thể thức)
+  function extractActiveModalMatchPayload() {
+    const cat = getActiveCategory();
+    if (!cat || !activeModalMatch || !activeModalMatch.matchId) return null;
+    const catIdx = categories.findIndex(c => c.id === cat.id);
+    const matchId = activeModalMatch.matchId;
+
+    if (typeof window.__nmqCollectCategoryMatchesForSlips === 'function') {
+      const all = window.__nmqCollectCategoryMatchesForSlips(cat) || [];
+      const found = all.find(item => item.matchId === matchId);
+      if (found) {
+        return {
+          catId: cat.id,
+          catIdx,
+          matchId,
+          tournamentName: found.tournamentName || cat.tournamentName || 'HỘI THI THỂ DỤC THỂ THAO',
+          ageGroup: found.ageGroup || normalizeAgeGroupTitle(cat.title || ''),
+          compType: found.compKey || normalizeCompTypeKey(cat.compType),
+          compLabel: found.compLabel || 'Đá cầu',
+          isSingle: Boolean(found.isSingle),
+          isTeam3: Boolean(found.isTeam3),
+          roundName: found.roundName || found.roundShortName || '',
+          groupLabel: found.groupLabel || '',
+          matchNo: found.matchNo || '',
+          allowDraw: Boolean(activeModalMatch.allowDraw),
+          hasBothReady: Boolean(found.hasBothReady),
+          sideA: {
+            name: found.a.isTBD ? '' : (found.a.displayLabel || ''),
+            unit: found.a.isTBD ? '' : (found.a.shortUnit || found.a.unit || ''),
+            seed: found.a.seed || '',
+            players: Array.isArray(found.a.players) ? found.a.players : []
+          },
+          sideB: {
+            name: found.b.isTBD ? '' : (found.b.displayLabel || ''),
+            unit: found.b.isTBD ? '' : (found.b.shortUnit || found.b.unit || ''),
+            seed: found.b.seed || '',
+            players: Array.isArray(found.b.players) ? found.b.players : []
+          }
+        };
+      }
+    }
+
+    // Fallback đọc trực tiếp từ DOM Modal nếu không khớp danh sách
+    const nameA = (document.getElementById('mdBlueName')?.textContent || '').trim();
+    const nameB = (document.getElementById('mdRedName')?.textContent || '').trim();
+    const cfg = COMP_TYPE_CONFIG[normalizeCompTypeKey(cat.compType)] || COMP_TYPE_CONFIG.single_men;
+    return {
+      catId: cat.id,
+      catIdx,
+      matchId,
+      tournamentName: cat.tournamentName || tournamentNameInput?.value || 'HỘI THI THỂ DỤC THỂ THAO',
+      ageGroup: normalizeAgeGroupTitle(cat.title || ''),
+      compType: normalizeCompTypeKey(cat.compType),
+      compLabel: cfg.label,
+      isSingle: cfg.count === 1,
+      isTeam3: cfg.count === 3,
+      roundName: (document.getElementById('mdRoundAndCategoryTitle')?.textContent || '').trim(),
+      groupLabel: '',
+      matchNo: cat.matchNumbers?.[matchId] ? String(cat.matchNumbers[matchId]).padStart(2, '0') : '',
+      allowDraw: Boolean(activeModalMatch.allowDraw),
+      hasBothReady: Boolean(nameA && nameB && !nameA.includes('Chưa xác định') && !nameB.includes('Chưa xác định')),
+      sideA: { name: nameA, unit: '', seed: '', players: [nameA] },
+      sideB: { name: nameB, unit: '', seed: '', players: [nameB] }
+    };
+  }
+
+  // 5. Chèn khối "📡 Đẩy Trận Đấu Xuống Trọng Tài (10 Sân)" vào trong Modal Chi Tiết Trận Đấu (#matchDetailModal)
+  function ensureDispatchPanelInMatchModal() {
+    let panel = document.getElementById('mdRefereeDispatchPanel');
+    if (panel) return panel;
+
+    const secActions = document.getElementById('mdSecretaryActions');
+    if (!secActions || !secActions.parentNode) return null;
+
+    const savedRuleKey = localStorage.getItem(REF_RULE_PREF_KEY) || 'hcm_30';
+    panel = document.createElement('div');
+    panel.id = 'mdRefereeDispatchPanel';
+    panel.className = 'hidden mt-4 p-3.5 rounded-xl bg-gradient-to-br from-sky-950/75 via-slate-900 to-amber-950/35 border border-sky-500/45 space-y-3';
+    panel.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs sm:text-sm font-black uppercase tracking-wider text-sky-300">📡 Đẩy Trận Đấu Xuống Trọng Tài (10 Sân)</span>
+          <span id="mdDispatchLiveBadge" class="hidden px-2 py-0.5 rounded-md text-[10.5px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/50"></span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <label class="text-[10.5px] font-bold text-slate-400 hidden sm:inline">Luật điểm:</label>
+          <select id="mdDispatchRuleSelect" class="h-7 bg-slate-800 border border-slate-600 text-amber-300 rounded-lg px-2 text-[11px] font-bold cursor-pointer focus:outline-none focus:border-sky-400">
+            ${Object.entries(REF_RULE_PRESETS).map(([k, v]) => `<option value="${k}" ${k === savedRuleKey ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      <div id="mdDispatchCourtsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div id="mdDispatchSelectedHint" class="text-[11px] font-semibold text-slate-300">
+          Chọn Sân Trọng tài đang điều hành rồi bấm Xác nhận để đẩy thông tin VĐV xuống điện thoại trọng tài.
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="mdCopySelectedRefLinkBtn" type="button" class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40 text-[11px] font-bold cursor-pointer" title="Sao chép link gửi cho trọng tài sân đang chọn">
+            📋 Copy Link Sân
+          </button>
+          <button id="mdOpenSelectedRefBtn" type="button" class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 text-[11px] font-bold cursor-pointer" title="Mở màn hình bấm điểm trọng tài ở tab mới">
+            📱 Mở Trọng Tài
+          </button>
+          <button id="mdConfirmPushToCourtBtn" type="button" class="py-1.5 px-4 rounded-lg bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-400 hover:to-cyan-400 text-slate-950 font-black text-xs uppercase shadow cursor-pointer">
+            🚀 Xác Nhận Đẩy Xuống Sân 1
+          </button>
+        </div>
+      </div>
+    `;
+
+    secActions.parentNode.insertBefore(panel, secActions);
+
+    panel.querySelector('#mdDispatchRuleSelect')?.addEventListener('change', (e) => {
+      localStorage.setItem(REF_RULE_PREF_KEY, e.target.value);
+    });
+
+    panel.querySelector('#mdCopySelectedRefLinkBtn')?.addEventListener('click', () => {
+      const link = buildRefereeCourtLink(selectedDispatchCourtNo, 'ref');
+      navigator.clipboard.writeText(link)
+        .then(() => showToast(`📋 Đã copy Link Trọng Tài Sân ${selectedDispatchCourtNo}!`))
+        .catch(() => window.prompt(`Link Trọng Tài Sân ${selectedDispatchCourtNo}:`, link));
+    });
+
+    panel.querySelector('#mdOpenSelectedRefBtn')?.addEventListener('click', () => {
+      const link = buildRefereeCourtLink(selectedDispatchCourtNo, 'ref');
+      window.open(link, '_blank');
+    });
+
+    panel.querySelector('#mdConfirmPushToCourtBtn')?.addEventListener('click', executePushCurrentMatchToSelectedCourt);
+
+    return panel;
+  }
+
+  function findCourtRunningMatch(catId, matchId) {
+    for (let i = 1; i <= TOTAL_REF_COURTS; i++) {
+      const c = refereeCourtsMap[`court_${i}`];
+      if (c && c.status && c.status !== 'idle' && c.match && String(c.match.catId) === String(catId) && c.match.matchId === matchId) {
+        return { courtNo: i, data: c };
+      }
+    }
+    return null;
+  }
+
+  function refreshDispatchPanelInsideMatchModal() {
+    const mdModal = document.getElementById('matchDetailModal');
+    if (!mdModal || mdModal.classList.contains('hidden')) return;
+
+    const panel = ensureDispatchPanelInMatchModal();
+    if (!panel) return;
+
+    const current = getActiveCategory();
+    const canDispatch = Boolean(current && canEditCategory(current) && isInV21EditableCloudMode());
+    panel.classList.toggle('hidden', !canDispatch);
+    if (!canDispatch) return;
+
+    const activeMatchId = activeModalMatch?.matchId || '';
+    const assignedHere = findCourtRunningMatch(current.id, activeMatchId);
+    const liveBadge = panel.querySelector('#mdDispatchLiveBadge');
+
+    if (assignedHere) {
+      const st = assignedHere.data.status;
+      const lv = assignedHere.data.live || {};
+      const stText = st === 'playing'
+        ? `🟡 Đang đấu tại Sân ${assignedHere.courtNo} • H${lv.currentSet || 1}: ${lv.scoreA ?? 0}-${lv.scoreB ?? 0}`
+        : (st === 'submitted'
+            ? `✅ Đã gửi kết quả từ Sân ${assignedHere.courtNo}`
+            : `🔵 Đã đẩy xuống Sân ${assignedHere.courtNo} (Chờ trọng tài bắt đầu)`);
+      liveBadge.textContent = stText;
+      liveBadge.classList.remove('hidden');
+    } else {
+      liveBadge.classList.add('hidden');
+    }
+
+    const grid = panel.querySelector('#mdDispatchCourtsGrid');
+    let html = '';
+    for (let i = 1; i <= TOTAL_REF_COURTS; i++) {
+      const c = refereeCourtsMap[`court_${i}`];
+      const st = c?.status || 'idle';
+      const isSelected = selectedDispatchCourtNo === i;
+      const isThisMatch = Boolean(assignedHere && assignedHere.courtNo === i);
+
+      let dot = '🟢';
+      let subTxt = 'Trống';
+      if (c && c.match && st !== 'idle') {
+        if (st === 'playing') {
+          dot = '🟡';
+          subTxt = `H${c.live?.currentSet || 1}: ${c.live?.scoreA ?? 0}-${c.live?.scoreB ?? 0}`;
+        } else if (st === 'assigned') {
+          dot = '🔵';
+          subTxt = c.match.matchNo ? `Trận ${c.match.matchNo}` : 'Đã đẩy';
+        } else if (st === 'submitted') {
+          dot = '✅';
+          subTxt = 'Đã xong';
+        }
+      }
+
+      const cls = isSelected
+        ? 'bg-sky-600/35 border-sky-400 text-white ring-1 ring-sky-400'
+        : (isThisMatch
+            ? 'bg-amber-500/20 border-amber-400/70 text-amber-200'
+            : 'bg-slate-900/90 border-slate-700 text-slate-300 hover:border-slate-500');
+
+      html += `
+        <button type="button" data-pick-dispatch-court="${i}" class="v21-court-chip p-1.5 rounded-lg border text-left cursor-pointer ${cls}">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-black">Sân ${i}</span>
+            <span class="text-[10px]">${dot}</span>
+          </div>
+          <div class="text-[9.5px] font-bold truncate opacity-85 mt-0.5">${escapeHtml(subTxt)}</div>
+        </button>
+      `;
+    }
+    grid.innerHTML = html;
+
+    grid.querySelectorAll('[data-pick-dispatch-court]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedDispatchCourtNo = Number(btn.getAttribute('data-pick-dispatch-court'));
+        refreshDispatchPanelInsideMatchModal();
+      });
+    });
+
+    const pushBtn = panel.querySelector('#mdConfirmPushToCourtBtn');
+    const copyBtn = panel.querySelector('#mdCopySelectedRefLinkBtn');
+    const openBtn = panel.querySelector('#mdOpenSelectedRefBtn');
+    if (pushBtn) pushBtn.textContent = `🚀 Xác Nhận Đẩy Xuống Sân ${selectedDispatchCourtNo}`;
+    if (copyBtn) copyBtn.textContent = `📋 Copy Link Sân ${selectedDispatchCourtNo}`;
+    if (openBtn) openBtn.textContent = `📱 Mở Sân ${selectedDispatchCourtNo}`;
+
+    const selCourtData = refereeCourtsMap[`court_${selectedDispatchCourtNo}`];
+    const hintEl = panel.querySelector('#mdDispatchSelectedHint');
+    if (hintEl) {
+      if (selCourtData && selCourtData.match && (selCourtData.status === 'playing' || selCourtData.status === 'assigned')) {
+        const a = selCourtData.match.sideA?.name || 'Xanh';
+        const b = selCourtData.match.sideB?.name || 'Đỏ';
+        hintEl.innerHTML = `<span class="text-amber-300">⚠️ Sân ${selectedDispatchCourtNo} đang có trận: <strong>${escapeHtml(a)} vs ${escapeHtml(b)}</strong> (bấm đẩy sẽ thay bằng trận này).</span>`;
+      } else {
+        hintEl.innerHTML = `Sân <strong class="text-emerald-300">Sân ${selectedDispatchCourtNo}</strong> đang sẵn sàng. Bấm <strong>Xác Nhận Đẩy</strong> để gửi thông tin VĐV xuống Trọng tài ${selectedDispatchCourtNo}.`;
+      }
+    }
+  }
+
+  async function executePushCurrentMatchToSelectedCourt() {
+    if (!isInV21EditableCloudMode()) {
+      showToast('Vui lòng đăng nhập tài khoản Giáo viên / Admin để đẩy trận xuống Trọng tài!', 'error');
+      return;
+    }
+    const payloadMatch = extractActiveModalMatchPayload();
+    if (!payloadMatch) {
+      showToast('Không xác định được trận đấu để đẩy!', 'error');
+      return;
+    }
+    if (!payloadMatch.hasBothReady) {
+      showToast('Trận đấu chưa đủ 2 VĐV/đội để đẩy xuống Trọng tài!', 'error');
+      return;
+    }
+
+    const courtNo = selectedDispatchCourtNo;
+    const existing = refereeCourtsMap[`court_${courtNo}`];
+    if (existing && existing.match && (existing.status === 'playing' || existing.status === 'assigned')) {
+      const isDifferent = !(String(existing.match.catId) === String(payloadMatch.catId) && existing.match.matchId === payloadMatch.matchId);
+      if (isDifferent) {
+        const ok = confirm(`Sân ${courtNo} hiện đang có trận "${existing.match.sideA?.name || 'Xanh'} vs ${existing.match.sideB?.name || 'Đỏ'}". Bạn có chắc muốn đẩy trận mới này đè lên Sân ${courtNo} không?`);
+        if (!ok) return;
+      }
+    }
+
+    const ruleKey = document.getElementById('mdDispatchRuleSelect')?.value || 'hcm_30';
+    const baseRule = REF_RULE_PRESETS[ruleKey] || REF_RULE_PRESETS.hcm_30;
+    const rulesObj = {
+      presetKey: ruleKey,
+      setsCount: baseRule.setsCount,
+      winPtsMain: baseRule.winPtsMain,
+      maxPtsMain: baseRule.maxPtsMain,
+      swapPtsMain: baseRule.swapPtsMain,
+      winPtsDecider: baseRule.winPtsDecider,
+      maxPtsDecider: baseRule.maxPtsDecider,
+      swapPtsDecider: baseRule.swapPtsDecider
+    };
+
+    const now = Date.now();
+    const assignmentId = `assign_${now}_c${payloadMatch.catId}_${payloadMatch.matchId}`;
+    const makeRoster = (side, isTeam3, isSingle) => {
+      const list = Array.isArray(side?.players) && side.players.length ? side.players : [side?.name || ''];
+      const cnt = isTeam3 ? Math.max(5, list.length) : Math.max(list.length, isSingle ? 1 : 2);
+      return Array.from({ length: cnt }, (_, i) => ({
+        name: list[i] || '',
+        jersey: '',
+        ct: i < (isTeam3 ? 3 : (isSingle ? 1 : 2)),
+        subH1: '', subH2: '', subH3: ''
+      }));
+    };
+
+    const courtPayload = {
+      courtNo,
+      courtName: `Sân ${courtNo}`,
+      status: 'assigned',
+      assignmentId,
+      pushedAt: now,
+      updatedAt: now,
+      match: {
+        catId: payloadMatch.catId,
+        catIdx: payloadMatch.catIdx,
+        matchId: payloadMatch.matchId,
+        tournamentName: payloadMatch.tournamentName,
+        ageGroup: payloadMatch.ageGroup,
+        compType: payloadMatch.compType,
+        compLabel: payloadMatch.compLabel,
+        isSingle: payloadMatch.isSingle,
+        isTeam3: payloadMatch.isTeam3,
+        roundName: payloadMatch.roundName,
+        groupLabel: payloadMatch.groupLabel,
+        matchNo: payloadMatch.matchNo,
+        allowDraw: payloadMatch.allowDraw,
+        sideA: payloadMatch.sideA,
+        sideB: payloadMatch.sideB
+      },
+      rules: rulesObj,
+      live: {
+        currentSet: 1,
+        scoreA: 0,
+        scoreB: 0,
+        setsWonA: 0,
+        setsWonB: 0,
+        serving: 'A',
+        firstServerSet1: 'A',
+        swappedSides: false,
+        startTime: '',
+        endTime: '',
+        setScores: {
+          1: { a: 0, b: 0, done: false, winner: null },
+          2: { a: 0, b: 0, done: false, winner: null },
+          3: { a: 0, b: 0, done: false, winner: null }
+        },
+        timeouts: {
+          1: { A: [], B: [] },
+          2: { A: [], B: [] },
+          3: { A: [], B: [] }
+        },
+        activeTimeout: null,
+        cards: [],
+        roster: {
+          A: makeRoster(payloadMatch.sideA, payloadMatch.isTeam3, payloadMatch.isSingle),
+          B: makeRoster(payloadMatch.sideB, payloadMatch.isTeam3, payloadMatch.isSingle)
+        }
+      },
+      result: null
+    };
+
+    const btn = document.getElementById('mdConfirmPushToCourtBtn');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang đẩy...'; }
+
+    try {
+      await db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_courts/court_${courtNo}`).set(courtPayload);
+      showToast(`🚀 Đã đẩy "${payloadMatch.sideA.name} vs ${payloadMatch.sideB.name}" xuống Trọng tài Sân ${courtNo}!`);
+      refreshDispatchPanelInsideMatchModal();
+    } catch (err) {
+      console.error(err);
+      showToast('Không đẩy được trận xuống Trọng tài! Vui lòng kiểm tra kết nối mạng.', 'error');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = `🚀 Xác Nhận Đẩy Xuống Sân ${selectedDispatchCourtNo}`; }
+    }
+  }
+
+  // Theo dõi mỗi khi #matchDetailModal mở ra -> tự động chọn sân gợi ý (sân đang trống đầu tiên hoặc sân đang cầm trận) & hiện panel
+  const mdModalNode = document.getElementById('matchDetailModal');
+  if (mdModalNode && typeof MutationObserver !== 'undefined') {
+    new MutationObserver(() => {
+      if (!mdModalNode.classList.contains('hidden')) {
+        syncRefereeCourtsListener();
+        const curCat = getActiveCategory();
+        const assignedHere = curCat && activeModalMatch ? findCourtRunningMatch(curCat.id, activeModalMatch.matchId) : null;
+        if (assignedHere) {
+          selectedDispatchCourtNo = assignedHere.courtNo;
+        } else {
+          // Tự động chọn sân trống đầu tiên (1..10) cho thư ký tiện thao tác
+          let firstIdle = 1;
+          for (let i = 1; i <= TOTAL_REF_COURTS; i++) {
+            const c = refereeCourtsMap[`court_${i}`];
+            if (!c || !c.status || c.status === 'idle' || c.status === 'submitted') {
+              firstIdle = i;
+              break;
+            }
+          }
+          selectedDispatchCourtNo = firstIdle;
+        }
+        refreshDispatchPanelInsideMatchModal();
+      }
+    }).observe(mdModalNode, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  // 6. Modal Trung Tâm Điều Hành 10 Sân Trọng Tài (#refereeHubModal)
+  function ensureRefereeHubModal() {
+    let modal = document.getElementById('refereeHubModal');
+    if (modal) return modal;
+
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `
+      <div id="refereeHubModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[119] flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+        <div class="rounded-2xl max-w-5xl w-full text-white overflow-hidden my-auto max-h-[94vh] flex flex-col">
+          <div class="px-4 sm:px-6 py-3.5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0">
+            <div>
+              <h3 class="text-base sm:text-lg font-black uppercase tracking-wider text-amber-400">
+                📱 Trung Tâm Điều Hành 10 Sân Trọng Tài &amp; Bảng Điểm TV
+              </h3>
+              <p class="text-[11px] text-slate-300 mt-0.5">
+                Gửi Link Trọng Tài cho 10 trọng tài bấm điểm trên điện thoại • Mở Link Bảng Điểm TV chiếu màn hình • Kết thúc trận tự động gửi điểm lên Schema
+              </p>
+            </div>
+            <button id="closeRefereeHubModalBtn" type="button" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 cursor-pointer text-lg font-bold shrink-0">✕</button>
+          </div>
+
+          <div class="px-4 sm:px-5 py-2.5 bg-slate-900/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+            <div class="flex items-center gap-2 flex-1 min-w-[240px]">
+              <label class="text-[11px] font-bold text-sky-300 whitespace-nowrap">Đường dẫn file Trọng tài:</label>
+              <input id="refHubBaseUrlInput" type="text" class="flex-1 h-8 bg-slate-800 border border-slate-700 rounded-lg px-2.5 text-xs text-white font-semibold focus:outline-none focus:border-sky-400" />
+              <button id="saveRefHubBaseUrlBtn" type="button" class="h-8 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-black text-[11px] cursor-pointer shrink-0">Lưu Link</button>
+            </div>
+            <div class="text-[11px] font-bold text-emerald-300">
+              Mã tài khoản đang liên kết: <span id="refHubOwnerBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 font-black">admin</span>
+            </div>
+          </div>
+
+          <div id="refereeHubGrid" class="p-4 overflow-y-auto custom-scrollbar flex-1 grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-950/40"></div>
+
+          <div class="px-4 sm:px-6 py-3 bg-slate-950/90 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div class="text-[11px] text-slate-400 font-semibold">
+              💡 Mẹo: Đặt 2 file <strong class="text-white">index.html</strong> và <strong class="text-amber-300">trong_tai_da_cau.html</strong> chung 1 thư mục (hoặc cùng 1 repo GitHub Pages) để bấm mở trực tiếp.
+            </div>
+            <button id="closeRefereeHubFootBtn" type="button" class="py-2 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 cursor-pointer">
+              Đóng
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    modal = wrap.firstElementChild;
+    document.body.appendChild(modal);
+
+    const closeFn = () => modal.classList.add('hidden');
+    modal.querySelector('#closeRefereeHubModalBtn')?.addEventListener('click', closeFn);
+    modal.querySelector('#closeRefereeHubFootBtn')?.addEventListener('click', closeFn);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeFn(); });
+
+    modal.querySelector('#saveRefHubBaseUrlBtn')?.addEventListener('click', () => {
+      const val = (modal.querySelector('#refHubBaseUrlInput')?.value || '').trim();
+      if (val) localStorage.setItem(REF_APP_URL_PREF_KEY, val);
+      else localStorage.removeItem(REF_APP_URL_PREF_KEY);
+      renderRefereeHubModalGrid();
+      showToast('Đã lưu đường dẫn phần mềm Trọng tài!');
+    });
+
+    return modal;
+  }
+
+  function renderRefereeHubModalGrid() {
+    const modal = document.getElementById('refereeHubModal');
+    if (!modal) return;
+    const grid = modal.querySelector('#refereeHubGrid');
+    const ownerBadge = modal.querySelector('#refHubOwnerBadge');
+    const urlInp = modal.querySelector('#refHubBaseUrlInput');
+    if (ownerBadge) ownerBadge.textContent = ACTIVE_WORKSPACE_OWNER || 'admin';
+    if (urlInp && document.activeElement !== urlInp) urlInp.value = getDefaultRefereeAppBaseUrl();
+
+    let html = '';
+    for (let i = 1; i <= TOTAL_REF_COURTS; i++) {
+      const c = refereeCourtsMap[`court_${i}`];
+      const st = c?.status || 'idle';
+      const hasMatch = Boolean(c && c.match && st !== 'idle');
+
+      let badgeHtml = '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-black">🟢 Sẵn sàng</span>';
+      let bodyHtml = '<div class="text-xs text-slate-400 italic py-2">Chưa có trận nào. Bấm vào Chi tiết trận trên Schema để đẩy xuống Sân này.</div>';
+
+      if (hasMatch) {
+        const m = c.match;
+        const lv = c.live || {};
+        const aName = m.sideA?.name || m.sideA?.unit || 'Xanh';
+        const bName = m.sideB?.name || m.sideB?.unit || 'Đỏ';
+        const mNo = m.matchNo ? `Trận ${escapeHtml(m.matchNo)} • ` : '';
+
+        if (st === 'assigned') {
+          badgeHtml = '<span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/50 text-[10px] font-black">🔵 Chờ trọng tài bắt đầu</span>';
+        } else if (st === 'playing') {
+          badgeHtml = `<span class="px-2 py-0.5 rounded bg-amber-500/25 text-amber-300 border border-amber-400/60 text-[10px] font-black">🟡 Đang đấu • H${lv.currentSet || 1}: ${lv.scoreA ?? 0}-${lv.scoreB ?? 0}</span>`;
+        } else if (st === 'submitted') {
+          badgeHtml = `<span class="px-2 py-0.5 rounded bg-emerald-500/30 text-emerald-200 border border-emerald-400 text-[10px] font-black">✅ Đã gửi KQ (${lv.setsWonA ?? 0}-${lv.setsWonB ?? 0})</span>`;
+        }
+
+        bodyHtml = `
+          <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-1">
+            <div class="text-[10.5px] font-bold text-slate-400 truncate">${mNo}${escapeHtml(m.compLabel || '')} (${escapeHtml(m.ageGroup || '')}) • ${escapeHtml(m.roundName || '')}</div>
+            <div class="flex items-center justify-between gap-2 text-xs font-black">
+              <span class="text-sky-300 truncate flex-1">${escapeHtml(aName)}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-white shrink-0">${lv.setsWonA ?? 0} - ${lv.setsWonB ?? 0}</span>
+              <span class="text-rose-300 truncate flex-1 text-right">${escapeHtml(bName)}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      html += `
+        <div class="p-3 rounded-xl bg-slate-900/90 border ${hasMatch ? 'border-amber-500/45' : 'border-slate-800'} flex flex-col justify-between gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-black text-white">🏟️ Sân ${i} <span class="text-[11px] font-semibold text-slate-400">(Trọng tài ${i})</span></span>
+            ${badgeHtml}
+          </div>
+          ${bodyHtml}
+          <div class="flex flex-wrap items-center gap-1.5 pt-1">
+            <button type="button" data-hub-copy-ref="${i}" class="py-1 px-2 rounded-lg bg-sky-600/25 hover:bg-sky-600 text-sky-200 hover:text-white border border-sky-500/40 text-[10.5px] font-extrabold cursor-pointer">📋 Copy Link TT</button>
+            <button type="button" data-hub-open-ref="${i}" class="py-1 px-2 rounded-lg bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/40 text-[10.5px] font-extrabold cursor-pointer">📱 Mở TT</button>
+            <button type="button" data-hub-copy-tv="${i}" class="py-1 px-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 text-[10.5px] font-extrabold cursor-pointer">📺 Link TV</button>
+            <button type="button" data-hub-open-tv="${i}" class="py-1 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10.5px] font-bold cursor-pointer">📺 Mở TV</button>
+            ${hasMatch ? `<button type="button" data-hub-clear="${i}" class="ml-auto py-1 px-2 rounded-lg bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white border border-red-500/40 text-[10.5px] font-bold cursor-pointer" title="Xóa trận trên sân này để làm trống">✕ Làm trống</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+    grid.innerHTML = html;
+
+    grid.querySelectorAll('[data-hub-copy-ref]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const n = Number(btn.getAttribute('data-hub-copy-ref'));
+        const link = buildRefereeCourtLink(n, 'ref');
+        navigator.clipboard.writeText(link)
+          .then(() => showToast(`📋 Đã copy Link Trọng Tài Sân ${n}!`))
+          .catch(() => window.prompt(`Link Trọng Tài Sân ${n}:`, link));
+      });
+    });
+    grid.querySelectorAll('[data-hub-open-ref]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const n = Number(btn.getAttribute('data-hub-open-ref'));
+        window.open(buildRefereeCourtLink(n, 'ref'), '_blank');
+      });
+    });
+    grid.querySelectorAll('[data-hub-copy-tv]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const n = Number(btn.getAttribute('data-hub-copy-tv'));
+        const link = buildRefereeCourtLink(n, 'board');
+        navigator.clipboard.writeText(link)
+          .then(() => showToast(`📺 Đã copy Link Bảng Điểm TV Sân ${n}!`))
+          .catch(() => window.prompt(`Link Bảng Điểm TV Sân ${n}:`, link));
+      });
+    });
+    grid.querySelectorAll('[data-hub-open-tv]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const n = Number(btn.getAttribute('data-hub-open-tv'));
+        window.open(buildRefereeCourtLink(n, 'board'), '_blank');
+      });
+    });
+    grid.querySelectorAll('[data-hub-clear]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const n = Number(btn.getAttribute('data-hub-clear'));
+        if (!isInV21EditableCloudMode()) return;
+        await db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_courts/court_${n}`).set({
+          courtNo: n,
+          courtName: `Sân ${n}`,
+          status: 'idle',
+          updatedAt: Date.now()
+        });
+        showToast(`🟢 Đã làm trống Sân ${n}!`);
+      });
+    });
+  }
+
+  document.getElementById('openRefereeHubModalBtn')?.addEventListener('click', () => {
+    if (!isInV21EditableCloudMode()) {
+      showToast('Vui lòng đăng nhập tài khoản Giáo viên / Admin để mở Trung tâm 10 Sân Trọng Tài!', 'error');
+      return;
+    }
+    syncRefereeCourtsListener();
+    const modal = ensureRefereeHubModal();
+    renderRefereeHubModalGrid();
+    modal.classList.remove('hidden');
+  });
+
+  // 7. Đồng bộ ẩn/hiện nút "📱 Trọng Tài (10 Sân)" theo quyền & gắn listener theo tài khoản
+  const _v21OrigUpdateViewerLayout = updateViewerControlLayout;
+  updateViewerControlLayout = function() {
+    _v21OrigUpdateViewerLayout();
+    const current = getActiveCategory();
+    const isViewer = (currentRole === 'viewer') && !canEditCategory(current);
+    const refHubBtn = document.getElementById('openRefereeHubModalBtn');
+    if (refHubBtn) refHubBtn.classList.toggle('hidden', isViewer);
+    syncRefereeCourtsListener();
+  };
+
+  window.addEventListener('nmq-auth-changed', () => {
+    setTimeout(syncRefereeCourtsListener, 120);
+  });
+
+  syncRefereeCourtsListener();
+  updateViewerControlLayout();
+})();
   </script>
 </body>
 </html>
