@@ -297,9 +297,37 @@
       margin-bottom: 14px;
       text-align: left;
     }
+    .auth-gate-field-lbl {
+      display: block;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 800;
+      color: #7dd3fc;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 5px;
+    }
+    .auth-gate-name-input {
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+      border: 2px solid #334155;
+      background: #071120;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      text-align: center;
+      padding: 0 12px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .auth-gate-name-input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
     .auth-gate-input {
       width: 100%;
-      height: 48px;
+      height: 46px;
       border-radius: 12px;
       border: 2px solid #334155;
       background: #071120;
@@ -314,6 +342,33 @@
     .auth-gate-input:focus {
       border-color: #38bdf8;
       box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+    .court-pick-ref {
+      font-size: 11px;
+      font-weight: 800;
+      color: #67e8f9;
+      background: rgba(6, 182, 212, 0.16);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      padding: 1px 7px;
+      border-radius: 99px;
+      max-width: 55%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ref-name-top-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #67e8f9;
+      background: rgba(6, 182, 212, 0.16);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      padding: 2px 7px;
+      border-radius: 8px;
+      max-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* ================= SCREEN 2: TRỌNG TÀI BẤM ĐIỂM ================= */
@@ -1185,11 +1240,15 @@
       <div style="font-size:38px; line-height:1; margin-bottom:8px;">🔐</div>
       <h2 id="authGateTitle" style="margin:0; font-size:18px; font-weight:900; color:#38bdf8; text-transform:uppercase;">ĐĂNG NHẬP TRỌNG TÀI SÂN 1</h2>
       <div id="authGateSub" style="font-size:11.5px; color:#94a3b8; font-weight:600; margin:5px 0 14px;">
-        Nhập mật khẩu sân do Thư ký / Ban Tổ Chức cấp để mở khóa bấm điểm.
+        Nhập họ tên Trọng tài và mật khẩu sân để mở khóa bấm điểm &amp; ghi tên vào biên bản.
       </div>
 
       <div id="authGateKickAlert" class="auth-gate-alert hidden"></div>
 
+      <label for="authGateNameInput" class="auth-gate-field-lbl">👤 Họ và tên Trọng tài (Bắt buộc)</label>
+      <input id="authGateNameInput" type="text" autocomplete="name" class="auth-gate-name-input" placeholder="VD: Nguyễn Văn A" />
+
+      <label for="authGatePinInput" class="auth-gate-field-lbl">🔐 Mật khẩu sân</label>
       <input id="authGatePinInput" type="password" inputmode="text" autocomplete="off" class="auth-gate-input" placeholder="Nhập mật khẩu..." />
       <div id="authGateErrorTxt" class="hidden" style="color:#fb7185; font-size:12px; font-weight:800; margin-bottom:10px;"></div>
 
@@ -1253,6 +1312,7 @@
           <span id="refCourtLabel">SÂN 1</span> ▾
         </button>
         <span id="refConnDot" class="conn-dot" title="Trạng thái kết nối Firebase"></span>
+        <span id="refNameTopBadge" class="ref-name-top-pill hidden" title="Trọng tài đang điều hành"></span>
         <span id="refMatchBrief" class="match-brief-txt">Đang chờ trận đấu...</span>
       </div>
       <div class="ref-topbar-right">
@@ -1272,8 +1332,8 @@
             <path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/>
           </svg>
         </button>
-        <div class="sets-won-pill" title="Tỉ số hiệp thắng (Xanh - Đỏ)">
-          <span style="font-size:9.5px; color:#94a3b8; font-weight:800;">HIỆP</span>
+        <div class="sets-won-pill" title="Kết quả hiệp thắng (Xanh - Đỏ)">
+          <span style="font-size:9.5px; color:#94a3b8; font-weight:800;">K.Quả</span>
           <span id="refSetsWonLeft" class="c-blue">0</span>
           <span style="color:#64748b;">-</span>
           <span id="refSetsWonRight" class="c-red">0</span>
@@ -1300,10 +1360,8 @@
   <ellipse cx="32" cy="50" rx="11.5" ry="3.2" fill="#ef4444" stroke="#b91c1c" stroke-width="0.9"/>
 </svg>
         <div id="waitCourtTitle" style="font-size:17px; font-weight:900; color:#38bdf8; text-transform:uppercase;">SÂN 1 — SẴN SÀNG</div>
-        <p style="font-size:12.5px; color:#94a3b8; margin:8px 0 16px; line-height:1.45;">
-          Đang chờ Thư ký bấm <strong>Chi tiết trận → Đẩy xuống Sân</strong> trên Schema.<br />
-          Thông tin VĐV và luật điểm sẽ tự hiện ngay lập tức!
-        </p>
+        <div id="waitRefereeNameBadge" class="hidden" style="font-size:13px; font-weight:800; color:#67e8f9; margin-top:6px;"></div>
+        <div style="height:16px;"></div>
         <div style="display:flex; flex-direction:column; gap:8px;">
           <button id="startPracticeMatchBtn" type="button" class="btn-secondary" style="width:100%;">
             ⚡ Bấm điểm tự do (Không cần Schema)
@@ -1700,6 +1758,9 @@
     let soundEnabled = localStorage.getItem('nmq_ref_sound') !== '0';
     let tvSwappedOverride = false;
     let courtsOverviewRef = null;
+    let courtsSessionsOverviewRef = null;
+    let courtsOverviewCache = {};
+    let courtsSessionsCache = {};
     let activeCourtRef = null;
     let activePinRef = null;
     let activeCourtData = null;
@@ -1716,6 +1777,7 @@
     // Bảo mật & Lưu liên tục
     let isFirebaseOnline = navigator.onLine;
     let isCourtAuthorized = false;
+    let currentRefereeName = '';
     let remoteCourtPinObj = null; // { password, version }
     let localDirty = false;
     let pendingSchemaSubmission = false;
@@ -1789,19 +1851,73 @@
         const raw = localStorage.getItem(getAuthStorageKey(owner, courtNo));
         if (!raw) return null;
         const obj = JSON.parse(raw);
-        if (obj && typeof obj.password === 'string') return obj;
+        if (obj && typeof obj.password === 'string' && typeof obj.refereeName === 'string' && obj.refereeName.trim()) {
+          return obj;
+        }
       } catch (e) {}
       return null;
     }
 
-    function writeSavedAuth(password, version, owner = currentOwner, courtNo = currentCourtNo) {
+    function writeSavedAuth(password, version, refereeName, owner = currentOwner, courtNo = currentCourtNo) {
       try {
+        const cleanName = String(refereeName || '').trim();
         localStorage.setItem(getAuthStorageKey(owner, courtNo), JSON.stringify({
           password: String(password),
           version: String(version || 1),
+          refereeName: cleanName,
           verifiedAt: Date.now()
         }));
+        if (cleanName) localStorage.setItem('nmq_ref_last_name', cleanName);
       } catch (e) {}
+    }
+
+    function updateRefereeIdentityUI() {
+      const topBadge = document.getElementById('refNameTopBadge');
+      const waitBadge = document.getElementById('waitRefereeNameBadge');
+      const cleanName = (currentRefereeName || '').trim();
+      if (topBadge) {
+        if (cleanName) {
+          topBadge.textContent = `👤 ${cleanName}`;
+          topBadge.title = `Trọng tài: ${cleanName}`;
+          topBadge.classList.remove('hidden');
+        } else {
+          topBadge.classList.add('hidden');
+        }
+      }
+      if (waitBadge) {
+        if (cleanName) {
+          waitBadge.textContent = `👤 Trọng tài: ${cleanName}`;
+          waitBadge.classList.remove('hidden');
+        } else {
+          waitBadge.classList.add('hidden');
+        }
+      }
+    }
+
+    function publishRefereeSessionToFirebase(refName) {
+      if (!currentOwner || !currentCourtNo) return;
+      const cleanName = String(refName || '').trim();
+      const now = Date.now();
+      const sessRef = db.ref(`nmq_sports_v3/workspaces/${currentOwner}/referee_sessions/court_${currentCourtNo}`);
+      sessRef.set({
+        courtNo: currentCourtNo,
+        refereeName: cleanName,
+        active: Boolean(cleanName),
+        updatedAt: now
+      }).catch(() => {});
+      if (cleanName && activeCourtRef && navigator.onLine) {
+        activeCourtRef.update({ refereeName: cleanName }).catch(() => {});
+      }
+    }
+
+    function clearRefereeSessionOnFirebase() {
+      if (!currentOwner || !currentCourtNo) return;
+      db.ref(`nmq_sports_v3/workspaces/${currentOwner}/referee_sessions/court_${currentCourtNo}`).set({
+        courtNo: currentCourtNo,
+        refereeName: '',
+        active: false,
+        updatedAt: Date.now()
+      }).catch(() => {});
     }
 
     function clearSavedAuth(owner = currentOwner, courtNo = currentCourtNo) {
@@ -1917,6 +2033,7 @@
       const titleEl = document.getElementById('authGateTitle');
       const alertEl = document.getElementById('authGateKickAlert');
       const errEl = document.getElementById('authGateErrorTxt');
+      const nameInp = document.getElementById('authGateNameInput');
       const inp = document.getElementById('authGatePinInput');
 
       if (titleEl) titleEl.textContent = `ĐĂNG NHẬP TRỌNG TÀI SÂN ${currentCourtNo}`;
@@ -1929,9 +2046,16 @@
           alertEl.classList.add('hidden');
         }
       }
+      if (nameInp) {
+        const prefillName = currentRefereeName || localStorage.getItem('nmq_ref_last_name') || '';
+        nameInp.value = prefillName;
+      }
       if (inp) inp.value = '';
       ov?.classList.remove('hidden');
-      setTimeout(() => inp?.focus(), 80);
+      setTimeout(() => {
+        if (nameInp && !nameInp.value.trim()) nameInp.focus();
+        else inp?.focus();
+      }, 80);
     }
 
     function hideAuthGateOverlay() {
@@ -1944,6 +2068,7 @@
 
       isCourtAuthorized = false;
       clearSavedAuth(currentOwner, currentCourtNo);
+      updateRefereeIdentityUI();
 
       ['cardSheet', 'rosterSheet', 'reportSheet', 'settingsSheet', 'practiceSheet'].forEach(id => {
         document.getElementById(id)?.classList.add('hidden');
@@ -1953,7 +2078,7 @@
         playKickAlertSound();
       }
       showAuthGateOverlay(
-        reasonText || `🔒 Mật khẩu Sân ${currentCourtNo} vừa bị thay đổi hoặc thu hồi! Tài khoản trên máy này đã bị đăng xuất. Tiến trình trận đấu vẫn được giữ nguyên — vui lòng nhập mật khẩu mới để tiếp tục.`
+        reasonText || `🔒 Mật khẩu Sân ${currentCourtNo} vừa bị thay đổi hoặc thu hồi! Tài khoản trên máy này đã bị đăng xuất. Tiến trình trận đấu vẫn được giữ nguyên — vui lòng nhập tên & mật khẩu mới để tiếp tục.`
       );
     }
 
@@ -1972,9 +2097,14 @@
       const saved = readSavedAuth(currentOwner, currentCourtNo);
       if (saved) {
         isCourtAuthorized = true;
+        currentRefereeName = saved.refereeName.trim();
+        updateRefereeIdentityUI();
         hideAuthGateOverlay();
+        publishRefereeSessionToFirebase(currentRefereeName);
       } else {
         isCourtAuthorized = false;
+        currentRefereeName = '';
+        updateRefereeIdentityUI();
         showAuthGateOverlay('');
       }
 
@@ -1986,7 +2116,7 @@
         const curSaved = readSavedAuth(currentOwner, currentCourtNo);
         if (!curSaved) {
           if (isCourtAuthorized) {
-            kickRefereeOutDueToPasswordChange(`🔒 Phiên làm việc Sân ${currentCourtNo} đã hết hiệu lực. Vui lòng nhập mật khẩu.`);
+            kickRefereeOutDueToPasswordChange(`🔒 Phiên làm việc Sân ${currentCourtNo} đã hết hiệu lực. Vui lòng nhập họ tên & mật khẩu.`);
           } else {
             showAuthGateOverlay('');
           }
@@ -1998,22 +2128,33 @@
 
         if (!passMatches || !verMatches) {
           kickRefereeOutDueToPasswordChange(
-            `🔒 Mật khẩu Sân ${currentCourtNo} vừa bị Ban Tổ Chức thay đổi hoặc thu hồi! Bạn đã bị đăng xuất khỏi sân. Dữ liệu trận đấu vẫn được bảo toàn — nhập mật khẩu mới để tiếp tục.`
+            `🔒 Mật khẩu Sân ${currentCourtNo} vừa bị Ban Tổ Chức thay đổi hoặc thu hồi! Bạn đã bị đăng xuất khỏi sân. Dữ liệu trận đấu vẫn được bảo toàn — nhập họ tên & mật khẩu mới để tiếp tục.`
           );
           return;
         }
 
         isCourtAuthorized = true;
+        currentRefereeName = curSaved.refereeName.trim();
+        updateRefereeIdentityUI();
         hideAuthGateOverlay();
+        publishRefereeSessionToFirebase(currentRefereeName);
         flushOfflineChangesIfNeeded();
       });
     }
 
     async function handleAuthGateSubmit() {
+      const nameInp = document.getElementById('authGateNameInput');
       const inp = document.getElementById('authGatePinInput');
       const errEl = document.getElementById('authGateErrorTxt');
       const btn = document.getElementById('authGateSubmitBtn');
+      const enteredName = (nameInp?.value || '').trim();
       const entered = (inp?.value || '').trim();
+
+      if (!enteredName) {
+        if (errEl) { errEl.textContent = 'Vui lòng nhập họ và tên Trọng tài để ghi vào biên bản!'; errEl.classList.remove('hidden'); }
+        nameInp?.focus();
+        return;
+      }
 
       if (!entered) {
         if (errEl) { errEl.textContent = 'Vui lòng nhập mật khẩu sân!'; errEl.classList.remove('hidden'); }
@@ -2035,11 +2176,14 @@
         }
 
         if (entered === String(pinObj.password)) {
-          writeSavedAuth(pinObj.password, pinObj.version, currentOwner, currentCourtNo);
+          currentRefereeName = enteredName;
+          writeSavedAuth(pinObj.password, pinObj.version, enteredName, currentOwner, currentCourtNo);
           isCourtAuthorized = true;
+          updateRefereeIdentityUI();
+          publishRefereeSessionToFirebase(enteredName);
           hideAuthGateOverlay();
           playBeep(920, 0.1, 0.16);
-          showToast(`🔓 Đã đăng nhập Trọng tài Sân ${currentCourtNo}!`, 'ok');
+          showToast(`🔓 Xin chào Trọng tài ${enteredName} — Sân ${currentCourtNo}!`, 'ok');
 
           if (activeCourtData) {
             handleIncomingCourtDataForReferee(activeCourtData, true);
@@ -2087,6 +2231,12 @@
         setsWonB: 0,
         serving: 'A',
         firstServerSet1: 'A',
+        firstServerBySet: { s1: 'A', s2: 'B', s3: 'A' },
+        servePts: {
+          s1: { A: [], B: [] },
+          s2: { A: [], B: [] },
+          s3: { A: [], B: [] }
+        },
         swappedSides: false,
         startTime: '',
         endTime: '',
@@ -2122,6 +2272,22 @@
         1: { A: Array.isArray(live.timeouts?.[1]?.A) ? live.timeouts[1].A : [], B: Array.isArray(live.timeouts?.[1]?.B) ? live.timeouts[1].B : [] },
         2: { A: Array.isArray(live.timeouts?.[2]?.A) ? live.timeouts[2].A : [], B: Array.isArray(live.timeouts?.[2]?.B) ? live.timeouts[2].B : [] },
         3: { A: Array.isArray(live.timeouts?.[3]?.A) ? live.timeouts[3].A : [], B: Array.isArray(live.timeouts?.[3]?.B) ? live.timeouts[3].B : [] }
+      };
+      const fs1 = live.firstServerBySet?.s1 || live.firstServerBySet?.[1] || out.firstServerSet1 || 'A';
+      out.firstServerSet1 = fs1;
+      out.firstServerBySet = {
+        s1: fs1,
+        s2: live.firstServerBySet?.s2 || live.firstServerBySet?.[2] || (fs1 === 'A' ? 'B' : 'A'),
+        s3: live.firstServerBySet?.s3 || live.firstServerBySet?.[3] || fs1
+      };
+      const readSp = (sn, side) => {
+        const node = live.servePts?.[`s${sn}`] || live.servePts?.[sn];
+        return Array.isArray(node?.[side]) ? node[side] : [];
+      };
+      out.servePts = {
+        s1: { A: readSp(1, 'A'), B: readSp(1, 'B') },
+        s2: { A: readSp(2, 'A'), B: readSp(2, 'B') },
+        s3: { A: readSp(3, 'A'), B: readSp(3, 'B') }
       };
       out.cards = Array.isArray(live.cards) ? live.cards : [];
       if (live.roster && (Array.isArray(live.roster.A) || Array.isArray(live.roster.B))) {
@@ -2252,6 +2418,7 @@
       const payload = {
         status: nextStatus,
         updatedAt: now,
+        refereeName: currentRefereeName || '',
         rules: state.rules,
         live: state.live
       };
@@ -2377,20 +2544,41 @@
         courtsOverviewRef.off();
         courtsOverviewRef = null;
       }
+      if (courtsSessionsOverviewRef) {
+        courtsSessionsOverviewRef.off();
+        courtsSessionsOverviewRef = null;
+      }
+      if (courtsSessionsOverviewRef) {
+        courtsSessionsOverviewRef.off();
+        courtsSessionsOverviewRef = null;
+      }
+      courtsOverviewCache = {};
+      courtsSessionsCache = {};
       currentOwner = sanitizeOwner(document.getElementById('ownerKeyInput').value);
       localStorage.setItem('nmq_ref_last_owner', currentOwner);
 
       courtsOverviewRef = db.ref(`nmq_sports_v3/workspaces/${currentOwner}/referee_courts`);
       courtsOverviewRef.on('value', (snap) => {
-        renderCourtsGrid10(snap.val() || {});
+        courtsOverviewCache = snap.val() || {};
+        renderCourtsGrid10(courtsOverviewCache, courtsSessionsCache);
+      });
+
+      courtsSessionsOverviewRef = db.ref(`nmq_sports_v3/workspaces/${currentOwner}/referee_sessions`);
+      courtsSessionsOverviewRef.on('value', (snap) => {
+        courtsSessionsCache = snap.val() || {};
+        renderCourtsGrid10(courtsOverviewCache, courtsSessionsCache);
       });
     }
 
-    function renderCourtsGrid10(courtsMap) {
+    function renderCourtsGrid10(courtsMap, sessionsMap = courtsSessionsCache) {
       const grid = document.getElementById('courtsGrid10');
       let html = '';
       for (let i = 1; i <= TOTAL_COURTS; i++) {
         const c = courtsMap[`court_${i}`] || null;
+        const sess = sessionsMap?.[`court_${i}`] || null;
+        const refName = (sess && sess.active !== false && String(sess.refereeName || '').trim())
+          ? String(sess.refereeName).trim()
+          : (c && String(c.refereeName || '').trim() ? String(c.refereeName).trim() : '');
         const st = c?.status || 'idle';
         let stLabel = '🟢 Trống';
         let stCls = 'st-idle';
@@ -2419,7 +2607,10 @@
         html += `
           <button type="button" class="court-pick-btn ${c && st !== 'idle' ? 'has-match' : ''}" data-pick-court="${i}">
             <div class="court-pick-top">
-              <span class="court-pick-num">Sân ${i}</span>
+              <div style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">
+                <span class="court-pick-num" style="flex-shrink:0;">Sân ${i}</span>
+                ${refName ? `<span class="court-pick-ref" title="Trọng tài: ${escapeHtml(refName)}">👤 ${escapeHtml(refName)}</span>` : ''}
+              </div>
               <span class="court-pick-status ${stCls}">${escapeHtml(stLabel)}</span>
             </div>
             <div class="court-pick-info">${escapeHtml(info)}</div>
@@ -2751,10 +2942,15 @@
       scoreEl.textContent = score;
       scoreEl.classList.toggle('is-two-digit', Number(score) >= 10);
 
+      const toLocked = isTimeoutActive();
       const tapZoneEl = document.getElementById(`${pos}TapZone`);
       tapZoneEl.dataset.side = sideKey;
       tapZoneEl.classList.toggle('is-locked', isScoringLockedForAdd());
-      document.getElementById(`${pos}MinusBtn`).dataset.side = sideKey;
+      const minusBtnEl = document.getElementById(`${pos}MinusBtn`);
+      minusBtnEl.dataset.side = sideKey;
+      minusBtnEl.disabled = toLocked;
+      minusBtnEl.style.opacity = toLocked ? '0.35' : '';
+      serveBtn.disabled = toLocked;
 
       const toBtn = document.getElementById(`${pos}TimeoutBtn`);
       toBtn.dataset.side = sideKey;
@@ -2872,9 +3068,14 @@
       if (undoStack.length > 60) undoStack.shift();
     }
 
+    function isTimeoutActive() {
+      return Boolean(state && state.live && state.live.activeTimeout && state.live.activeTimeout.endsAt);
+    }
+
     function isScoringLockedForAdd() {
       if (!state || !state.live || !state.rules) return true;
       if (state.status === 'submitted') return true;
+      if (isTimeoutActive()) return true;
       const lv = state.live;
       const curS = lv.currentSet;
       const setR = getRulesForSet(state.rules, curS);
@@ -2886,6 +3087,7 @@
 
     function addPoint(sideKey, delta) {
       if (!isCourtAuthorized || !state || !state.live || state.status === 'assigned') return;
+      if (isTimeoutActive()) return;
       const lv = state.live;
       if (delta > 0 && isScoringLockedForAdd()) return;
       if (delta < 0 && (sideKey === 'A' ? lv.scoreA : lv.scoreB) <= 0) return;
@@ -2893,10 +3095,26 @@
       pushUndoSnapshot();
       if (!lv.startTime) lv.startTime = nowHHMM();
 
+      const wasServingBefore = (lv.serving === sideKey);
       if (sideKey === 'A') lv.scoreA = Math.max(0, lv.scoreA + delta);
       else lv.scoreB = Math.max(0, lv.scoreB + delta);
 
       const curS = lv.currentSet;
+      const sk = `s${curS}`;
+      if (!lv.servePts || typeof lv.servePts !== 'object') {
+        lv.servePts = { s1: { A: [], B: [] }, s2: { A: [], B: [] }, s3: { A: [], B: [] } };
+      }
+      if (!lv.servePts[sk]) lv.servePts[sk] = { A: [], B: [] };
+      if (!Array.isArray(lv.servePts[sk][sideKey])) lv.servePts[sk][sideKey] = [];
+      const curSideScore = sideKey === 'A' ? lv.scoreA : lv.scoreB;
+      if (delta > 0) {
+        if (wasServingBefore && !lv.servePts[sk][sideKey].includes(curSideScore)) {
+          lv.servePts[sk][sideKey].push(curSideScore);
+        }
+      } else {
+        lv.servePts[sk][sideKey] = lv.servePts[sk][sideKey].filter(p => p <= curSideScore);
+      }
+
       lv.setScores[curS].a = lv.scoreA;
       lv.setScores[curS].b = lv.scoreB;
       lv.setScores[curS].done = false;
@@ -2948,9 +3166,12 @@
       lv.scoreA = lv.setScores[lv.currentSet]?.a || 0;
       lv.scoreB = lv.setScores[lv.currentSet]?.b || 0;
       lv.swappedSides = !lv.swappedSides;
+      const baseSrv1 = lv.firstServerSet1 || 'A';
       lv.serving = lv.currentSet === 2
-        ? (lv.firstServerSet1 === 'A' ? 'B' : 'A')
-        : lv.firstServerSet1;
+        ? (baseSrv1 === 'A' ? 'B' : 'A')
+        : baseSrv1;
+      if (!lv.firstServerBySet) lv.firstServerBySet = { s1: baseSrv1, s2: (baseSrv1 === 'A' ? 'B' : 'A'), s3: baseSrv1 };
+      lv.firstServerBySet[`s${lv.currentSet}`] = lv.serving;
       lv.activeTimeout = null;
       playBeep(920, 0.1, 0.16);
       syncLiveToFirebase('playing');
@@ -2975,6 +3196,13 @@
       lv.currentSet = targetSet;
       lv.scoreA = lv.setScores[targetSet]?.a || 0;
       lv.scoreB = lv.setScores[targetSet]?.b || 0;
+      if (lv.scoreA === 0 && lv.scoreB === 0) {
+        const baseSrv1 = lv.firstServerSet1 || 'A';
+        const expectedSrv = lv.firstServerBySet?.[`s${targetSet}`] || (targetSet === 2 ? (baseSrv1 === 'A' ? 'B' : 'A') : baseSrv1);
+        lv.serving = expectedSrv;
+        if (!lv.firstServerBySet) lv.firstServerBySet = { s1: baseSrv1, s2: (baseSrv1 === 'A' ? 'B' : 'A'), s3: baseSrv1 };
+        lv.firstServerBySet[`s${targetSet}`] = expectedSrv;
+      }
       recalcSetsWon(lv, state.rules);
       syncLiveToFirebase('playing');
       renderRefereeUI();
@@ -3173,6 +3401,7 @@
               <div>Bắt đầu: <strong style="color:#7dd3fc;">${escapeHtml(lv.startTime || nowHHMM())}</strong></div>
               <div>Kết thúc: <strong style="color:#34d399;">${escapeHtml(lv.endTime || nowHHMM())}</strong></div>
             </div>
+            <div style="margin-top:5px;">Trọng tài điều hành: <strong style="color:#67e8f9;">${escapeHtml(currentRefereeName || 'Chưa ghi tên')}</strong> (Sân ${currentCourtNo})</div>
           </div>
         </div>
 
@@ -3363,8 +3592,13 @@
         }
 
         const now = Date.now();
+        const dNow = new Date(now);
+        const submittedDate = `${dNow.getFullYear()}-${String(dNow.getMonth() + 1).padStart(2, '0')}-${String(dNow.getDate()).padStart(2, '0')}`;
         const resultPayload = {
           submittedAt: now,
+          submittedDate,
+          courtNo: currentCourtNo,
+          refereeName: currentRefereeName || '',
           winnerPos: finalWinnerPos,
           winReason: forcedWinReason.trim(),
           scoreObj: hasAnyScore ? scoreObj : null,
@@ -3372,6 +3606,26 @@
           setsWonB: lv.setsWonB,
           startTime: lv.startTime,
           endTime: lv.endTime,
+          firstServerSet1: lv.firstServerSet1 || 'A',
+          firstServerBySet: {
+            s1: lv.firstServerBySet?.s1 || lv.firstServerBySet?.[1] || lv.firstServerSet1 || 'A',
+            s2: lv.firstServerBySet?.s2 || lv.firstServerBySet?.[2] || ((lv.firstServerSet1 || 'A') === 'A' ? 'B' : 'A'),
+            s3: lv.firstServerBySet?.s3 || lv.firstServerBySet?.[3] || lv.firstServerSet1 || 'A'
+          },
+          servePts: {
+            s1: {
+              A: Array.isArray(lv.servePts?.s1?.A) ? lv.servePts.s1.A : (Array.isArray(lv.servePts?.[1]?.A) ? lv.servePts[1].A : []),
+              B: Array.isArray(lv.servePts?.s1?.B) ? lv.servePts.s1.B : (Array.isArray(lv.servePts?.[1]?.B) ? lv.servePts[1].B : [])
+            },
+            s2: {
+              A: Array.isArray(lv.servePts?.s2?.A) ? lv.servePts.s2.A : (Array.isArray(lv.servePts?.[2]?.A) ? lv.servePts[2].A : []),
+              B: Array.isArray(lv.servePts?.s2?.B) ? lv.servePts.s2.B : (Array.isArray(lv.servePts?.[2]?.B) ? lv.servePts[2].B : [])
+            },
+            s3: {
+              A: Array.isArray(lv.servePts?.s3?.A) ? lv.servePts.s3.A : (Array.isArray(lv.servePts?.[3]?.A) ? lv.servePts[3].A : []),
+              B: Array.isArray(lv.servePts?.s3?.B) ? lv.servePts.s3.B : (Array.isArray(lv.servePts?.[3]?.B) ? lv.servePts[3].B : [])
+            }
+          },
           timeouts: lv.timeouts,
           cards: lv.cards,
           roster: lv.roster
@@ -3385,10 +3639,12 @@
         }
         multiUpdate[`referee_courts/court_${currentCourtNo}/status`] = 'submitted';
         multiUpdate[`referee_courts/court_${currentCourtNo}/updatedAt`] = now;
+        multiUpdate[`referee_courts/court_${currentCourtNo}/refereeName`] = currentRefereeName || '';
         multiUpdate[`referee_courts/court_${currentCourtNo}/live`] = lv;
         multiUpdate[`referee_courts/court_${currentCourtNo}/result`] = resultPayload;
         multiUpdate[`referee_archive/${m.catId}_${m.matchId}`] = {
           courtNo: currentCourtNo,
+          refereeName: currentRefereeName || '',
           match: m,
           rules: r,
           result: resultPayload
@@ -3443,6 +3699,7 @@
       activeCourtRef.set({
         courtNo: currentCourtNo,
         courtName: `Sân ${currentCourtNo}`,
+        refereeName: currentRefereeName || '',
         status: 'idle',
         updatedAt: Date.now()
       }).then(() => {
@@ -3549,6 +3806,9 @@
 
     // ================= 12. GẮN SỰ KIỆN NÚT BẤM =================
     document.getElementById('authGateSubmitBtn').addEventListener('click', handleAuthGateSubmit);
+    document.getElementById('authGateNameInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('authGatePinInput')?.focus();
+    });
     document.getElementById('authGatePinInput').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') handleAuthGateSubmit();
     });
@@ -3560,7 +3820,10 @@
       if (state) saveStateToLocalCache(false);
       isCourtAuthorized = false;
       clearSavedAuth(currentOwner, currentCourtNo);
-      showAuthGateOverlay(`🔒 Bạn đã khóa Sân ${currentCourtNo}. Nhập mật khẩu để tiếp tục điều hành.`);
+      clearRefereeSessionOnFirebase();
+      currentRefereeName = '';
+      updateRefereeIdentityUI();
+      showAuthGateOverlay(`🔒 Bạn đã khóa Sân ${currentCourtNo}. Nhập họ tên & mật khẩu để tiếp tục điều hành.`);
     });
 
     document.getElementById('refSyncBadge').addEventListener('click', () => {
@@ -3616,6 +3879,7 @@
       if (!isCourtAuthorized || !state) return;
       state.live.serving = 'A';
       state.live.firstServerSet1 = 'A';
+      state.live.firstServerBySet = { s1: 'A', s2: 'B', s3: 'A' };
       saveStateToLocalCache(false);
       renderRefereeUI();
     });
@@ -3623,6 +3887,7 @@
       if (!isCourtAuthorized || !state) return;
       state.live.serving = 'B';
       state.live.firstServerSet1 = 'B';
+      state.live.firstServerBySet = { s1: 'B', s2: 'A', s3: 'B' };
       saveStateToLocalCache(false);
       renderRefereeUI();
     });
@@ -3634,6 +3899,9 @@
     });
     document.getElementById('pmStartMatchBtn').addEventListener('click', () => {
       if (!isCourtAuthorized || !state) return;
+      const srv1 = state.live.serving === 'B' ? 'B' : 'A';
+      state.live.firstServerSet1 = srv1;
+      state.live.firstServerBySet = { s1: srv1, s2: srv1 === 'A' ? 'B' : 'A', s3: srv1 };
       state.status = 'playing';
       if (!state.live.startTime) state.live.startTime = nowHHMM();
       playBeep(880, 0.1, 0.16);
@@ -3652,9 +3920,27 @@
       });
       document.getElementById(`${pos}ServeBtn`).addEventListener('click', (e) => {
         e.stopPropagation();
+        if (isTimeoutActive()) return;
         const s = e.currentTarget.dataset.side;
         if (isCourtAuthorized && s && state?.live) {
-          state.live.serving = s;
+          const lv = state.live;
+          lv.serving = s;
+          // Nếu đang ở điểm 0-0 của hiệp hiện tại -> ghi nhận đây là bên phát cầu trước của hiệp đó
+          if ((lv.scoreA || 0) === 0 && (lv.scoreB || 0) === 0) {
+            const curS = lv.currentSet || 1;
+            const base1 = lv.firstServerSet1 || s;
+            if (!lv.firstServerBySet) lv.firstServerBySet = { s1: base1, s2: base1 === 'A' ? 'B' : 'A', s3: base1 };
+            lv.firstServerBySet[`s${curS}`] = s;
+            if (curS === 1) {
+              lv.firstServerSet1 = s;
+              if ((lv.setScores?.[2]?.a || 0) === 0 && (lv.setScores?.[2]?.b || 0) === 0) {
+                lv.firstServerBySet.s2 = s === 'A' ? 'B' : 'A';
+              }
+              if ((lv.setScores?.[3]?.a || 0) === 0 && (lv.setScores?.[3]?.b || 0) === 0) {
+                lv.firstServerBySet.s3 = s;
+              }
+            }
+          }
           playBeep(540, 0.04, 0.1);
           syncLiveToFirebase('playing');
           renderRefereeUI();
@@ -3674,7 +3960,7 @@
       if (!state || !state.live) return;
       state.live.activeTimeout = null;
       syncLiveToFirebase();
-      renderDynamicBanner();
+      renderRefereeUI();
     });
     document.getElementById('undoBtn').addEventListener('click', undoLastAction);
     document.getElementById('rosterSheetBtn').addEventListener('click', openRosterSheet);

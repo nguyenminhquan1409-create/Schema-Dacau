@@ -518,7 +518,7 @@
 
   <!-- ================= MODAL 2: CHI TIẾT TRẬN ĐẤU (VĐV XANH VS VĐV ĐỎ + CHIA 4 Ô ẢNH ĐỒNG ĐỘI) ================= -->
   <div id="matchDetailModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[90] flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-6xl w-full text-white shadow-2xl overflow-hidden my-auto max-h-[95vh] flex flex-col">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-[96vw] xl:max-w-[1380px] w-full text-white shadow-2xl overflow-hidden my-auto max-h-[95vh] flex flex-col">
       
       <div class="bg-slate-950 px-4 sm:px-6 py-3.5 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2.5 flex-wrap">
@@ -680,23 +680,28 @@
             </div>
           </div>
 
-          <div id="mdSecretaryActions" class="hidden mt-4 pt-4 border-t border-slate-800 flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-bold text-slate-400">Hoặc chọn thắng chung cuộc (Bỏ cuộc / Xử thắng):</span>
-              <button id="mdForceBlueWinBtn" type="button" class="py-1.5 px-3 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-xs font-bold cursor-pointer">
+          <div id="mdSecretaryActions" class="hidden mt-4 pt-4 border-t border-slate-800 flex-wrap lg:flex-nowrap items-center justify-between gap-2">
+            <div class="flex flex-wrap lg:flex-nowrap items-center gap-1.5 sm:gap-2 min-w-0">
+              <span class="text-[11px] xl:text-xs font-bold text-slate-400 whitespace-nowrap">Chọn thắng (Bỏ cuộc / Xử thắng):</span>
+              <button id="mdForceBlueWinBtn" type="button" class="py-1.5 px-2.5 xl:px-3 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer">
                 VĐV Xanh Thắng
               </button>
-              <button id="mdForceRedWinBtn" type="button" class="py-1.5 px-3 rounded-lg bg-red-700 hover:bg-red-600 text-white text-xs font-bold cursor-pointer">
+              <button id="mdForceRedWinBtn" type="button" class="py-1.5 px-2.5 xl:px-3 rounded-lg bg-red-700 hover:bg-red-600 text-white text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer">
                 VĐV Đỏ Thắng
               </button>
-              <button id="mdResetMatchBtn" type="button" class="py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 cursor-pointer">
-                Xóa Tỉ Số & Kết Quả
+              <button id="mdResetMatchBtn" type="button" class="py-1.5 px-2.5 xl:px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 whitespace-nowrap shrink-0 cursor-pointer">
+                Xóa Tỉ Số &amp; Kết Quả
               </button>
             </div>
 
-            <button id="mdSaveMatchScoreBtn" type="button" class="py-2 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-xs sm:text-sm uppercase shadow-lg cursor-pointer">
-              Lưu Kết Quả Trận Đấu
-            </button>
+            <div class="flex flex-wrap lg:flex-nowrap items-center gap-1.5 sm:gap-2 shrink-0">
+              <button id="mdCompletedSlipBtn" type="button" class="hidden py-1.5 px-3 xl:px-4 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs uppercase shadow-lg items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer" title="Xem &amp; In Phiếu Biên Bản Giấy đã tự động điền đầy đủ kết quả từ Trọng tài">
+                <span>📋 Phiếu Biên Bản</span>
+              </button>
+              <button id="mdSaveMatchScoreBtn" type="button" class="py-1.5 px-3.5 xl:px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-xs uppercase shadow-lg whitespace-nowrap shrink-0 cursor-pointer">
+                Lưu Kết Quả Trận Đấu
+              </button>
+            </div>
           </div>
         </div>
 
@@ -22252,11 +22257,103 @@
       line-height: 1.2;
     }
     .dc-chk-sq {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       border: 0.85px solid #0f172a;
       background: #ffffff;
       vertical-align: middle;
       margin-right: 0.5mm;
+      line-height: 1;
+      font-weight: 900;
+    }
+    .dc-chk-sq.dc-chk-checked,
+    .dc-chk-sq.dc-chk-checked-blue {
+      background: #1d4ed8;
+      border-color: #1e3a8a;
+      color: #ffffff;
+      font-size: 6.8pt;
+    }
+    .dc-chk-sq.dc-chk-checked-red {
+      background: #be123c;
+      border-color: #9f1239;
+      color: #ffffff;
+      font-size: 6.8pt;
+    }
+    .dc-ink {
+      color: #1d4ed8 !important;
+      font-weight: 800 !important;
+      font-style: normal !important;
+    }
+    .dc-ink-red {
+      color: #be123c !important;
+      font-weight: 800 !important;
+      font-style: normal !important;
+    }
+    .dc-ink-p {
+      color: #1d4ed8;
+      font-weight: 900;
+      font-size: 0.9em;
+      line-height: 1;
+    }
+    .dc-ink-p.is-red {
+      color: #be123c;
+    }
+    .dc-ink-big {
+      color: #1d4ed8;
+      font-weight: 900;
+      font-size: 1.35em;
+      line-height: 1.05;
+    }
+    .dc-ink-big.is-red {
+      color: #be123c;
+    }
+    .dc-ink-side-a {
+      color: #1d4ed8;
+      font-weight: 800;
+    }
+    .dc-ink-side-b {
+      color: #be123c;
+      font-weight: 800;
+    }
+    .dc-ink-win,
+    .dc-ink-win-blue {
+      color: #1d4ed8;
+      font-weight: 900;
+      text-decoration: underline;
+    }
+    .dc-ink-win-red {
+      color: #be123c;
+      font-weight: 900;
+      text-decoration: underline;
+    }
+    .dc-score-tbl td.dc-pt-scored-a {
+      background: #dbeafe !important;
+      color: #1e3a8a !important;
+      font-weight: 800;
+      position: relative;
+      background-image: linear-gradient(to top right, transparent 45%, rgba(29, 78, 216, 0.55) 48%, rgba(29, 78, 216, 0.55) 52%, transparent 55%) !important;
+    }
+    .dc-score-tbl td.dc-pt-scored-b {
+      background: #ffe4e6 !important;
+      color: #9f1239 !important;
+      font-weight: 800;
+      position: relative;
+      background-image: linear-gradient(to top right, transparent 45%, rgba(190, 18, 60, 0.55) 48%, rgba(190, 18, 60, 0.55) 52%, transparent 55%) !important;
+    }
+    .dc-score-tbl td.dc-pt-final-a {
+      background: #1d4ed8 !important;
+      background-image: none !important;
+      color: #ffffff !important;
+      font-weight: 900 !important;
+      box-shadow: inset 0 0 0 0.7px #0f172a;
+    }
+    .dc-score-tbl td.dc-pt-final-b {
+      background: #be123c !important;
+      background-image: none !important;
+      color: #ffffff !important;
+      font-weight: 900 !important;
+      box-shadow: inset 0 0 0 0.7px #0f172a;
     }
 
     /* Hộp Kết Quả + Dòng chú thích + Ngày tháng + 6 chữ ký */
@@ -22332,7 +22429,7 @@
     }
 
     @media print {
-      #matchSlipPrintModal, #openMatchSlipModalBtn, #mdPrintSingleSlipBtn {
+      #matchSlipPrintModal, #completedMatchSlipModal, #openMatchSlipModalBtn, #mdPrintSingleSlipBtn, #mdCompletedSlipBtn {
         display: none !important;
       }
       body.slip-printing-mode #batchPrintContainer {
@@ -22897,6 +22994,10 @@
     if (!raw) {
       return `${escapeHtml(place)}, ngày ....... tháng ....... năm ${curYear}`;
     }
+    const isoM = raw.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})$/);
+    if (isoM) {
+      return `${escapeHtml(place)}, ngày ${isoM[3].padStart(2, '0')} tháng ${isoM[2].padStart(2, '0')} năm ${isoM[1]}`;
+    }
     const m = raw.match(/^(\d{1,2})[\/\-\.](\d{1,2})(?:[\/\-\.](\d{2,4}))?$/);
     if (m) {
       const dd = m[1].padStart(2, '0');
@@ -22950,54 +23051,115 @@
     }
   };
 
-  // Dựng thẻ Bảng Điểm dọc của 1 HIỆP
-  function buildOfficialSetCardHtml({ setTitle, winPts, maxPts, swapPts, labelA, labelB, layoutMode }) {
+  function fmtSlipTimeVN(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    return s.replace(':', 'h');
+  }
+
+  function renderSlipChkBox(checked, sizeCss, tone = 'blue') {
+    if (!checked) {
+      return `<span class="dc-chk-sq" style="width:${sizeCss}; height:${sizeCss};"></span>`;
+    }
+    const toneCls = tone === 'red' ? 'dc-chk-checked-red' : 'dc-chk-checked-blue';
+    return `<span class="dc-chk-sq ${toneCls}" style="width:${sizeCss}; height:${sizeCss};">✓</span>`;
+  }
+
+  // Dựng thẻ Bảng Điểm dọc của 1 HIỆP (hỗ trợ tự điền dữ liệu từ Trọng tài khi có setData)
+  function buildOfficialSetCardHtml({ setTitle, winPts, maxPts, swapPts, labelA, labelB, layoutMode, setData = null }) {
     const S = SLIP_SCALE_PRESETS[layoutMode] || SLIP_SCALE_PRESETS.a4_port;
-    const chk = `<span class="dc-chk-sq" style="width:${S.vsBox}; height:${S.vsBox};"></span>`;
+    const isPlayed = Boolean(setData && setData.played);
+    const scA = isPlayed ? Math.max(0, Number(setData.scoreA) || 0) : -1;
+    const scB = isPlayed ? Math.max(0, Number(setData.scoreB) || 0) : -1;
+    const srvPtsA = new Set(Array.isArray(setData?.servePtsA) ? setData.servePtsA.map(Number) : []);
+    const srvPtsB = new Set(Array.isArray(setData?.servePtsB) ? setData.servePtsB.map(Number) : []);
+    const firstSrv = isPlayed ? (setData.firstServer || '') : '';
 
     // Tối thiểu 11 hàng/cột (0..10 | 11..21 | 22..30+); tự tăng nếu tối đa > 32
-    const rowsPerCol = Math.max(11, Math.ceil((maxPts + 1) / 3));
+    const effMax = isPlayed ? Math.max(maxPts, scA, scB) : maxPts;
+    const rowsPerCol = Math.max(11, Math.ceil((effMax + 1) / 3));
     const endRowSpan = Math.max(2, rowsPerCol - 9);
 
-    const renderPointVal = (val) => {
-      if (val > maxPts) return { cls: 'dc-pt-unused', html: '' };
+    const renderPointVal = (val, sideKey) => {
+      if (val > effMax) return { cls: 'dc-pt-unused', html: '', pHtml: '' };
       const clsList = [];
       if (val === winPts) clsList.push('dc-pt-win');
       else if (swapPts > 0 && val === swapPts) clsList.push('dc-pt-swap');
       if (val === maxPts && maxPts > winPts) clsList.push('dc-pt-max');
+
+      const pCls = sideKey === 'B' ? 'dc-ink-p is-red' : 'dc-ink-p';
+      let pHtml = '';
+      if (isPlayed) {
+        const sideScore = sideKey === 'A' ? scA : scB;
+        const srvSet = sideKey === 'A' ? srvPtsA : srvPtsB;
+        if (val === 0 && firstSrv === sideKey) {
+          pHtml = `<span class="${pCls}">•</span>`;
+        } else if (val > 0 && val <= sideScore) {
+          if (val === sideScore) {
+            clsList.push(sideKey === 'A' ? 'dc-pt-final-a' : 'dc-pt-final-b');
+          } else {
+            clsList.push(sideKey === 'A' ? 'dc-pt-scored-a' : 'dc-pt-scored-b');
+          }
+          if (srvSet.has(val)) {
+            pHtml = `<span class="${pCls}">✓</span>`;
+          }
+        }
+      }
+
       const swapTag = (swapPts > 0 && val === swapPts)
         ? `<span style="font-size:${S.legFs}; color:#92400e;">⇄</span>`
         : '';
-      return { cls: clsList.join(' '), html: `${val}${swapTag}` };
+      return { cls: clsList.join(' '), html: `${val}${swapTag}`, pHtml };
     };
 
     const renderNoteCellForRow = (rowIdx, isLeftHalf) => {
       const midCls = isLeftHalf ? ' dc-mid' : '';
+      const sideKey = isLeftHalf ? 'A' : 'B';
+      const inkCls = isLeftHalf ? 'dc-ink' : 'dc-ink-red';
+      const chkTone = isLeftHalf ? 'blue' : 'red';
+      const toList = isPlayed ? (isLeftHalf ? (setData.timeoutsA || []) : (setData.timeoutsB || [])) : [];
+      const cardList = isPlayed ? (isLeftHalf ? (setData.cardsA || []) : (setData.cardsB || [])) : [];
+
       if (rowIdx === 0) {
+        const t1 = toList[0] || null;
+        const scHtml = t1?.score ? `<span class="${inkCls}">${escapeHtml(t1.score)}</span>` : '<span style="color:#64748b;">..........</span>';
+        const tmHtml = t1?.time ? `<span class="${inkCls}">${escapeHtml(fmtSlipTimeVN(t1.time))}</span>` : '<span style="color:#64748b;">...h...</span>';
         return `<td rowspan="3" class="dc-note-cell${midCls}" style="font-size:${S.noteH};">
           <span class="dc-note-head" style="font-size:${S.noteT};">HỘI Ý LẦN 1</span>
-          <div>Điểm: <span style="color:#64748b;">..........</span></div>
-          <div>Giờ: <span style="color:#64748b;">...h...</span></div>
+          <div>Điểm: ${scHtml}</div>
+          <div>Giờ: ${tmHtml}</div>
         </td>`;
       }
       if (rowIdx === 3) {
+        const t2 = toList[1] || null;
+        const scHtml = t2?.score ? `<span class="${inkCls}">${escapeHtml(t2.score)}</span>` : '<span style="color:#64748b;">..........</span>';
+        const tmHtml = t2?.time ? `<span class="${inkCls}">${escapeHtml(fmtSlipTimeVN(t2.time))}</span>` : '<span style="color:#64748b;">...h...</span>';
         return `<td rowspan="3" class="dc-note-cell${midCls}" style="font-size:${S.noteH};">
           <span class="dc-note-head" style="font-size:${S.noteT};">HỘI Ý LẦN 2</span>
-          <div>Điểm: <span style="color:#64748b;">..........</span></div>
-          <div>Giờ: <span style="color:#64748b;">...h...</span></div>
+          <div>Điểm: ${scHtml}</div>
+          <div>Giờ: ${tmHtml}</div>
         </td>`;
       }
       if (rowIdx === 6) {
+        const hasY = cardList.some(c => c.type === 'YELLOW');
+        const hasR = cardList.some(c => c.type === 'RED');
+        const jStr = cardList.map(c => c.jersey).filter(Boolean).join(', ');
+        const pStr = cardList.map(c => c.score).filter(Boolean).join(', ');
+        const jHtml = jStr ? `<span class="${inkCls}">${escapeHtml(jStr)}</span>` : '<span style="color:#64748b;">...</span>';
+        const pHtml = pStr ? `<span class="${inkCls}">${escapeHtml(pStr)}</span>` : '<span style="color:#64748b;">..........</span>';
         return `<td rowspan="3" class="dc-note-cell${midCls}" style="font-size:${S.noteH};">
           <span class="dc-note-head" style="font-size:${S.noteT};">THẺ PHẠT</span>
-          <div>Số áo: <span style="color:#64748b;">...</span> ${chk}V ${chk}Đ</div>
-          <div>Điểm: <span style="color:#64748b;">..........</span></div>
+          <div>Số áo: ${jHtml} ${renderSlipChkBox(hasY, S.vsBox, chkTone)}V ${renderSlipChkBox(hasR, S.vsBox, chkTone)}Đ</div>
+          <div>Điểm: ${pHtml}</div>
         </td>`;
       }
       if (rowIdx === 9) {
+        const finalValHtml = isPlayed
+          ? `<div style="margin-top:0.25mm;"><span class="dc-ink-big ${sideKey === 'B' ? 'is-red' : ''}">${sideKey === 'A' ? scA : scB}</span></div>`
+          : `<div style="margin-top:0.25mm; font-weight:700; color:#64748b;">..........</div>`;
         return `<td rowspan="${endRowSpan}" class="dc-note-end-cell${midCls}" style="font-size:${S.noteT};">
           <div style="font-weight:800;">ĐIỂM KẾT THÚC</div>
-          <div style="margin-top:0.25mm; font-weight:700; color:#64748b;">..........</div>
+          ${finalValHtml}
         </td>`;
       }
       return '';
@@ -23005,19 +23167,23 @@
 
     let rowsHtml = '';
     for (let r = 0; r < rowsPerCol; r++) {
-      const p1 = renderPointVal(r);
-      const p2 = renderPointVal(r + rowsPerCol);
-      const p3 = renderPointVal(r + rowsPerCol * 2);
+      const a1 = renderPointVal(r, 'A');
+      const a2 = renderPointVal(r + rowsPerCol, 'A');
+      const a3 = renderPointVal(r + rowsPerCol * 2, 'A');
+
+      const b1 = renderPointVal(r, 'B');
+      const b2 = renderPointVal(r + rowsPerCol, 'B');
+      const b3 = renderPointVal(r + rowsPerCol * 2, 'B');
 
       rowsHtml += `
         <tr style="height:${S.scH}; font-size:${S.scTd};">
-          <td class="dc-tt-col"></td><td></td><td class="${p1.cls}">${p1.html}</td>
-          <td class="dc-strip-sep"></td><td class="${p2.cls}">${p2.html}</td>
-          <td class="dc-strip-sep"></td><td class="${p3.cls}">${p3.html}</td>
+          <td class="dc-tt-col"></td><td>${a1.pHtml}</td><td class="${a1.cls}">${a1.html}</td>
+          <td class="dc-strip-sep">${a2.pHtml}</td><td class="${a2.cls}">${a2.html}</td>
+          <td class="dc-strip-sep">${a3.pHtml}</td><td class="${a3.cls}">${a3.html}</td>
           ${renderNoteCellForRow(r, true)}
-          <td class="dc-tt-col"></td><td></td><td class="${p1.cls}">${p1.html}</td>
-          <td class="dc-strip-sep"></td><td class="${p2.cls}">${p2.html}</td>
-          <td class="dc-strip-sep"></td><td class="${p3.cls}">${p3.html}</td>
+          <td class="dc-tt-col"></td><td>${b1.pHtml}</td><td class="${b1.cls}">${b1.html}</td>
+          <td class="dc-strip-sep">${b2.pHtml}</td><td class="${b2.cls}">${b2.html}</td>
+          <td class="dc-strip-sep">${b3.pHtml}</td><td class="${b3.cls}">${b3.html}</td>
           ${renderNoteCellForRow(r, false)}
         </tr>
       `;
@@ -23029,10 +23195,10 @@
           <tr>
             <td class="dc-set-hdr-a">
               <table class="dc-vs-inner"><tr>
-                <td style="width:78%; text-align:left; font-size:${S.setTm}; font-weight:800; white-space:nowrap;">
+                <td style="width:76%; text-align:left; font-size:${S.setTm}; font-weight:800; color:${isPlayed ? '#1d4ed8' : '#0f172a'}; white-space:nowrap;">
                   <span class="slip-auto-fit-label" data-max-px="${S.fitSetMax}" data-min-px="${S.fitSetMin}" data-align="left">${escapeHtml(labelA)}</span>
                 </td>
-                <td style="width:22%; text-align:right; font-size:${S.setP}; font-weight:700; color:#334155; white-space:nowrap;">${chk}Phát</td>
+                <td style="width:24%; text-align:right; font-size:${S.setP}; font-weight:${firstSrv === 'A' ? '900' : '700'}; color:${firstSrv === 'A' ? '#1d4ed8' : '#334155'}; white-space:nowrap;">${renderSlipChkBox(firstSrv === 'A', S.vsBox, 'blue')}Phát</td>
               </tr></table>
             </td>
             <td class="dc-set-hdr-mid">
@@ -23040,8 +23206,8 @@
             </td>
             <td class="dc-set-hdr-b">
               <table class="dc-vs-inner"><tr>
-                <td style="width:22%; text-align:left; font-size:${S.setP}; font-weight:700; color:#334155; white-space:nowrap;">Phát ${chk}</td>
-                <td style="width:78%; text-align:right; font-size:${S.setTm}; font-weight:800; white-space:nowrap;">
+                <td style="width:24%; text-align:left; font-size:${S.setP}; font-weight:${firstSrv === 'B' ? '900' : '700'}; color:${firstSrv === 'B' ? '#be123c' : '#334155'}; white-space:nowrap;">Phát ${renderSlipChkBox(firstSrv === 'B', S.vsBox, 'red')}</td>
+                <td style="width:76%; text-align:right; font-size:${S.setTm}; font-weight:800; color:${isPlayed ? '#be123c' : '#0f172a'}; white-space:nowrap;">
                   <span class="slip-auto-fit-label" data-max-px="${S.fitSetMax}" data-min-px="${S.fitSetMin}" data-align="right">${escapeHtml(labelB)}</span>
                 </td>
               </tr></table>
@@ -23073,8 +23239,8 @@
     `;
   }
 
-  // Dựng toàn bộ 1 Biên Bản / Phiếu Thi Đấu Đá Cầu hoàn chỉnh
-  function buildSingleMatchSlipHtml(matchItem, cfg, layoutMode) {
+  // Dựng toàn bộ 1 Biên Bản / Phiếu Thi Đấu Đá Cầu hoàn chỉnh (hỗ trợ tự điền filledData từ Trọng tài)
+  function buildSingleMatchSlipHtml(matchItem, cfg, layoutMode, filledData = null) {
     const S = SLIP_SCALE_PRESETS[layoutMode] || SLIP_SCALE_PRESETS.a4_port;
     const isA5Port = layoutMode === 'a5_port_dual';
     const setsCount = cfg.setsCount;
@@ -23095,14 +23261,36 @@
       ? '<col style="width:3.3%;" />'.repeat(6)
       : '<col style="width:3.9%;" />'.repeat(2);
 
+    const renderSubPair = (rawSub, isMidEnd = false, inkCls = 'dc-ink') => {
+      const txt = String(rawSub || '').trim();
+      const midCls = isMidEnd ? ' class="dc-mid"' : '';
+      if (!txt) return `<td class="dc-sub-ra"></td><td${midCls}></td>`;
+      const parts = txt.split(/[\/\-→]+/).map(s => s.trim()).filter(Boolean);
+      const p1 = parts[0] || txt;
+      const p2 = parts[1] || '';
+      return `<td class="dc-sub-ra ${inkCls}" style="font-size:0.88em;">${escapeHtml(p1)}</td><td class="${isMidEnd ? 'dc-mid ' : ''}${inkCls}" style="font-size:0.88em;">${escapeHtml(p2)}</td>`;
+    };
+
     let rosterBodyRowsHtml = '';
     for (let i = 0; i < rosterRowsCount; i++) {
-      const nameA = !matchItem.a.isTBD && matchItem.a.players[i]
-        ? matchItem.a.players[i]
-        : (i === 0 && matchItem.a.isTBD ? matchItem.a.tbdText : '');
-      const nameB = !matchItem.b.isTBD && matchItem.b.players[i]
-        ? matchItem.b.players[i]
-        : (i === 0 && matchItem.b.isTBD ? matchItem.b.tbdText : '');
+      const rA = filledData?.roster?.A?.[i] || null;
+      const rB = filledData?.roster?.B?.[i] || null;
+
+      const nameA = (rA && rA.name)
+        ? rA.name
+        : (!matchItem.a.isTBD && matchItem.a.players[i]
+          ? matchItem.a.players[i]
+          : (i === 0 && matchItem.a.isTBD ? matchItem.a.tbdText : ''));
+      const nameB = (rB && rB.name)
+        ? rB.name
+        : (!matchItem.b.isTBD && matchItem.b.players[i]
+          ? matchItem.b.players[i]
+          : (i === 0 && matchItem.b.isTBD ? matchItem.b.tbdText : ''));
+
+      const jerseyA = rA?.jersey ? `<span class="dc-ink">${escapeHtml(rA.jersey)}</span>` : '';
+      const jerseyB = rB?.jersey ? `<span class="dc-ink-red">${escapeHtml(rB.jersey)}</span>` : '';
+      const ctA = (rA && rA.ct && (nameA || rA.jersey)) ? `<span class="dc-ink">✔</span>` : '';
+      const ctB = (rB && rB.ct && (nameB || rB.jersey)) ? `<span class="dc-ink-red">✔</span>` : '';
 
       const isReserve = matchItem.isTeam3 && i >= 3;
       const resRowCls = isReserve ? 'dc-reserve-row' : '';
@@ -23111,24 +23299,24 @@
         : '';
 
       const leftSub = showSet23Sub
-        ? '<td class="dc-sub-ra"></td><td></td><td class="dc-sub-ra"></td><td></td><td class="dc-sub-ra"></td><td class="dc-mid"></td>'
-        : '<td class="dc-sub-ra"></td><td class="dc-mid"></td>';
+        ? renderSubPair(rA?.subH1, false, 'dc-ink') + renderSubPair(rA?.subH2, false, 'dc-ink') + renderSubPair(rA?.subH3, true, 'dc-ink')
+        : renderSubPair(rA?.subH1, true, 'dc-ink');
       const rightSub = showSet23Sub
-        ? '<td class="dc-sub-ra"></td><td></td><td class="dc-sub-ra"></td><td></td><td class="dc-sub-ra"></td><td></td>'
-        : '<td class="dc-sub-ra"></td><td></td>';
+        ? renderSubPair(rB?.subH1, false, 'dc-ink-red') + renderSubPair(rB?.subH2, false, 'dc-ink-red') + renderSubPair(rB?.subH3, false, 'dc-ink-red')
+        : renderSubPair(rB?.subH1, false, 'dc-ink-red');
 
       rosterBodyRowsHtml += `
         <tr class="${resRowCls}" style="height:${S.rH}; font-size:${S.rTd};">
-          <td></td>
+          <td>${jerseyA}</td>
           <td style="text-align:left; padding:0 1.2mm; font-weight:700; white-space:nowrap; overflow:hidden;">
             ${nameA ? `<span class="slip-auto-fit-label" data-max-px="${S.fitRMax}" data-min-px="${S.fitRMin}" data-align="left">${escapeHtml(nameA)}</span>` : resPlaceholder}
           </td>
-          <td></td>${leftSub}
-          <td></td>
+          <td>${ctA}</td>${leftSub}
+          <td>${jerseyB}</td>
           <td style="text-align:left; padding:0 1.2mm; font-weight:700; white-space:nowrap; overflow:hidden;">
             ${nameB ? `<span class="slip-auto-fit-label" data-max-px="${S.fitRMax}" data-min-px="${S.fitRMin}" data-align="left">${escapeHtml(nameB)}</span>` : resPlaceholder}
           </td>
-          <td></td>${rightSub}
+          <td>${ctB}</td>${rightSub}
         </tr>
       `;
     }
@@ -23141,7 +23329,8 @@
       swapPts: setsCount === 1 ? cfg.swapPtsMain : 0,
       labelA,
       labelB,
-      layoutMode
+      layoutMode,
+      setData: filledData?.sets?.[1] || null
     });
     if (setsCount === 3) {
       setsHtml += buildOfficialSetCardHtml({
@@ -23151,7 +23340,8 @@
         swapPts: 0,
         labelA,
         labelB,
-        layoutMode
+        layoutMode,
+        setData: filledData?.sets?.[2] || null
       });
       setsHtml += buildOfficialSetCardHtml({
         setTitle: 'HIỆP 3',
@@ -23160,7 +23350,8 @@
         swapPts: cfg.swapPtsDecider,
         labelA,
         labelB,
-        layoutMode
+        layoutMode,
+        setData: filledData?.sets?.[3] || null
       });
     }
 
@@ -23179,16 +23370,37 @@
     ];
     if (cfg.showChiefRef) signCols.push('TỔNG TRỌNG TÀI');
 
+    const fmtSetSlot = (sn) => {
+      const sd = filledData?.sets?.[sn];
+      if (!sd || !sd.played) return `<span class="dc-score-slot" style="padding:${S.resSlotP};">__ : __</span>`;
+      return `<span class="dc-score-slot" style="padding:${S.resSlotP};"><span class="dc-ink">${sd.scoreA}</span> <span style="color:#334155;">:</span> <span class="dc-ink-red">${sd.scoreB}</span></span>`;
+    };
+    const setsWonSlot = filledData
+      ? `<span class="dc-score-slot" style="padding:${S.resSlotP};"><span class="dc-ink">${filledData.setsWonA ?? 0}</span> <span style="color:#334155;">:</span> <span class="dc-ink-red">${filledData.setsWonB ?? 0}</span></span>`
+      : `<span class="dc-score-slot" style="padding:${S.resSlotP};">_ : _</span>`;
+
     const resScoresHtml = setsCount === 1
-      ? `<strong>Tỉ số:</strong> <span class="dc-score-slot" style="padding:${S.resSlotP};">__ : __</span>`
+      ? `<strong>Tỉ số:</strong> ${fmtSetSlot(1)}${filledData?.winReason ? ` <span class="dc-ink" style="font-size:0.88em;">(${escapeHtml(filledData.winReason)})</span>` : ''}`
       : `<strong>KẾT QUẢ:</strong> `
-        + `H1 <span class="dc-score-slot" style="padding:${S.resSlotP};">__ : __</span> &nbsp;`
-        + `H2 <span class="dc-score-slot" style="padding:${S.resSlotP};">__ : __</span> &nbsp;`
-        + `H3 <span class="dc-score-slot" style="padding:${S.resSlotP};">__ : __</span> &nbsp;•&nbsp; `
-        + `<strong>Hiệp:</strong> <span class="dc-score-slot" style="padding:${S.resSlotP};">_ : _</span>`;
+        + `H1 ${fmtSetSlot(1)} &nbsp;`
+        + `H2 ${fmtSetSlot(2)} &nbsp;`
+        + `H3 ${fmtSetSlot(3)} &nbsp;•&nbsp; `
+        + `<strong>Hiệp:</strong> ${setsWonSlot}`
+        + (filledData?.winReason ? ` <span class="dc-ink" style="font-size:0.85em;">(${escapeHtml(filledData.winReason)})</span>` : '');
 
     const winLabelA = matchItem.a.isTBD ? '................' : escapeHtml(labelA);
     const winLabelB = matchItem.b.isTBD ? '................' : escapeHtml(labelB);
+    const winPos = filledData?.winnerPos || null;
+    const courtDisplayHtml = filledData?.courtNo
+      ? `<span class="dc-ink">Sân ${escapeHtml(filledData.courtNo)}</span>`
+      : escapeHtml(matchItem.court);
+    const startTimeHtml = filledData?.startTime
+      ? `<span class="dc-ink">${escapeHtml(fmtSlipTimeVN(filledData.startTime))}</span>`
+      : `<span style="color:#475569;">.....h.....</span>`;
+    const endTimeHtml = filledData?.endTime
+      ? `<span class="dc-ink">${escapeHtml(fmtSlipTimeVN(filledData.endTime))}</span>`
+      : `<span style="color:#475569;">.....h.....</span>`;
+    const firstSrv1 = filledData?.firstServerSet1 || '';
     const dateLineStr = formatOfficialDateLine(cfg.matchDate, cfg.placeName);
     const bannerArts = buildSlipShuttlecockBannerArts(S.artH);
     const logoSrc = getActiveSlipTournamentLogoSrc();
@@ -23249,11 +23461,11 @@
               </td>
               <td>
                 <span class="dc-meta-lbl" style="font-size:${S.mLbl};">Sân</span>
-                <span class="dc-meta-val" style="font-size:${S.mVal};">${escapeHtml(matchItem.court)}</span>
+                <span class="dc-meta-val" style="font-size:${S.mVal};">${courtDisplayHtml}</span>
               </td>
               <td style="text-align:left; font-size:${S.mTime}; font-style:italic; font-weight:600; line-height:1.3;">
-                <div>Bắt đầu: <span style="color:#475569;">.....h.....</span></div>
-                <div>Kết thúc: <span style="color:#475569;">.....h.....</span></div>
+                <div>Bắt đầu: ${startTimeHtml}</div>
+                <div>Kết thúc: ${endTimeHtml}</div>
               </td>
             </tr>
           </tbody>
@@ -23268,7 +23480,7 @@
                   <td style="width:${vsNameW}; text-align:left; font-size:${S.vsFs}; font-weight:900; text-transform:uppercase; color:#0f172a; white-space:nowrap;">
                     <span class="slip-auto-fit-label" data-max-px="${S.fitVsMax}" data-min-px="${S.fitVsMin}" data-align="left">${vsSidePrefix}: ${teamAUnitDisplay}</span>
                   </td>
-                  <td style="width:${vsChkW}; text-align:right; font-size:${S.vsChk}; font-weight:700; color:#334155; white-space:nowrap;">${chk}Phát cầu &nbsp;${chk}Chọn sân</td>
+                  <td style="width:${vsChkW}; text-align:right; font-size:${S.vsChk}; font-weight:700; color:#334155; white-space:nowrap;">${renderSlipChkBox(firstSrv1 === 'A', S.vsBox, 'blue')}<span class="${firstSrv1 === 'A' ? 'dc-ink' : ''}">Phát cầu</span> &nbsp;${renderSlipChkBox(firstSrv1 === 'B', S.vsBox, 'blue')}<span class="${firstSrv1 === 'B' ? 'dc-ink' : ''}">Chọn sân</span></td>
                 </tr></table>
               </td>
               <td class="dc-vs-center" style="font-size:${S.vsGapFs};">GẶP</td>
@@ -23277,7 +23489,7 @@
                   <td style="width:${vsNameW}; text-align:left; font-size:${S.vsFs}; font-weight:900; text-transform:uppercase; color:#0f172a; white-space:nowrap;">
                     <span class="slip-auto-fit-label" data-max-px="${S.fitVsMax}" data-min-px="${S.fitVsMin}" data-align="left">${vsSidePrefix}: ${teamBUnitDisplay}</span>
                   </td>
-                  <td style="width:${vsChkW}; text-align:right; font-size:${S.vsChk}; font-weight:700; color:#334155; white-space:nowrap;">${chk}Phát cầu &nbsp;${chk}Chọn sân</td>
+                  <td style="width:${vsChkW}; text-align:right; font-size:${S.vsChk}; font-weight:700; color:#334155; white-space:nowrap;">${renderSlipChkBox(firstSrv1 === 'B', S.vsBox, 'red')}<span class="${firstSrv1 === 'B' ? 'dc-ink-red' : ''}">Phát cầu</span> &nbsp;${renderSlipChkBox(firstSrv1 === 'A', S.vsBox, 'red')}<span class="${firstSrv1 === 'A' ? 'dc-ink-red' : ''}">Chọn sân</span></td>
                 </tr></table>
               </td>
             </tr>
@@ -23317,7 +23529,7 @@
         <div class="dc-result-box">
           <div class="dc-result-left" style="font-size:${S.resFs};">${resScoresHtml}</div>
           <div class="dc-result-right" style="font-size:${S.resW}; font-weight:800;">
-            <span class="slip-auto-fit-label" data-max-px="${S.fitWinMax}" data-min-px="${S.fitWinMin}" data-align="right">THẮNG: &nbsp;${chk}${winLabelA} &nbsp;&nbsp;${chk}${winLabelB}</span>
+            <span class="slip-auto-fit-label" data-max-px="${S.fitWinMax}" data-min-px="${S.fitWinMin}" data-align="right">THẮNG: &nbsp;${renderSlipChkBox(winPos === 1, S.vsBox, 'blue')}<span class="${winPos === 1 ? 'dc-ink-win-blue' : (filledData ? 'dc-ink-side-a' : '')}">${winLabelA}</span> &nbsp;&nbsp;${renderSlipChkBox(winPos === 2, S.vsBox, 'red')}<span class="${winPos === 2 ? 'dc-ink-win-red' : (filledData ? 'dc-ink-side-b' : '')}">${winLabelB}</span></span>
           </div>
         </div>
 
@@ -23334,14 +23546,30 @@
         <!-- 6 CHỮ KÝ ĐỒNG ĐỀU THẲNG HÀNG -->
         <table class="dc-sign-table">
           <tr>
-            ${signCols.map(t => `
+            ${signCols.map(t => {
+              let filledSigName = '';
+              let filledSigCls = 'dc-ink';
+              if (t === 'TRỌNG TÀI 1' && filledData?.refereeName) {
+                filledSigName = filledData.refereeName;
+                filledSigCls = 'dc-ink';
+              } else if ((t === 'VĐV THẮNG' || t === 'ĐỘI THẮNG') && filledData && (winPos === 1 || winPos === 2)) {
+                filledSigName = winPos === 1 ? (matchItem.a.isTBD ? '' : labelA) : (matchItem.b.isTBD ? '' : labelB);
+                filledSigCls = winPos === 1 ? 'dc-ink' : 'dc-ink-red';
+              } else if ((t === 'VĐV THUA' || t === 'ĐỘI THUA') && filledData && (winPos === 1 || winPos === 2)) {
+                filledSigName = winPos === 1 ? (matchItem.b.isTBD ? '' : labelB) : (matchItem.a.isTBD ? '' : labelA);
+                filledSigCls = winPos === 1 ? 'dc-ink-red' : 'dc-ink';
+              }
+              return `
               <td>
                 <div style="font-size:${S.sgFs}; font-weight:800; line-height:1.2; white-space:nowrap;">${escapeHtml(t)}</div>
                 <div style="font-size:${S.sgSub}; font-style:italic; color:#475569; margin-top:0.25mm;">(Ký, ghi rõ họ tên)</div>
-                <div style="height:${S.sgH};"></div>
+                <div style="height:${S.sgH}; display:flex; align-items:flex-end; justify-content:center; padding-bottom:0.45mm; overflow:hidden;">
+                  ${filledSigName ? `<span class="${filledSigCls} slip-auto-fit-label" data-max-px="11" data-min-px="6" data-align="center" style="font-size:${S.sgFs}; line-height:1.15;">${escapeHtml(filledSigName)}</span>` : ''}
+                </div>
                 <div class="dc-sign-line"></div>
               </td>
-            `).join('')}
+            `;
+            }).join('')}
           </tr>
         </table>
       </article>
@@ -24176,6 +24404,13 @@
   });
 
   window.__nmqCollectCategoryMatchesForSlips = collectCategoryMatchesForSlips;
+  window.__nmqSlipEngine = {
+    collectCategoryMatchesForSlips,
+    buildSingleMatchSlipHtml,
+    autoFitAllSlipLabelsInRoot,
+    resolveSlipLayoutMode,
+    dynamicSlipPageStyle
+  };
   updateViewerControlLayout();
 })();
 
@@ -24216,9 +24451,23 @@
 
   let refereeCourtsMap = {};
   let refereePinsMap = buildDefaultRefereePinsMap();
+  let refereeSessionsMap = {};
   let attachedRefCourtsRef = null;
   let attachedRefPinsRef = null;
+  let attachedRefSessionsRef = null;
   let attachedRefOwner = '';
+
+  function getCourtRefereeName(courtNo) {
+    const sess = refereeSessionsMap[`court_${courtNo}`];
+    if (sess && sess.active !== false && String(sess.refereeName || '').trim()) {
+      return String(sess.refereeName).trim();
+    }
+    const c = refereeCourtsMap[`court_${courtNo}`];
+    if (c && String(c.refereeName || '').trim()) {
+      return String(c.refereeName).trim();
+    }
+    return '';
+  }
   let selectedDispatchCourtNo = 1;
   const processedSubmissionKeys = new Set();
 
@@ -24284,6 +24533,10 @@
       try { attachedRefPinsRef.off(); } catch (e) {}
       attachedRefPinsRef = null;
     }
+    if (attachedRefSessionsRef) {
+      try { attachedRefSessionsRef.off(); } catch (e) {}
+      attachedRefSessionsRef = null;
+    }
     attachedRefOwner = '';
   }
 
@@ -24306,11 +24559,12 @@
     if (!isInV22EditableCloudMode()) {
       detachRefereeListeners();
       refereeCourtsMap = {};
+      refereeSessionsMap = {};
       return;
     }
 
     const owner = ACTIVE_WORKSPACE_OWNER;
-    if (attachedRefCourtsRef && attachedRefPinsRef && attachedRefOwner === owner) return;
+    if (attachedRefCourtsRef && attachedRefPinsRef && attachedRefSessionsRef && attachedRefOwner === owner) return;
 
     detachRefereeListeners();
     attachedRefOwner = owner;
@@ -24374,6 +24628,19 @@
         if (!isTypingPin) renderRefereeHubModalGrid();
       }
     });
+
+    // 3C. Theo dõi tên Trọng tài đang đăng nhập tại từng sân (1..10)
+    attachedRefSessionsRef = db.ref(`nmq_sports_v3/workspaces/${owner}/referee_sessions`);
+    attachedRefSessionsRef.on('value', (snap) => {
+      refereeSessionsMap = snap.val() || {};
+      refreshDispatchPanelInsideMatchModal();
+      const hubModal = document.getElementById('refereeHubModal');
+      if (hubModal && !hubModal.classList.contains('hidden')) {
+        const activeEl = document.activeElement;
+        const isTypingPin = activeEl && activeEl.hasAttribute('data-hub-pin-input');
+        if (!isTypingPin) renderRefereeHubModalGrid();
+      }
+    });
   }
 
   async function saveSingleCourtPin(courtNo, newPassword, forceBumpVersion = true) {
@@ -24392,6 +24659,11 @@
     };
     await db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_pins/court_${courtNo}`).set(nextNode);
     refereePinsMap[`court_${courtNo}`] = nextNode;
+    if (forceBumpVersion) {
+      db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_sessions/court_${courtNo}`).set({
+        courtNo, refereeName: '', active: false, updatedAt: now
+      }).catch(() => {});
+    }
   }
 
   async function revokeSingleCourtSession(courtNo) {
@@ -24401,6 +24673,9 @@
     const nextNode = { password: curPass, version: now, updatedAt: now };
     await db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_pins/court_${courtNo}`).set(nextNode);
     refereePinsMap[`court_${courtNo}`] = nextNode;
+    db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_sessions/court_${courtNo}`).set({
+      courtNo, refereeName: '', active: false, updatedAt: now
+    }).catch(() => {});
     showToast(`🚫 Đã thu hồi phiên Sân ${courtNo}! Thiết bị trọng tài đang mở sẽ bị đăng xuất ngay (dữ liệu trận đấu vẫn giữ nguyên).`);
   }
 
@@ -24441,6 +24716,17 @@
         if (typeof r3RedInput !== 'undefined') r3RedInput.value = sc.r3R ?? '';
         if (typeof updateLiveScoreModalPreview === 'function') updateLiveScoreModalPreview(res.winnerPos);
       }
+    }
+
+    if (typeof window.__nmqCacheRefereeArchiveEntry === 'function') {
+      window.__nmqCacheRefereeArchiveEntry(`${m.catId}_${m.matchId}`, {
+        courtNo,
+        refereeName: res.refereeName || courtNode.refereeName || getCourtRefereeName(courtNo),
+        match: m,
+        rules: courtNode.rules || null,
+        live: courtNode.live || null,
+        result: res
+      });
     }
 
     if (showNotify) {
@@ -24616,11 +24902,13 @@
     if (assignedHere) {
       const st = assignedHere.data.status;
       const lv = assignedHere.data.live || {};
+      const assignedRefName = getCourtRefereeName(assignedHere.courtNo);
+      const refPart = assignedRefName ? ` • TT: ${assignedRefName}` : '';
       const stText = st === 'playing'
-        ? `🟡 Đang đấu tại Sân ${assignedHere.courtNo} • H${lv.currentSet || 1}: ${lv.scoreA ?? 0}-${lv.scoreB ?? 0}`
+        ? `🟡 Đang đấu tại Sân ${assignedHere.courtNo}${refPart} • H${lv.currentSet || 1}: ${lv.scoreA ?? 0}-${lv.scoreB ?? 0}`
         : (st === 'submitted'
-            ? `✅ Đã gửi kết quả từ Sân ${assignedHere.courtNo}`
-            : `🔵 Đã đẩy xuống Sân ${assignedHere.courtNo} (Chờ trọng tài bắt đầu)`);
+            ? `✅ Đã gửi kết quả từ Sân ${assignedHere.courtNo}${refPart}`
+            : `🔵 Đã đẩy xuống Sân ${assignedHere.courtNo}${refPart} (Chờ trọng tài bắt đầu)`);
       liveBadge.textContent = stText;
       liveBadge.classList.remove('hidden');
     } else {
@@ -24656,11 +24944,13 @@
             ? 'bg-amber-500/20 border-amber-400/70 text-amber-200'
             : 'bg-slate-900/90 border-slate-700 text-slate-300 hover:border-slate-500');
 
+      const refName = getCourtRefereeName(i);
       html += `
-        <button type="button" data-pick-dispatch-court="${i}" class="v21-court-chip p-1.5 rounded-lg border text-left cursor-pointer ${cls}">
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-[11px] font-black">Sân ${i}</span>
-            <span class="text-[10px]">${dot}</span>
+        <button type="button" data-pick-dispatch-court="${i}" class="v21-court-chip p-1.5 rounded-lg border text-left cursor-pointer min-w-0 ${cls}">
+          <div class="flex items-center justify-between gap-1 min-w-0">
+            <span class="text-[11px] font-black shrink-0">Sân ${i}</span>
+            ${refName ? `<span class="text-[10px] font-extrabold text-cyan-300 truncate flex-1 text-center px-1" title="Trọng tài: ${escapeHtml(refName)}">${escapeHtml(refName)}</span>` : '<span class="flex-1"></span>'}
+            <span class="text-[10px] shrink-0">${dot}</span>
           </div>
           <div class="text-[9.5px] font-bold truncate opacity-85 mt-0.5">${escapeHtml(subTxt)}</div>
         </button>
@@ -24685,14 +24975,16 @@
     if (openBtn) openBtn.textContent = `📱 Mở Sân ${selectedDispatchCourtNo}`;
 
     const selCourtData = refereeCourtsMap[`court_${selectedDispatchCourtNo}`];
+    const selRefName = getCourtRefereeName(selectedDispatchCourtNo);
+    const selRefTag = selRefName ? ` (TT: <strong class="text-cyan-300">${escapeHtml(selRefName)}</strong>)` : '';
     const hintEl = panel.querySelector('#mdDispatchSelectedHint');
     if (hintEl) {
       if (selCourtData && selCourtData.match && (selCourtData.status === 'playing' || selCourtData.status === 'assigned')) {
         const a = selCourtData.match.sideA?.name || 'Xanh';
         const b = selCourtData.match.sideB?.name || 'Đỏ';
-        hintEl.innerHTML = `<span class="text-amber-300">⚠️ Sân ${selectedDispatchCourtNo} đang có trận: <strong>${escapeHtml(a)} vs ${escapeHtml(b)}</strong> (bấm đẩy sẽ thay bằng trận này).</span>`;
+        hintEl.innerHTML = `<span class="text-amber-300">⚠️ Sân ${selectedDispatchCourtNo}${selRefTag} đang có trận: <strong>${escapeHtml(a)} vs ${escapeHtml(b)}</strong> (bấm đẩy sẽ thay bằng trận này).</span>`;
       } else {
-        hintEl.innerHTML = `Sân <strong class="text-emerald-300">Sân ${selectedDispatchCourtNo}</strong> đang sẵn sàng. Bấm <strong>Xác Nhận Đẩy</strong> để gửi thông tin VĐV xuống Trọng tài ${selectedDispatchCourtNo}.`;
+        hintEl.innerHTML = `<strong class="text-emerald-300">Sân ${selectedDispatchCourtNo}</strong>${selRefTag} đang sẵn sàng. Bấm <strong>Xác Nhận Đẩy</strong> để gửi thông tin VĐV xuống Trọng tài ${selectedDispatchCourtNo}.`;
       }
     }
   }
@@ -24756,6 +25048,7 @@
     const courtPayload = {
       courtNo,
       courtName: `Sân ${courtNo}`,
+      refereeName: getCourtRefereeName(courtNo),
       status: 'assigned',
       assignmentId,
       pushedAt: now,
@@ -24786,6 +25079,8 @@
         setsWonB: 0,
         serving: 'A',
         firstServerSet1: 'A',
+        firstServerBySet: { s1: 'A', s2: 'B', s3: 'A' },
+        servePts: { s1: { A: [], B: [] }, s2: { A: [], B: [] }, s3: { A: [], B: [] } },
         swappedSides: false,
         startTime: '',
         endTime: '',
@@ -24941,6 +25236,11 @@
       }
       await db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_pins`).set(nextMap);
       refereePinsMap = nextMap;
+      const clearSess = {};
+      for (let i = 1; i <= TOTAL_REF_COURTS; i++) {
+        clearSess[`court_${i}`] = { courtNo: i, refereeName: '', active: false, updatedAt: now };
+      }
+      db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_sessions`).set(clearSess).catch(() => {});
       renderRefereeHubModalGrid();
       showToast(`🔐 Đã đổi mật khẩu chung "${bulkPin}" cho cả 10 Sân! Các máy trọng tài cũ đã bị đăng xuất.`);
     });
@@ -24974,6 +25274,12 @@
         return;
       }
       await db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_pins`).update(updates);
+      const sessClears = {};
+      Object.keys(updates).forEach(k => {
+        const cn = Number(k.replace('court_', '')) || 0;
+        sessClears[k] = { courtNo: cn, refereeName: '', active: false, updatedAt: now };
+      });
+      db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_sessions`).update(sessClears).catch(() => {});
       renderRefereeHubModalGrid();
       showToast(`🔐 Đã đổi mật khẩu ${changedCount} sân & tự động đăng xuất các máy đang dùng mật khẩu cũ!`);
     });
@@ -25027,11 +25333,15 @@
         `;
       }
 
+      const hubRefName = getCourtRefereeName(i);
       html += `
         <div class="p-3 rounded-xl bg-slate-900/90 border ${hasMatch ? 'border-amber-500/45' : 'border-slate-800'} flex flex-col justify-between gap-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-sm font-black text-white">🏟️ Sân ${i} <span class="text-[11px] font-semibold text-slate-400">(Trọng tài ${i})</span></span>
-            ${badgeHtml}
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0 flex-1">
+              <span class="text-sm font-black text-white shrink-0">🏟️ Sân ${i} <span class="text-[11px] font-semibold text-slate-400">(Trọng tài ${i})</span></span>
+              ${hubRefName ? `<span class="px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-200 border border-cyan-400/50 text-[11px] font-black truncate min-w-0" title="Trọng tài đang điều hành: ${escapeHtml(hubRefName)}">👤 ${escapeHtml(hubRefName)}</span>` : ''}
+            </div>
+            <div class="shrink-0">${badgeHtml}</div>
           </div>
 
           ${bodyHtml}
@@ -25120,6 +25430,7 @@
         await db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_courts/court_${n}`).set({
           courtNo: n,
           courtName: `Sân ${n}`,
+          refereeName: getCourtRefereeName(n),
           status: 'idle',
           updatedAt: Date.now()
         });
@@ -25157,6 +25468,441 @@
   syncRefereeCourtsListener();
   updateViewerControlLayout();
 })();
+
+// =========================================================================
+// V23: ĐỒNG BỘ KẾT QUẢ TRỌNG TÀI VÀO PHIẾU BIÊN BẢN GIẤY TRONG CHI TIẾT TRẬN
+// =========================================================================
+(function applyV23RefereeSyncedPaperSlipSystem() {
+  const refereeArchiveCache = {}; // key: `${catId}_${matchId}` -> { courtNo, match, rules, result }
+  const archiveFetchingKeys = new Set();
+  let currentPreviewContext = null; // { matchItem, cfg, filledData, sourceLabel }
+  let currentPaperMode = 'a4_port'; // 'a4_port' | 'a5_port_dual'
+
+  function getArchiveKey(catId, matchId) {
+    return `${catId}_${matchId}`;
+  }
+
+  function hasMatchCompletedResult(cat, matchId) {
+    if (!cat || !matchId) return false;
+    const key = getArchiveKey(cat.id, matchId);
+    const hasWin = Boolean(cat.winners && cat.winners[matchId]);
+    const hasArch = Boolean(refereeArchiveCache[key] && refereeArchiveCache[key].result);
+    return hasWin || hasArch;
+  }
+
+  async function fetchArchiveEntryIfNeeded(catId, matchId, forceRefresh = false) {
+    const key = getArchiveKey(catId, matchId);
+    if (!forceRefresh && refereeArchiveCache[key]?.result) return refereeArchiveCache[key];
+    if (archiveFetchingKeys.has(key)) return refereeArchiveCache[key] || null;
+
+    const owner = (typeof ACTIVE_WORKSPACE_OWNER === 'string' && ACTIVE_WORKSPACE_OWNER) ? ACTIVE_WORKSPACE_OWNER : 'admin';
+    if (!owner || typeof db === 'undefined') return null;
+
+    archiveFetchingKeys.add(key);
+    try {
+      const snap = await db.ref(`nmq_sports_v3/workspaces/${owner}/referee_archive/${key}`).once('value');
+      const val = snap.val();
+      if (val && val.result) {
+        refereeArchiveCache[key] = val;
+        refreshCompletedSlipButtonState();
+        return val;
+      }
+    } catch (e) {
+      console.warn('Fetch referee_archive skipped/err:', e);
+    } finally {
+      archiveFetchingKeys.delete(key);
+    }
+    return refereeArchiveCache[key] || null;
+  }
+
+  function refreshCompletedSlipButtonState() {
+    const btn = document.getElementById('mdCompletedSlipBtn');
+    if (!btn) return;
+    const cat = getActiveCategory();
+    const matchId = activeModalMatch?.matchId || '';
+    if (!cat || !matchId) {
+      btn.classList.add('hidden');
+      btn.classList.remove('inline-flex');
+      return;
+    }
+
+    const completed = hasMatchCompletedResult(cat, matchId);
+    if (completed) {
+      btn.classList.remove('hidden');
+      btn.classList.add('inline-flex');
+      const key = getArchiveKey(cat.id, matchId);
+      if (!refereeArchiveCache[key]?.result) {
+        fetchArchiveEntryIfNeeded(cat.id, matchId, false);
+      }
+    } else {
+      btn.classList.add('hidden');
+      btn.classList.remove('inline-flex');
+    }
+  }
+
+  window.__nmqCacheRefereeArchiveEntry = function(key, entry) {
+    if (!key || !entry) return;
+    refereeArchiveCache[key] = entry;
+    const mdModal = document.getElementById('matchDetailModal');
+    if (mdModal && !mdModal.classList.contains('hidden')) {
+      refreshCompletedSlipButtonState();
+    }
+  };
+
+  function buildFilledSlipData(cat, matchId, archiveEntry) {
+    const res = archiveEntry?.result || null;
+    const rules = archiveEntry?.rules || null;
+    const sc = (res && res.scoreObj) || (cat?.matchScores && cat.matchScores[matchId]) || {};
+    const winnerPos = (res && res.winnerPos) || (cat?.winners && cat.winners[matchId]) || null;
+
+    const parsePt = (v) => {
+      if (v === undefined || v === null || String(v).trim() === '') return null;
+      const n = parseInt(String(v).trim(), 10);
+      return Number.isNaN(n) ? null : n;
+    };
+
+    const s1a = parsePt(sc.r1B), s1b = parsePt(sc.r1R);
+    const s2a = parsePt(sc.r2B), s2b = parsePt(sc.r2R);
+    const s3a = parsePt(sc.r3B), s3b = parsePt(sc.r3R);
+
+    const has23 = (s2a !== null || s2b !== null || s3a !== null || s3b !== null);
+    const setsCount = rules?.setsCount
+      ? (Number(rules.setsCount) === 1 ? 1 : 3)
+      : (has23 ? 3 : 3);
+
+    const liveFallback = archiveEntry?.live || null;
+    const rawFsBySet = res?.firstServerBySet || liveFallback?.firstServerBySet || null;
+    const readFsBySet = (sn) => {
+      if (!rawFsBySet) return '';
+      const v = rawFsBySet[`s${sn}`] || rawFsBySet[sn] || rawFsBySet[String(sn)] || '';
+      return (v === 'A' || v === 'B') ? v : '';
+    };
+    const explicitFs1 = res?.firstServerSet1 || liveFallback?.firstServerSet1 || readFsBySet(1) || '';
+    const firstServerSet1 = (explicitFs1 === 'A' || explicitFs1 === 'B')
+      ? explicitFs1
+      : (res ? 'A' : '');
+
+    const getFirstSrvForSet = (sn) => {
+      const direct = readFsBySet(sn);
+      if (direct) return direct;
+      if (!firstServerSet1) return '';
+      if (sn === 2) return firstServerSet1 === 'A' ? 'B' : 'A';
+      return firstServerSet1;
+    };
+
+    const rawServePts = res?.servePts || liveFallback?.servePts || null;
+    const readServePts = (sn, side) => {
+      const node = rawServePts?.[`s${sn}`] || rawServePts?.[sn] || rawServePts?.[String(sn)];
+      return Array.isArray(node?.[side]) ? node[side] : [];
+    };
+
+    const makeSetInfo = (sn, aVal, bVal) => {
+      const played = (aVal !== null || bVal !== null) && ((aVal || 0) > 0 || (bVal || 0) > 0);
+      const cardsAll = Array.isArray(res?.cards) ? res.cards.filter(c => Number(c.setNo || 1) === sn) : [];
+      return {
+        played,
+        scoreA: aVal || 0,
+        scoreB: bVal || 0,
+        firstServer: played ? getFirstSrvForSet(sn) : '',
+        servePtsA: readServePts(sn, 'A'),
+        servePtsB: readServePts(sn, 'B'),
+        timeoutsA: Array.isArray(res?.timeouts?.[sn]?.A) ? res.timeouts[sn].A : [],
+        timeoutsB: Array.isArray(res?.timeouts?.[sn]?.B) ? res.timeouts[sn].B : [],
+        cardsA: cardsAll.filter(c => c.side === 'A'),
+        cardsB: cardsAll.filter(c => c.side === 'B')
+      };
+    };
+
+    const setsMap = {
+      1: makeSetInfo(1, s1a, s1b),
+      2: makeSetInfo(2, s2a, s2b),
+      3: makeSetInfo(3, s3a, s3b)
+    };
+
+    let calcWonA = 0, calcWonB = 0;
+    [1, 2, 3].forEach(sn => {
+      if (setsMap[sn].played) {
+        if (setsMap[sn].scoreA > setsMap[sn].scoreB) calcWonA++;
+        else if (setsMap[sn].scoreB > setsMap[sn].scoreA) calcWonB++;
+      }
+    });
+
+    const setsWonA = (res && res.setsWonA !== undefined && res.setsWonA !== null) ? res.setsWonA : calcWonA;
+    const setsWonB = (res && res.setsWonB !== undefined && res.setsWonB !== null) ? res.setsWonB : calcWonB;
+
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const matchDate = res?.submittedDate
+      || (res?.submittedAt ? new Date(res.submittedAt).toISOString().slice(0, 10) : todayStr);
+
+    const cfg = {
+      setsCount,
+      winPtsMain: Number(rules?.winPtsMain) || 21,
+      maxPtsMain: Number(rules?.maxPtsMain) || 30,
+      swapPtsMain: Number(rules?.swapPtsMain) || (setsCount === 1 ? 11 : 0),
+      winPtsDecider: Number(rules?.winPtsDecider) || 21,
+      maxPtsDecider: Number(rules?.maxPtsDecider) || 30,
+      swapPtsDecider: Number(rules?.swapPtsDecider) || 11,
+      matchDate,
+      placeName: 'TP. Hồ Chí Minh',
+      showChiefRef: true
+    };
+
+    const filledData = {
+      courtNo: archiveEntry?.courtNo || res?.courtNo || '',
+      refereeName: res?.refereeName || archiveEntry?.refereeName || '',
+      startTime: res?.startTime || '',
+      endTime: res?.endTime || '',
+      firstServerSet1,
+      winnerPos,
+      winReason: res?.winReason || sc.winReason || '',
+      setsWonA,
+      setsWonB,
+      roster: res?.roster || null,
+      sets: setsMap
+    };
+
+    return { cfg, filledData };
+  }
+
+  function ensureCompletedSlipModal() {
+    let modal = document.getElementById('completedMatchSlipModal');
+    if (modal) return modal;
+
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `
+      <div id="completedMatchSlipModal" class="hidden fixed inset-0 bg-slate-950/88 backdrop-blur-sm z-[130] flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-slate-900 border border-amber-400/50 rounded-2xl w-full max-w-5xl max-h-[94vh] flex flex-col overflow-hidden shadow-2xl">
+          <div class="px-4 py-3 bg-slate-950/95 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="text-sm sm:text-base font-black text-amber-300 uppercase">📋 Phiếu Biên Bản Trận Đấu</span>
+              <span id="cmsSourceBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">📱 Đồng bộ từ Trọng tài</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="cmsPaperModeSelect" class="bg-slate-800 border border-slate-700 text-slate-100 text-xs font-bold rounded-lg px-2.5 py-1.5 outline-none cursor-pointer">
+                <option value="a4_port">Khổ A4 Đứng (Lớn, dễ đọc)</option>
+                <option value="a5_port_dual">Khổ A5 (Chuẩn 1/2 tờ A4)</option>
+              </select>
+              <button id="cmsPrintNowBtn" type="button" class="py-1.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-xs uppercase shadow cursor-pointer">
+                🖨️ In Biên Bản Giấy
+              </button>
+              <button id="cmsCloseBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold border border-slate-700 cursor-pointer">✕</button>
+            </div>
+          </div>
+
+          <div id="cmsPreviewViewport" class="flex-1 overflow-auto bg-slate-800/75 p-3 sm:p-5 flex justify-center items-start">
+            <div id="cmsPreviewHolder" class="bg-white shadow-2xl rounded-sm overflow-hidden" style="transform-origin: top center;"></div>
+          </div>
+        </div>
+      </div>
+    `;
+    modal = wrap.firstElementChild;
+    document.body.appendChild(modal);
+
+    modal.querySelector('#cmsCloseBtn').addEventListener('click', () => modal.classList.add('hidden'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+    modal.querySelector('#cmsPaperModeSelect').addEventListener('change', (e) => {
+      currentPaperMode = e.target.value === 'a5_port_dual' ? 'a5_port_dual' : 'a4_port';
+      renderCompletedSlipPreview();
+    });
+    modal.querySelector('#cmsPrintNowBtn').addEventListener('click', executePrintCompletedSlip);
+    return modal;
+  }
+
+  function renderCompletedSlipPreview() {
+    if (!currentPreviewContext || !window.__nmqSlipEngine) return;
+    const { matchItem, cfg, filledData } = currentPreviewContext;
+    const holder = document.getElementById('cmsPreviewHolder');
+    const viewport = document.getElementById('cmsPreviewViewport');
+    if (!holder || !viewport) return;
+
+    const layoutMode = currentPaperMode === 'a5_port_dual' ? 'a5_port_dual' : 'a4_port';
+    const slipHtml = window.__nmqSlipEngine.buildSingleMatchSlipHtml(matchItem, cfg, layoutMode, filledData);
+
+    const widthMm = layoutMode === 'a5_port_dual' ? 142 : 200;
+    holder.style.width = `${widthMm}mm`;
+    holder.style.padding = '4mm';
+    holder.style.transform = '';
+    holder.style.marginBottom = '';
+    holder.innerHTML = slipHtml;
+
+    requestAnimationFrame(() => {
+      window.__nmqSlipEngine.autoFitAllSlipLabelsInRoot(holder);
+      const availW = Math.max(260, viewport.clientWidth - 28);
+      const naturalW = holder.scrollWidth || holder.offsetWidth || 756;
+      const naturalH = holder.scrollHeight || holder.offsetHeight || 1050;
+      if (naturalW > availW) {
+        const scale = availW / naturalW;
+        holder.style.transform = `scale(${scale.toFixed(4)})`;
+        holder.style.marginBottom = `-${Math.round(naturalH * (1 - scale))}px`;
+      }
+    });
+  }
+
+  async function executePrintCompletedSlip() {
+    if (!currentPreviewContext || !window.__nmqSlipEngine || typeof batchPrintContainer === 'undefined' || !batchPrintContainer) return;
+    const { matchItem, cfg, filledData } = currentPreviewContext;
+    const layoutMode = currentPaperMode === 'a5_port_dual' ? 'a5_port_dual' : 'a4_port';
+    const slipHtml = window.__nmqSlipEngine.buildSingleMatchSlipHtml(matchItem, cfg, layoutMode, filledData);
+
+    const dynStyle = window.__nmqSlipEngine.dynamicSlipPageStyle;
+    if (dynStyle) {
+      if (layoutMode === 'a5_port_dual') {
+        dynStyle.textContent = `
+          @media print {
+            @page { size: A5 portrait; margin: 4.5mm; }
+            @page nmq_slip_portrait { size: A5 portrait; margin: 4.5mm; }
+          }
+        `;
+      } else {
+        dynStyle.textContent = `
+          @media print {
+            @page { size: A4 portrait; margin: 5mm; }
+            @page nmq_slip_portrait { size: A4 portrait; margin: 5mm; }
+          }
+        `;
+      }
+    }
+
+    batchPrintContainer.innerHTML = `
+      <section class="slip-print-page slip-named-portrait">
+        <div class="slip-sheet-a4-portrait">${slipHtml}</div>
+      </section>
+    `;
+
+    batchPrintContainer.style.display = 'block';
+    batchPrintContainer.style.position = 'fixed';
+    batchPrintContainer.style.left = '-99999px';
+    batchPrintContainer.style.top = '0';
+    batchPrintContainer.style.visibility = 'hidden';
+
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    window.__nmqSlipEngine.autoFitAllSlipLabelsInRoot(batchPrintContainer);
+
+    batchPrintContainer.style.display = '';
+    batchPrintContainer.style.position = '';
+    batchPrintContainer.style.left = '';
+    batchPrintContainer.style.top = '';
+    batchPrintContainer.style.visibility = '';
+
+    document.getElementById('completedMatchSlipModal')?.classList.add('hidden');
+    document.body.classList.add('batch-printing-mode', 'slip-printing-mode');
+
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    window.print();
+  }
+
+  async function openCompletedSlipModalForActiveMatch() {
+    const cat = getActiveCategory();
+    if (!cat || !activeModalMatch || !activeModalMatch.matchId || !window.__nmqSlipEngine) {
+      showToast('Không tìm thấy dữ liệu trận đấu để mở phiếu biên bản!', 'error');
+      return;
+    }
+    const matchId = activeModalMatch.matchId;
+    if (!hasMatchCompletedResult(cat, matchId)) {
+      showToast('Trận đấu này chưa có kết quả!', 'error');
+      return;
+    }
+
+    const modal = ensureCompletedSlipModal();
+    const badge = document.getElementById('cmsSourceBadge');
+
+    // Lấy dữ liệu chi tiết đầy đủ từ Trọng tài trên Firebase (nếu có)
+    const archiveEntry = await fetchArchiveEntryIfNeeded(cat.id, matchId, true);
+
+    const allMatches = window.__nmqSlipEngine.collectCategoryMatchesForSlips(cat) || [];
+    let matchItem = allMatches.find(item => String(item.matchId) === String(matchId));
+
+    // Phòng trường hợp đặc biệt chưa ghép được vào collectCategoryMatchesForSlips -> dựng fallback từ archiveEntry/activeModalMatch
+    if (!matchItem) {
+      const mArch = archiveEntry?.match || {};
+      const nameA = mArch.sideA?.name || document.getElementById('mdBlueName')?.textContent || 'VĐV 1';
+      const unitA = mArch.sideA?.unit || document.getElementById('mdBlueUnit')?.textContent || '';
+      const nameB = mArch.sideB?.name || document.getElementById('mdRedName')?.textContent || 'VĐV 2';
+      const unitB = mArch.sideB?.unit || document.getElementById('mdRedUnit')?.textContent || '';
+      matchItem = {
+        uid: `${cat.id}__${matchId}`,
+        catId: cat.id,
+        matchId,
+        tournamentName: mArch.tournamentName || (document.getElementById('tournamentNameInput')?.value || 'HỘI THI THỂ DỤC THỂ THAO'),
+        compLabel: mArch.compLabel || cat.name || 'Đá cầu',
+        ageGroup: mArch.ageGroup || '',
+        isSingle: mArch.isSingle !== false,
+        isTeam3: Boolean(mArch.isTeam3),
+        matchNo: mArch.matchNo || '',
+        groupLabel: mArch.groupLabel || '',
+        roundShortName: mArch.roundName || 'Vòng đấu',
+        court: archiveEntry?.courtNo ? `Sân ${archiveEntry.courtNo}` : '',
+        a: { isTBD: false, displayLabel: nameA, shortUnit: unitA, unit: unitA, players: mArch.sideA?.players || [nameA] },
+        b: { isTBD: false, displayLabel: nameB, shortUnit: unitB, unit: unitB, players: mArch.sideB?.players || [nameB] }
+      };
+    }
+
+    const { cfg, filledData } = buildFilledSlipData(cat, matchId, archiveEntry);
+    const fromReferee = Boolean(archiveEntry && archiveEntry.result);
+    if (badge) {
+      if (fromReferee) {
+        badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        const refPart = filledData.refereeName ? ` • 👤 ${filledData.refereeName}` : '';
+        badge.textContent = (filledData.courtNo ? `📱 Trọng tài Sân ${filledData.courtNo}` : '📱 Đồng bộ từ Trọng tài') + refPart;
+      } else {
+        badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40';
+        badge.textContent = '📝 Tự điền từ kết quả trên Schema';
+      }
+    }
+
+    currentPaperMode = 'a4_port';
+    const sel = document.getElementById('cmsPaperModeSelect');
+    if (sel) sel.value = 'a4_port';
+
+    currentPreviewContext = { matchItem, cfg, filledData };
+    modal.classList.remove('hidden');
+    renderCompletedSlipPreview();
+  }
+
+  // Gắn sự kiện cho nút Phiếu Biên Bản ngay tại ô đỏ trong Chi tiết trận đấu
+  document.getElementById('mdCompletedSlipBtn')?.addEventListener('click', openCompletedSlipModalForActiveMatch);
+
+  // Theo dõi khi mở Chi tiết trận đấu (#matchDetailModal) để ẩn/hiện đúng theo trạng thái kết quả
+  const mdModalEl = document.getElementById('matchDetailModal');
+  if (mdModalEl) {
+    const obs = new MutationObserver(() => {
+      if (!mdModalEl.classList.contains('hidden')) {
+        setTimeout(refreshCompletedSlipButtonState, 30);
+      }
+    });
+    obs.observe(mdModalEl, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  // Khi Thư ký lưu kết quả thủ công hoặc chọn thắng -> cập nhật ngay trạng thái nút
+  ['mdSaveMatchScoreBtn', 'mdForceBlueWinBtn', 'mdForceRedWinBtn', 'mdForceDrawBtn'].forEach(id => {
+    document.getElementById(id)?.addEventListener('click', () => {
+      setTimeout(refreshCompletedSlipButtonState, 120);
+    });
+  });
+
+  // Khi bấm Xóa Tỉ Số & Kết Quả -> xóa luôn bản lưu biên bản trọng tài của trận đó & ẩn nút Phiếu Biên Bản
+  document.getElementById('mdResetMatchBtn')?.addEventListener('click', () => {
+    const cat = getActiveCategory();
+    const matchId = activeModalMatch?.matchId || '';
+    if (cat && matchId) {
+      const key = getArchiveKey(cat.id, matchId);
+      delete refereeArchiveCache[key];
+      const owner = (typeof ACTIVE_WORKSPACE_OWNER === 'string' && ACTIVE_WORKSPACE_OWNER) ? ACTIVE_WORKSPACE_OWNER : 'admin';
+      if (owner && typeof db !== 'undefined' && currentRole !== 'viewer') {
+        db.ref(`nmq_sports_v3/workspaces/${owner}/referee_archive/${key}`).remove().catch(() => {});
+      }
+    }
+    setTimeout(refreshCompletedSlipButtonState, 80);
+  });
+
+  window.addEventListener('resize', () => {
+    const modal = document.getElementById('completedMatchSlipModal');
+    if (modal && !modal.classList.contains('hidden')) {
+      renderCompletedSlipPreview();
+    }
+  });
+})();
+
   </script>
 </body>
 </html>
