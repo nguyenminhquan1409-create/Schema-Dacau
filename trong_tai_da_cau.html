@@ -357,18 +357,18 @@
       white-space: nowrap;
     }
     .ref-name-top-pill {
-      font-size: 10.5px;
+      font-size: 11.5px;
       font-weight: 800;
       color: #67e8f9;
       background: rgba(6, 182, 212, 0.16);
-      border: 1px solid rgba(34, 211, 238, 0.35);
-      padding: 2px 7px;
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      padding: 3px 9px;
       border-radius: 8px;
-      max-width: 110px;
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      flex-shrink: 0;
+      flex: 0 1 auto;
     }
 
     /* ================= SCREEN 2: TRỌNG TÀI BẤM ĐIỂM ================= */
@@ -383,27 +383,42 @@
 
     .ref-topbar {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
       gap: 5px;
-      padding: 6px 8px;
+      padding: 5px 8px;
       background: #0b1629;
       border-bottom: 1px solid #1e314f;
       flex-shrink: 0;
     }
-    .ref-topbar-left {
+    .ref-topbar-row1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(30, 49, 79, 0.8);
+    }
+    .ref-topbar-identity {
       display: flex;
       align-items: center;
       gap: 6px;
       min-width: 0;
       flex: 1;
     }
+    .ref-topbar-row2 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
     .court-badge-btn {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 5px 8px;
-      border-radius: 9px;
+      padding: 4px 9px;
+      border-radius: 8px;
       background: linear-gradient(135deg, #f59e0b, #ea580c);
       color: #091322;
       font-size: 12px;
@@ -430,12 +445,14 @@
       box-shadow: 0 0 8px #f59e0b;
     }
     .match-brief-txt {
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
-      color: #e2e8f0;
+      color: #f1f5f9;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1;
     }
     .ref-topbar-right {
       display: flex;
@@ -444,7 +461,7 @@
       flex-shrink: 0;
     }
     .mini-icon-btn {
-      height: 30px;
+      height: 28px;
       padding: 0 7px;
       border-radius: 8px;
       border: 1px solid #334155;
@@ -1307,19 +1324,23 @@
   <!-- ================= MÀN HÌNH 2: TRỌNG TÀI BẤM ĐIỂM ================= -->
   <section id="refereeScreen" class="hidden">
     <header class="ref-topbar">
-      <div class="ref-topbar-left">
-        <button id="switchCourtTopBtn" type="button" class="court-badge-btn" title="Đổi sân">
-          <span id="refCourtLabel">SÂN 1</span> ▾
-        </button>
+      <div class="ref-topbar-row1">
+        <div class="ref-topbar-identity">
+          <button id="switchCourtTopBtn" type="button" class="court-badge-btn" title="Đổi sân">
+            <span id="refCourtLabel">SÂN 1</span> ▾
+          </button>
+          <span id="refNameTopBadge" class="ref-name-top-pill hidden" title="Trọng tài đang điều hành"></span>
+        </div>
         <span id="refConnDot" class="conn-dot" title="Trạng thái kết nối Firebase"></span>
-        <span id="refNameTopBadge" class="ref-name-top-pill hidden" title="Trọng tài đang điều hành"></span>
-        <span id="refMatchBrief" class="match-brief-txt">Đang chờ trận đấu...</span>
       </div>
-      <div class="ref-topbar-right">
-        <button id="swapSidesTopBtn" type="button" class="mini-icon-btn" title="Đổi bên hiển thị Trái/Phải khớp vị trí trên sân">⇄ Đổi</button>
-        <button id="soundToggleBtn" type="button" class="mini-icon-btn" title="Bật/Tắt tiếng bíp">🔊</button>
-        <button id="openSettingsBtn" type="button" class="mini-icon-btn" title="Cài đặt luật điểm &amp; bảng điểm">⚙️</button>
-        <button id="lockLogoutTopBtn" type="button" class="mini-icon-btn danger" title="Khóa / Đăng xuất khỏi sân">🔒</button>
+      <div class="ref-topbar-row2">
+        <span id="refMatchBrief" class="match-brief-txt">Đang chờ trận đấu...</span>
+        <div class="ref-topbar-right">
+          <button id="swapSidesTopBtn" type="button" class="mini-icon-btn" title="Đổi bên hiển thị Trái/Phải khớp vị trí trên sân">⇄ Đổi</button>
+          <button id="soundToggleBtn" type="button" class="mini-icon-btn" title="Bật/Tắt tiếng bíp">🔊</button>
+          <button id="openSettingsBtn" type="button" class="mini-icon-btn" title="Cài đặt luật điểm &amp; bảng điểm">⚙️</button>
+          <button id="lockLogoutTopBtn" type="button" class="mini-icon-btn danger" title="Khóa / Đăng xuất khỏi sân">🔒</button>
+        </div>
       </div>
     </header>
 
