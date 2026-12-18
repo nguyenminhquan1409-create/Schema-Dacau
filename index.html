@@ -24417,8 +24417,8 @@
 // =========================================================================
 // BẢN NÂNG CẤP V22 (10 SÂN TRỌNG TÀI + BẢO MẬT MẬT KHẨU ĐÁ RA TỨC THÌ + LƯU LIÊN TỤC):
 // - Mở đủ 10 Sân (Sân 1 -> Sân 10 tương ứng 10 Trọng tài điều hành)
-// - Cài đặt mật khẩu riêng cho từng Sân (hoặc đặt nhanh MK chung 10 sân) + nút Đá ra (Thu hồi phiên)
-//   Khi đổi mật khẩu hoặc bấm Đá ra -> tăng version realtime -> máy trọng tài bị văng ra ngay lập tức
+// - Cài đặt mật khẩu riêng cho từng Sân (hoặc đặt nhanh MK chung 10 sân) + nút Xóa TT (Thu hồi phiên)
+//   Khi đổi mật khẩu hoặc bấm Xóa TT -> tăng version realtime -> máy trọng tài bị văng ra ngay lập tức
 //   (toàn bộ tiến trình trận đấu đang diễn ra vẫn được giữ nguyên, nhập MK mới là bấm tiếp)
 // - Trong Modal Chi Tiết Trận Đấu: chọn Sân Trọng tài (1–10), xem sẵn MK sân, bảo vệ chống đẩy đè trận đang đấu
 // - Tự động nhận kết quả khi Trọng tài bấm "Gửi lên Schema" & cập nhật tức thì sơ đồ + bảng xếp hạng
@@ -24459,12 +24459,8 @@
 
   function getCourtRefereeName(courtNo) {
     const sess = refereeSessionsMap[`court_${courtNo}`];
-    if (sess && sess.active !== false && String(sess.refereeName || '').trim()) {
+    if (sess && sess.active === true && String(sess.refereeName || '').trim()) {
       return String(sess.refereeName).trim();
-    }
-    const c = refereeCourtsMap[`court_${courtNo}`];
-    if (c && String(c.refereeName || '').trim()) {
-      return String(c.refereeName).trim();
     }
     return '';
   }
@@ -24660,9 +24656,16 @@
     await db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_pins/court_${courtNo}`).set(nextNode);
     refereePinsMap[`court_${courtNo}`] = nextNode;
     if (forceBumpVersion) {
-      db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_sessions/court_${courtNo}`).set({
-        courtNo, refereeName: '', active: false, updatedAt: now
-      }).catch(() => {});
+      const clearedSess = { courtNo, refereeName: '', active: false, updatedAt: now };
+      refereeSessionsMap[`court_${courtNo}`] = clearedSess;
+      if (refereeCourtsMap[`court_${courtNo}`]) refereeCourtsMap[`court_${courtNo}`].refereeName = '';
+      await Promise.all([
+        db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_sessions/court_${courtNo}`).set(clearedSess).catch(() => {}),
+        db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_courts/court_${courtNo}/refereeName`).remove().catch(() => {})
+      ]);
+      refreshDispatchPanelInsideMatchModal();
+      const hubModal = document.getElementById('refereeHubModal');
+      if (hubModal && !hubModal.classList.contains('hidden')) renderRefereeHubModalGrid();
     }
   }
 
@@ -24671,12 +24674,19 @@
     const curPass = getCourtPinValue(courtNo);
     const now = Date.now();
     const nextNode = { password: curPass, version: now, updatedAt: now };
+    const clearedSess = { courtNo, refereeName: '', active: false, updatedAt: now };
     await db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_pins/court_${courtNo}`).set(nextNode);
     refereePinsMap[`court_${courtNo}`] = nextNode;
-    db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_sessions/court_${courtNo}`).set({
-      courtNo, refereeName: '', active: false, updatedAt: now
-    }).catch(() => {});
-    showToast(`🚫 Đã thu hồi phiên Sân ${courtNo}! Thiết bị trọng tài đang mở sẽ bị đăng xuất ngay (dữ liệu trận đấu vẫn giữ nguyên).`);
+    refereeSessionsMap[`court_${courtNo}`] = clearedSess;
+    if (refereeCourtsMap[`court_${courtNo}`]) refereeCourtsMap[`court_${courtNo}`].refereeName = '';
+    await Promise.all([
+      db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_sessions/court_${courtNo}`).set(clearedSess).catch(() => {}),
+      db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_courts/court_${courtNo}/refereeName`).remove().catch(() => {})
+    ]);
+    refreshDispatchPanelInsideMatchModal();
+    const hubModal = document.getElementById('refereeHubModal');
+    if (hubModal && !hubModal.classList.contains('hidden')) renderRefereeHubModalGrid();
+    showToast(`🚫 Đã Xóa TT Sân ${courtNo}! Thiết bị trọng tài đang mở sẽ bị đăng xuất & xóa tên ngay (dữ liệu trận đấu vẫn giữ nguyên).`);
   }
 
   function applyRefereeSubmittedResultLocally(courtNode, courtNo, showNotify) {
@@ -25159,7 +25169,7 @@
                 📱 Trung Tâm Điều Hành 10 Sân Trọng Tài &amp; Mật Khẩu Bảo Mật
               </h3>
               <p class="text-[11px] text-slate-300 mt-0.5">
-                Cài đặt mật khẩu từng sân (đổi MK hoặc bấm Đá ra là trọng tài bị văng ra ngay, tiến trình trận vẫn giữ nguyên) • Lấy Link Trọng tài &amp; Link Bảng Điểm TV
+                Cài đặt mật khẩu từng sân (đổi MK hoặc bấm Xóa TT là trọng tài bị đăng xuất &amp; xóa tên ngay, tiến trình trận vẫn giữ nguyên) • Lấy Link Trọng tài &amp; Link Bảng Điểm TV
               </p>
             </div>
             <button id="closeRefereeHubModalBtn" type="button" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 cursor-pointer text-lg font-bold shrink-0">✕</button>
@@ -25237,10 +25247,18 @@
       await db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_pins`).set(nextMap);
       refereePinsMap = nextMap;
       const clearSess = {};
+      const clearCourtNames = {};
       for (let i = 1; i <= TOTAL_REF_COURTS; i++) {
         clearSess[`court_${i}`] = { courtNo: i, refereeName: '', active: false, updatedAt: now };
+        clearCourtNames[`court_${i}/refereeName`] = null;
+        if (refereeCourtsMap[`court_${i}`]) refereeCourtsMap[`court_${i}`].refereeName = '';
       }
-      db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_sessions`).set(clearSess).catch(() => {});
+      refereeSessionsMap = clearSess;
+      await Promise.all([
+        db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_sessions`).set(clearSess).catch(() => {}),
+        db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_courts`).update(clearCourtNames).catch(() => {})
+      ]);
+      refreshDispatchPanelInsideMatchModal();
       renderRefereeHubModalGrid();
       showToast(`🔐 Đã đổi mật khẩu chung "${bulkPin}" cho cả 10 Sân! Các máy trọng tài cũ đã bị đăng xuất.`);
     });
@@ -25275,11 +25293,19 @@
       }
       await db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_pins`).update(updates);
       const sessClears = {};
+      const courtNameClears = {};
       Object.keys(updates).forEach(k => {
         const cn = Number(k.replace('court_', '')) || 0;
         sessClears[k] = { courtNo: cn, refereeName: '', active: false, updatedAt: now };
+        refereeSessionsMap[k] = sessClears[k];
+        courtNameClears[`${k}/refereeName`] = null;
+        if (refereeCourtsMap[k]) refereeCourtsMap[k].refereeName = '';
       });
-      db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_sessions`).update(sessClears).catch(() => {});
+      await Promise.all([
+        db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_sessions`).update(sessClears).catch(() => {}),
+        db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_courts`).update(courtNameClears).catch(() => {})
+      ]);
+      refreshDispatchPanelInsideMatchModal();
       renderRefereeHubModalGrid();
       showToast(`🔐 Đã đổi mật khẩu ${changedCount} sân & tự động đăng xuất các máy đang dùng mật khẩu cũ!`);
     });
@@ -25351,11 +25377,11 @@
             <span class="text-[10.5px] font-black text-purple-300 shrink-0">🔐 MK:</span>
             <input type="text" data-hub-pin-input="${i}" value="${escapeHtml(curPin)}" placeholder="Mật khẩu..."
               class="w-24 h-7 bg-slate-950 border border-purple-500/45 rounded-md px-2 text-center font-black text-xs text-white focus:outline-none focus:border-purple-400" />
-            <button type="button" data-hub-save-pin="${i}" class="h-7 px-2.5 rounded-md bg-purple-600 hover:bg-purple-500 text-white text-[10.5px] font-black cursor-pointer shrink-0" title="Lưu mật khẩu mới &amp; đá thiết bị đang dùng MK cũ ra ngay">
+            <button type="button" data-hub-save-pin="${i}" class="h-7 px-2.5 rounded-md bg-purple-600 hover:bg-purple-500 text-white text-[10.5px] font-black cursor-pointer shrink-0" title="Lưu mật khẩu mới &amp; đăng xuất thiết bị đang dùng MK cũ ngay">
               💾 Đổi MK
             </button>
-            <button type="button" data-hub-revoke-pin="${i}" class="ml-auto h-7 px-2 rounded-md bg-rose-600/25 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/45 text-[10.5px] font-extrabold cursor-pointer shrink-0" title="Buộc đăng xuất ngay máy trọng tài đang mở Sân ${i}">
-              🚫 Đá ra
+            <button type="button" data-hub-revoke-pin="${i}" class="ml-auto h-7 px-2 rounded-md bg-rose-600/25 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/45 text-[10.5px] font-extrabold cursor-pointer shrink-0" title="Xóa Trọng tài &amp; buộc đăng xuất ngay khỏi Sân ${i}">
+              🚫 Xóa TT
             </button>
           </div>
 

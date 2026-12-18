@@ -1784,6 +1784,7 @@
     let courtsSessionsCache = {};
     let activeCourtRef = null;
     let activePinRef = null;
+    let activeSessionRef = null;
     let activeCourtData = null;
     let isFreePractice = false;
     let undoStack = [];
@@ -1888,7 +1889,6 @@
           refereeName: cleanName,
           verifiedAt: Date.now()
         }));
-        if (cleanName) localStorage.setItem('nmq_ref_last_name', cleanName);
       } catch (e) {}
     }
 
@@ -1916,33 +1916,60 @@
     }
 
     function publishRefereeSessionToFirebase(refName) {
-      if (!currentOwner || !currentCourtNo) return;
+      if (!currentOwner || !currentCourtNo || !isCourtAuthorized) return;
       const cleanName = String(refName || '').trim();
+      if (!cleanName) return;
       const now = Date.now();
       const sessRef = db.ref(`nmq_sports_v3/workspaces/${currentOwner}/referee_sessions/court_${currentCourtNo}`);
+      const courtNameRef = db.ref(`nmq_sports_v3/workspaces/${currentOwner}/referee_courts/court_${currentCourtNo}/refereeName`);
+      activeSessionRef = sessRef;
+
+      // Tự động xóa tên trọng tài trên máy chủ nếu trọng tài đóng trình duyệt / thoát trang
+      try {
+        sessRef.onDisconnect().set({
+          courtNo: currentCourtNo,
+          refereeName: '',
+          active: false,
+          updatedAt: firebase.database.ServerValue.TIMESTAMP
+        }).catch(() => {});
+        courtNameRef.onDisconnect().remove().catch(() => {});
+      } catch (e) {}
+
       sessRef.set({
         courtNo: currentCourtNo,
         refereeName: cleanName,
-        active: Boolean(cleanName),
+        active: true,
         updatedAt: now
       }).catch(() => {});
-      if (cleanName && activeCourtRef && navigator.onLine) {
-        activeCourtRef.update({ refereeName: cleanName }).catch(() => {});
+      if (navigator.onLine) {
+        courtNameRef.set(cleanName).catch(() => {});
       }
     }
 
-    function clearRefereeSessionOnFirebase() {
-      if (!currentOwner || !currentCourtNo) return;
-      db.ref(`nmq_sports_v3/workspaces/${currentOwner}/referee_sessions/court_${currentCourtNo}`).set({
-        courtNo: currentCourtNo,
+    function clearRefereeSessionOnFirebase(owner = currentOwner, courtNo = currentCourtNo) {
+      if (!owner || !courtNo) return;
+      const sessRef = db.ref(`nmq_sports_v3/workspaces/${owner}/referee_sessions/court_${courtNo}`);
+      const courtNameRef = db.ref(`nmq_sports_v3/workspaces/${owner}/referee_courts/court_${courtNo}/refereeName`);
+      try {
+        sessRef.onDisconnect().cancel().catch(() => {});
+        courtNameRef.onDisconnect().cancel().catch(() => {});
+      } catch (e) {}
+      if (activeSessionRef === sessRef) activeSessionRef = null;
+
+      sessRef.set({
+        courtNo: courtNo,
         refereeName: '',
         active: false,
         updatedAt: Date.now()
       }).catch(() => {});
+      courtNameRef.remove().catch(() => {});
     }
 
     function clearSavedAuth(owner = currentOwner, courtNo = currentCourtNo) {
-      try { localStorage.removeItem(getAuthStorageKey(owner, courtNo)); } catch (e) {}
+      try {
+        localStorage.removeItem(getAuthStorageKey(owner, courtNo));
+        localStorage.removeItem('nmq_ref_last_name');
+      } catch (e) {}
     }
 
     function saveStateToLocalCache(markDirty = false, markPendingSubmit = null) {
@@ -2068,8 +2095,7 @@
         }
       }
       if (nameInp) {
-        const prefillName = currentRefereeName || localStorage.getItem('nmq_ref_last_name') || '';
-        nameInp.value = prefillName;
+        nameInp.value = '';
       }
       if (inp) inp.value = '';
       ov?.classList.remove('hidden');
@@ -2088,7 +2114,9 @@
       if (state) saveStateToLocalCache(false);
 
       isCourtAuthorized = false;
+      currentRefereeName = '';
       clearSavedAuth(currentOwner, currentCourtNo);
+      clearRefereeSessionOnFirebase(currentOwner, currentCourtNo);
       updateRefereeIdentityUI();
 
       ['cardSheet', 'rosterSheet', 'reportSheet', 'settingsSheet', 'practiceSheet'].forEach(id => {
@@ -2401,6 +2429,9 @@
       const wasOffline = !isFirebaseOnline;
       isFirebaseOnline = ok;
       updateSyncIndicatorsUI();
+      if (ok && appMode === 'ref' && isCourtAuthorized && currentRefereeName) {
+        publishRefereeSessionToFirebase(currentRefereeName);
+      }
       if (ok && wasOffline && appMode === 'ref' && isCourtAuthorized) {
         flushOfflineChangesIfNeeded(true);
       }
@@ -2543,6 +2574,12 @@
 
     // ================= 6. MÀN HÌNH CHỌN 10 SÂN =================
     function openSetupScreen() {
+      if (appMode === 'ref' && currentCourtNo && (isCourtAuthorized || currentRefereeName)) {
+        clearRefereeSessionOnFirebase(currentOwner, currentCourtNo);
+      }
+      isCourtAuthorized = false;
+      currentRefereeName = '';
+      updateRefereeIdentityUI();
       detachActiveCourtListener();
       detachPinListener();
       hideAuthGateOverlay();
@@ -2564,10 +2601,6 @@
       if (courtsOverviewRef) {
         courtsOverviewRef.off();
         courtsOverviewRef = null;
-      }
-      if (courtsSessionsOverviewRef) {
-        courtsSessionsOverviewRef.off();
-        courtsSessionsOverviewRef = null;
       }
       if (courtsSessionsOverviewRef) {
         courtsSessionsOverviewRef.off();
@@ -2597,9 +2630,9 @@
       for (let i = 1; i <= TOTAL_COURTS; i++) {
         const c = courtsMap[`court_${i}`] || null;
         const sess = sessionsMap?.[`court_${i}`] || null;
-        const refName = (sess && sess.active !== false && String(sess.refereeName || '').trim())
+        const refName = (sess && sess.active === true && String(sess.refereeName || '').trim())
           ? String(sess.refereeName).trim()
-          : (c && String(c.refereeName || '').trim() ? String(c.refereeName).trim() : '');
+          : '';
         const st = c?.status || 'idle';
         let stLabel = '🟢 Trống';
         let stCls = 'st-idle';
