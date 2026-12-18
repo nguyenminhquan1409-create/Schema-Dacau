@@ -58,7 +58,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      width: min(92vw, 420px);
+      width: min(92vw, 430px);
       pointer-events: none;
     }
     .toast-item {
@@ -176,9 +176,6 @@
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
     }
-    @media (min-width: 440px) {
-      .courts-grid-10 { grid-template-columns: repeat(2, 1fr); }
-    }
     .court-pick-btn {
       display: flex;
       flex-direction: column;
@@ -234,7 +231,64 @@
       width: 100%;
     }
 
-    /* ================= SCREEN 2: TRỌNG TÀI BẤM ĐIỂM (100dvh, KHÔNG CẦN CUỘN) ================= */
+    /* ================= OVERLAY KHÓA MẬT KHẨU TRỌNG TÀI ================= */
+    #refAuthGateOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 400;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(244, 63, 94, 0.2), transparent 42%),
+        radial-gradient(circle at 82% 88%, rgba(56, 189, 248, 0.18), transparent 44%),
+        rgba(3, 8, 18, 0.96);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .auth-gate-card {
+      width: 100%;
+      max-width: 400px;
+      background: #0f1b2e;
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 22px;
+      padding: 20px 18px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.78);
+      text-align: center;
+    }
+    .auth-gate-alert {
+      background: rgba(136, 19, 55, 0.55);
+      border: 1.5px solid #f43f5e;
+      color: #fecdd3;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.45;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .auth-gate-input {
+      width: 100%;
+      height: 48px;
+      border-radius: 12px;
+      border: 2px solid #334155;
+      background: #071120;
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: 3px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .auth-gate-input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+
+    /* ================= SCREEN 2: TRỌNG TÀI BẤM ĐIỂM ================= */
     #refereeScreen {
       width: 100%;
       height: 100dvh;
@@ -244,12 +298,11 @@
       overflow: hidden;
     }
 
-    /* Top Bar siêu gọn cho màn hình nhỏ 320px+ */
     .ref-topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 5px;
       padding: 6px 8px;
       background: #0b1629;
       border-bottom: 1px solid #1e314f;
@@ -289,6 +342,10 @@
       background: #ef4444;
       box-shadow: 0 0 8px #ef4444;
     }
+    .conn-dot.syncing {
+      background: #f59e0b;
+      box-shadow: 0 0 8px #f59e0b;
+    }
     .match-brief-txt {
       font-size: 11px;
       font-weight: 800;
@@ -305,7 +362,7 @@
     }
     .mini-icon-btn {
       height: 30px;
-      padding: 0 8px;
+      padding: 0 7px;
       border-radius: 8px;
       border: 1px solid #334155;
       background: #132238;
@@ -321,6 +378,22 @@
     }
     .mini-icon-btn:active { transform: scale(0.95); }
     .mini-icon-btn.accent { border-color: #38bdf8; color: #7dd3fc; }
+    .mini-icon-btn.danger { border-color: rgba(244, 63, 94, 0.5); color: #fda4af; }
+
+    /* Thanh cảnh báo mất mạng / lưu cục bộ */
+    #offlineStatusBar {
+      padding: 5px 10px;
+      background: linear-gradient(90deg, #7c2d12, #9a3412);
+      border-bottom: 1px solid #fb923c;
+      color: #ffedd5;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
 
     /* Thanh Hiệp & Tỉ số tổng */
     .ref-set-strip {
@@ -362,6 +435,17 @@
       border-color: rgba(16, 185, 129, 0.5);
       color: #a7f3d0;
     }
+    .sync-mini-badge {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 99px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .sync-mini-badge.ok { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .sync-mini-badge.local { background: rgba(245, 158, 11, 0.2); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.45); }
+
     .sets-won-pill {
       display: inline-flex;
       align-items: center;
@@ -417,7 +501,6 @@
       flex-shrink: 0;
     }
 
-    /* Trạng thái Chờ trận từ Thư ký */
     #waitingView {
       flex: 1;
       display: flex;
@@ -437,7 +520,6 @@
       padding: 22px 16px;
     }
 
-    /* Thẻ Bốc Thăm / Sẵn Sàng Trước Trận */
     #preMatchView {
       flex: 1;
       display: flex;
@@ -457,7 +539,7 @@
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
     }
 
-    /* Khu vực Bấm Điểm Chính (2 cột Xanh - Đỏ cực to & dễ bấm) */
+    /* Khu vực Bấm Điểm Chính */
     #scoringView {
       flex: 1;
       display: grid;
@@ -557,7 +639,6 @@
       margin-top: 2px;
     }
 
-    /* Vùng bấm +1 khổng lồ */
     .score-tap-zone {
       flex: 1;
       min-height: 0;
@@ -599,7 +680,6 @@
       100% { transform: scale(1); color: #ffffff; }
     }
 
-    /* Thanh 3 nút phụ dưới mỗi bên (-1, Hội ý, Thẻ phạt) */
     .side-controls {
       display: grid;
       grid-template-columns: 1fr 1.25fr 1.15fr;
@@ -631,7 +711,6 @@
     .sub-ctrl-btn.btn-to.used-all { opacity: 0.45; }
     .sub-ctrl-btn.btn-card { color: #fef08a; border-color: rgba(250, 204, 21, 0.35); }
 
-    /* Thanh điều hướng dưới cùng (4 nút) */
     .ref-bottom-dock {
       display: grid;
       grid-template-columns: 0.9fr 1fr 1fr 1.35fr;
@@ -802,7 +881,6 @@
       color: #fbbf24;
     }
 
-    /* Bảng Roster & Biên bản trong sheet */
     .mini-tbl {
       width: 100%;
       border-collapse: collapse;
@@ -831,7 +909,7 @@
       text-align: center;
     }
 
-    /* ================= SCREEN 3: CHẾ ĐỘ BẢNG ĐIỂM TV TOÀN MÀN HÌNH ================= */
+    /* ================= SCREEN 3: BẢNG ĐIỂM TV TOÀN MÀN HÌNH ================= */
     #tvBoardScreen {
       width: 100%;
       height: 100dvh;
@@ -959,12 +1037,39 @@
 <body>
   <div id="toastBox"></div>
 
+  <!-- ================= OVERLAY XÁC THỰC MẬT KHẨU TRỌNG TÀI ================= -->
+  <div id="refAuthGateOverlay" class="hidden">
+    <div class="auth-gate-card">
+      <div style="font-size:38px; line-height:1; margin-bottom:8px;">🔐</div>
+      <h2 id="authGateTitle" style="margin:0; font-size:18px; font-weight:900; color:#38bdf8; text-transform:uppercase;">ĐĂNG NHẬP TRỌNG TÀI SÂN 1</h2>
+      <div id="authGateSub" style="font-size:11.5px; color:#94a3b8; font-weight:600; margin:5px 0 14px;">
+        Nhập mật khẩu sân do Thư ký / Ban Tổ Chức cấp để mở khóa bấm điểm.
+      </div>
+
+      <div id="authGateKickAlert" class="auth-gate-alert hidden"></div>
+
+      <input id="authGatePinInput" type="password" inputmode="text" autocomplete="off" class="auth-gate-input" placeholder="Nhập mật khẩu..." />
+      <div id="authGateErrorTxt" class="hidden" style="color:#fb7185; font-size:12px; font-weight:800; margin-bottom:10px;"></div>
+
+      <button id="authGateSubmitBtn" type="button" class="btn-primary" style="width:100%; height:46px; font-size:14px; text-transform:uppercase; margin-bottom:8px;">
+        🔓 MỞ KHÓA SÂN &amp; TIẾP TỤC
+      </button>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button id="authGateSwitchCourtBtn" type="button" class="btn-secondary" style="font-size:12px;">🔄 Chọn Sân khác</button>
+        <button id="authGateOpenTvBtn" type="button" class="btn-secondary" style="font-size:12px; border-color:#38bdf8; color:#7dd3fc;">📺 Xem TV (Chỉ xem)</button>
+      </div>
+      <div style="margin-top:12px; font-size:10.5px; color:#64748b; font-weight:600;">
+        Dữ liệu trận đấu đang diễn ra luôn được lưu tự động an toàn.
+      </div>
+    </div>
+  </div>
+
   <!-- ================= MÀN HÌNH 1: CHỌN SÂN (10 SÂN) ================= -->
   <section id="setupScreen">
     <div class="setup-card">
       <div class="setup-header">
         <h1 class="setup-title">🏸 Trọng Tài Đá Cầu • 10 Sân</h1>
-        <div class="setup-sub">Bấm điểm theo biên bản chuẩn • Đồng bộ Bảng điểm &amp; tự gửi kết quả lên Schema</div>
+        <div class="setup-sub">Bảo mật mật khẩu từng sân • Lưu liên tục chống mất mạng &amp; tự gửi kết quả lên Schema</div>
       </div>
 
       <div class="mode-switch-row">
@@ -992,7 +1097,6 @@
 
   <!-- ================= MÀN HÌNH 2: TRỌNG TÀI BẤM ĐIỂM ================= -->
   <section id="refereeScreen" class="hidden">
-    <!-- Top bar -->
     <header class="ref-topbar">
       <div class="ref-topbar-left">
         <button id="switchCourtTopBtn" type="button" class="court-badge-btn" title="Đổi sân">
@@ -1002,21 +1106,31 @@
         <span id="refMatchBrief" class="match-brief-txt">Đang chờ trận đấu...</span>
       </div>
       <div class="ref-topbar-right">
-        <button id="swapSidesTopBtn" type="button" class="mini-icon-btn" title="Đổi bên hiển thị Trái/Phải khớp vị trí trên sân">⇄ Đổi sân</button>
-        <button id="openTvBoardBtn" type="button" class="mini-icon-btn accent" title="Mở Bảng Điểm TV cho sân này">📺 TV</button>
+        <button id="swapSidesTopBtn" type="button" class="mini-icon-btn" title="Đổi bên hiển thị Trái/Phải khớp vị trí trên sân">⇄ Đổi</button>
+        <button id="openTvBoardBtn" type="button" class="mini-icon-btn accent" title="Mở Bảng Điểm TV cho sân này">📺</button>
         <button id="soundToggleBtn" type="button" class="mini-icon-btn" title="Bật/Tắt tiếng bíp">🔊</button>
         <button id="openSettingsBtn" type="button" class="mini-icon-btn" title="Cài đặt luật điểm &amp; bảng điểm">⚙️</button>
+        <button id="lockLogoutTopBtn" type="button" class="mini-icon-btn danger" title="Khóa / Đăng xuất khỏi sân">🔒</button>
       </div>
     </header>
+
+    <!-- Thanh cảnh báo mất mạng / đang chờ đồng bộ -->
+    <div id="offlineStatusBar" class="hidden">
+      <span id="offlineStatusText">⚠️ Mất kết nối mạng — Đang lưu tự động trên máy, sẽ đồng bộ ngay khi có mạng!</span>
+      <button id="retrySyncNowBtn" type="button" class="banner-cta-btn" style="padding:3px 8px; font-size:10.5px;">↻ Thử lại</button>
+    </div>
 
     <!-- Set strip -->
     <div id="refSetStrip" class="ref-set-strip hidden">
       <div id="refSetPills" class="set-pill-group"></div>
-      <div class="sets-won-pill" title="Tỉ số hiệp thắng (Xanh - Đỏ)">
-        <span style="font-size:9.5px; color:#94a3b8; font-weight:800;">HIỆP</span>
-        <span id="refSetsWonLeft" class="c-blue">0</span>
-        <span style="color:#64748b;">-</span>
-        <span id="refSetsWonRight" class="c-red">0</span>
+      <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+        <span id="refSyncBadge" class="sync-mini-badge ok">☁️ Đã lưu</span>
+        <div class="sets-won-pill" title="Tỉ số hiệp thắng (Xanh - Đỏ)">
+          <span style="font-size:9.5px; color:#94a3b8; font-weight:800;">HIỆP</span>
+          <span id="refSetsWonLeft" class="c-blue">0</span>
+          <span style="color:#64748b;">-</span>
+          <span id="refSetsWonRight" class="c-red">0</span>
+        </div>
       </div>
     </div>
 
@@ -1043,7 +1157,7 @@
       </div>
     </div>
 
-    <!-- 2B. Màn hình Bốc thăm trước trận (khi vừa nhận trận từ Thư ký) -->
+    <!-- 2B. Màn hình Bốc thăm trước trận -->
     <div id="preMatchView" class="hidden">
       <div class="prematch-card">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px;">
@@ -1089,7 +1203,6 @@
 
     <!-- 2C. Màn hình Bấm Điểm Chính -->
     <main id="scoringView" class="hidden">
-      <!-- Cột Trái -->
       <div id="leftCol" class="side-col is-blue">
         <div class="side-head">
           <div class="side-tag-row">
@@ -1110,7 +1223,6 @@
         </div>
       </div>
 
-      <!-- Cột Phải -->
       <div id="rightCol" class="side-col is-red">
         <div class="side-head">
           <div class="side-tag-row">
@@ -1171,7 +1283,6 @@
     </header>
 
     <main class="tv-main">
-      <!-- TV Left -->
       <div id="tvLeftSide" class="tv-side is-blue">
         <div>
           <div id="tvLeftServeBadge" style="text-align:center; margin-bottom:6px; min-height:26px;"></div>
@@ -1185,7 +1296,6 @@
         </div>
       </div>
 
-      <!-- TV Center -->
       <div class="tv-center">
         <div>
           <div id="tvCourtPill" style="background:#f59e0b; color:#091322; font-weight:900; font-size:clamp(12px,1.6vw,20px); padding:4px 12px; border-radius:10px; display:inline-block;">SÂN 1</div>
@@ -1199,7 +1309,6 @@
         <div id="tvSetHistory" style="font-size:clamp(11px,1.3vw,16px); font-weight:800; color:#cbd5e1; line-height:1.5;"></div>
       </div>
 
-      <!-- TV Right -->
       <div id="tvRightSide" class="tv-side is-red">
         <div>
           <div id="tvRightServeBadge" style="text-align:center; margin-bottom:6px; min-height:26px;"></div>
@@ -1214,7 +1323,6 @@
       </div>
     </main>
 
-    <!-- Overlay Hội Ý 60s trên TV -->
     <div id="tvTimeoutOverlay" class="tv-timeout-overlay hidden">
       <div style="font-size:clamp(22px,4vw,48px); font-weight:900; color:#fbbf24; text-transform:uppercase;">⏱️ HỘI Ý CHIẾN THUẬT</div>
       <div id="tvTimeoutTeam" style="font-size:clamp(18px,3vw,36px); font-weight:800; color:#ffffff; margin-top:8px;"></div>
@@ -1342,7 +1450,7 @@
         <div class="sheet-section">
           <h4>2. Liên kết Bảng Điểm TV</h4>
           <div style="font-size:11.5px; color:#cbd5e1; margin-bottom:8px; line-height:1.45;">
-            Bảng điểm TV tích hợp sẵn chạy tự động theo sân này. Bạn có thể copy link dưới đây mở trên Laptop/TV:
+            Bảng điểm TV tích hợp sẵn chạy tự động theo sân này (chỉ hiển thị, không cần mật khẩu):
           </div>
           <div style="display:flex; gap:6px; margin-bottom:10px;">
             <input id="cfgTvLinkInput" type="text" class="form-input" readonly style="font-size:11px; color:#7dd3fc;" />
@@ -1361,7 +1469,7 @@
     </div>
   </div>
 
-  <!-- ================= SHEET 5: TẠO TRẬN ĐẤU TỰ DO (KHÔNG CẦN SCHEMA) ================= -->
+  <!-- ================= SHEET 5: TẠO TRẬN ĐẤU TỰ DO ================= -->
   <div id="practiceSheet" class="sheet-backdrop hidden">
     <div class="sheet-box">
       <div class="sheet-head">
@@ -1418,6 +1526,11 @@
       quick_1_15: { label: '1 Hiệp 15đ', setsCount: 1, winPtsMain: 15, maxPtsMain: 17, swapPtsMain: 8,  winPtsDecider: 15, maxPtsDecider: 17, swapPtsDecider: 8 }
     };
 
+    function getDefaultCourtPassword(courtNo) {
+      const n = Number(courtNo) || 1;
+      return n === 10 ? '1010' : String(n).repeat(4);
+    }
+
     // Trạng thái ứng dụng
     let appMode = 'ref'; // 'ref' | 'board'
     let currentOwner = 'admin';
@@ -1426,18 +1539,25 @@
     let tvSwappedOverride = false;
     let courtsOverviewRef = null;
     let activeCourtRef = null;
-    let activeCourtData = null; // bản mới nhất từ Firebase
+    let activePinRef = null;
+    let activeCourtData = null;
     let isFreePractice = false;
     let undoStack = [];
     let timeoutTickId = null;
     let cardTargetSide = 'A';
-    let forcedWinnerChoice = null; // null | 1 | 2 | 'DRAW'
+    let forcedWinnerChoice = null;
     let forcedWinReason = '';
     let lastKnownAssignmentId = '';
     let swapPromptDismissedForKey = '';
     let externalBoardApps = {};
 
-    // State trận đấu đang điều hành trên máy Trọng tài
+    // Bảo mật & Lưu liên tục
+    let isFirebaseOnline = navigator.onLine;
+    let isCourtAuthorized = false;
+    let remoteCourtPinObj = null; // { password, version }
+    let localDirty = false;
+    let pendingSchemaSubmission = false;
+    let isFlushingOffline = false;
     let state = null;
 
     function sanitizeOwner(raw) {
@@ -1463,10 +1583,9 @@
       el.className = `toast-item ${type}`;
       el.textContent = msg;
       box.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 260); }, 2800);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 260); }, 3000);
     }
 
-    // Âm thanh phản hồi siêu nhẹ (WebAudio) + rung (Android)
     let audioCtx = null;
     function playBeep(freq = 720, dur = 0.06, vol = 0.14) {
       if (navigator.vibrate) { try { navigator.vibrate(22); } catch (e) {} }
@@ -1486,9 +1605,148 @@
       } catch (e) {}
     }
 
+    function playKickAlertSound() {
+      playBeep(440, 0.12, 0.2);
+      setTimeout(() => playBeep(330, 0.15, 0.2), 160);
+      setTimeout(() => playBeep(260, 0.22, 0.22), 340);
+    }
+
+    // ================= 2. KHÓA LOCALSTORAGE & LƯU LIÊN TỤC CHỐNG MẤT MẠNG =================
+    function getAuthStorageKey(owner = currentOwner, courtNo = currentCourtNo) {
+      return `nmq_ref_auth_v2_${sanitizeOwner(owner)}_c${courtNo}`;
+    }
+    function getStateStorageKey(owner = currentOwner, courtNo = currentCourtNo) {
+      return `nmq_ref_match_v2_${sanitizeOwner(owner)}_c${courtNo}`;
+    }
     function getExternalBoardStorageKey() {
       return `nmq_ref_ext_board_${currentOwner}_c${currentCourtNo}`;
     }
+
+    function readSavedAuth(owner = currentOwner, courtNo = currentCourtNo) {
+      try {
+        const raw = localStorage.getItem(getAuthStorageKey(owner, courtNo));
+        if (!raw) return null;
+        const obj = JSON.parse(raw);
+        if (obj && typeof obj.password === 'string') return obj;
+      } catch (e) {}
+      return null;
+    }
+
+    function writeSavedAuth(password, version, owner = currentOwner, courtNo = currentCourtNo) {
+      try {
+        localStorage.setItem(getAuthStorageKey(owner, courtNo), JSON.stringify({
+          password: String(password),
+          version: String(version || 1),
+          verifiedAt: Date.now()
+        }));
+      } catch (e) {}
+    }
+
+    function clearSavedAuth(owner = currentOwner, courtNo = currentCourtNo) {
+      try { localStorage.removeItem(getAuthStorageKey(owner, courtNo)); } catch (e) {}
+    }
+
+    function saveStateToLocalCache(markDirty = false, markPendingSubmit = null) {
+      if (!currentCourtNo) return;
+      if (markDirty) localDirty = true;
+      if (markPendingSubmit !== null) pendingSchemaSubmission = Boolean(markPendingSubmit);
+      try {
+        if (!state) {
+          localStorage.removeItem(getStateStorageKey());
+          localDirty = false;
+          pendingSchemaSubmission = false;
+          updateSyncIndicatorsUI();
+          return;
+        }
+        state.localUpdatedAt = Date.now();
+        localStorage.setItem(getStateStorageKey(), JSON.stringify({
+          assignmentId: state.assignmentId,
+          status: state.status,
+          match: state.match,
+          rules: state.rules,
+          live: state.live,
+          result: state.result || null,
+          undoStack: undoStack.slice(-40),
+          forcedWinnerChoice,
+          forcedWinReason,
+          isFreePractice,
+          localUpdatedAt: state.localUpdatedAt,
+          dirty: localDirty,
+          pendingSchemaSubmission
+        }));
+      } catch (e) {}
+      updateSyncIndicatorsUI();
+    }
+
+    function readSavedStateFromLocal(owner = currentOwner, courtNo = currentCourtNo) {
+      try {
+        const raw = localStorage.getItem(getStateStorageKey(owner, courtNo));
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.match && parsed.live) return parsed;
+      } catch (e) {}
+      return null;
+    }
+
+    function clearSavedLocalState(owner = currentOwner, courtNo = currentCourtNo) {
+      localDirty = false;
+      pendingSchemaSubmission = false;
+      try { localStorage.removeItem(getStateStorageKey(owner, courtNo)); } catch (e) {}
+      updateSyncIndicatorsUI();
+    }
+
+    function updateSyncIndicatorsUI() {
+      const dot = document.getElementById('refConnDot');
+      const offBar = document.getElementById('offlineStatusBar');
+      const offTxt = document.getElementById('offlineStatusText');
+      const badge = document.getElementById('refSyncBadge');
+
+      const online = isFirebaseOnline && navigator.onLine;
+      if (dot) {
+        dot.classList.toggle('off', !online);
+        dot.classList.toggle('syncing', online && (localDirty || pendingSchemaSubmission));
+      }
+
+      if (appMode === 'ref' && currentCourtNo > 0) {
+        if (!online) {
+          offBar?.classList.remove('hidden');
+          if (offTxt) {
+            offTxt.textContent = pendingSchemaSubmission
+              ? '⚠️ Mất mạng — Kết quả đã lưu trên máy, sẽ tự gửi lên Schema khi có mạng!'
+              : '⚠️ Mất kết nối mạng — Đang lưu liên tục trên máy, trận đấu vẫn tiếp tục bình thường!';
+          }
+        } else if (pendingSchemaSubmission) {
+          offBar?.classList.remove('hidden');
+          if (offTxt) offTxt.textContent = '⏳ Đang chờ gửi kết quả lên Schema...';
+        } else if (localDirty) {
+          offBar?.classList.remove('hidden');
+          if (offTxt) offTxt.textContent = '⏳ Đang đồng bộ dữ liệu bấm điểm lên máy chủ...';
+        } else {
+          offBar?.classList.add('hidden');
+        }
+      } else {
+        offBar?.classList.add('hidden');
+      }
+
+      if (badge) {
+        if (isFreePractice) {
+          badge.className = 'sync-mini-badge ok';
+          badge.textContent = '💾 Lưu máy';
+        } else if (!online || localDirty || pendingSchemaSubmission) {
+          badge.className = 'sync-mini-badge local';
+          badge.textContent = !online ? '💾 Lưu máy' : '⏳ Đồng bộ';
+        } else {
+          badge.className = 'sync-mini-badge ok';
+          badge.textContent = '☁️ Đã lưu';
+        }
+      }
+    }
+
+    window.addEventListener('pagehide', () => { if (state) saveStateToLocalCache(false); });
+    window.addEventListener('beforeunload', () => { if (state) saveStateToLocalCache(false); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && state) saveStateToLocalCache(false);
+    });
 
     function getExternalBoardDb() {
       const url = (localStorage.getItem(getExternalBoardStorageKey()) || '').trim().replace(/\/$/, '');
@@ -1504,6 +1762,174 @@
       }
     }
 
+    // ================= 3. HỆ THỐNG BẢO MẬT MẬT KHẨU & VĂNG RA TỨC THÌ KHI ĐỔI MK =================
+    function normalizeRemotePinNode(rawVal, courtNo) {
+      if (rawVal && typeof rawVal === 'object' && rawVal.password !== undefined) {
+        return {
+          password: String(rawVal.password || getDefaultCourtPassword(courtNo)).trim(),
+          version: String(rawVal.version || 1)
+        };
+      }
+      if (typeof rawVal === 'string' && rawVal.trim()) {
+        return { password: rawVal.trim(), version: '1' };
+      }
+      return { password: getDefaultCourtPassword(courtNo), version: '1' };
+    }
+
+    function showAuthGateOverlay(kickReasonMessage = '') {
+      const ov = document.getElementById('refAuthGateOverlay');
+      const titleEl = document.getElementById('authGateTitle');
+      const alertEl = document.getElementById('authGateKickAlert');
+      const errEl = document.getElementById('authGateErrorTxt');
+      const inp = document.getElementById('authGatePinInput');
+
+      if (titleEl) titleEl.textContent = `ĐĂNG NHẬP TRỌNG TÀI SÂN ${currentCourtNo}`;
+      if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+      if (alertEl) {
+        if (kickReasonMessage) {
+          alertEl.textContent = kickReasonMessage;
+          alertEl.classList.remove('hidden');
+        } else {
+          alertEl.classList.add('hidden');
+        }
+      }
+      if (inp) inp.value = '';
+      ov?.classList.remove('hidden');
+      setTimeout(() => inp?.focus(), 80);
+    }
+
+    function hideAuthGateOverlay() {
+      document.getElementById('refAuthGateOverlay')?.classList.add('hidden');
+    }
+
+    function kickRefereeOutDueToPasswordChange(reasonText) {
+      const wasInside = isCourtAuthorized;
+      if (state) saveStateToLocalCache(false);
+
+      isCourtAuthorized = false;
+      clearSavedAuth(currentOwner, currentCourtNo);
+
+      ['cardSheet', 'rosterSheet', 'reportSheet', 'settingsSheet', 'practiceSheet'].forEach(id => {
+        document.getElementById(id)?.classList.add('hidden');
+      });
+
+      if (wasInside) {
+        playKickAlertSound();
+      }
+      showAuthGateOverlay(
+        reasonText || `🔒 Mật khẩu Sân ${currentCourtNo} vừa bị thay đổi hoặc thu hồi! Tài khoản trên máy này đã bị đăng xuất. Tiến trình trận đấu vẫn được giữ nguyên — vui lòng nhập mật khẩu mới để tiếp tục.`
+      );
+    }
+
+    function detachPinListener() {
+      if (activePinRef) {
+        try { activePinRef.off(); } catch (e) {}
+        activePinRef = null;
+      }
+      remoteCourtPinObj = null;
+    }
+
+    function attachCourtPinRealtimeGuard() {
+      detachPinListener();
+      if (appMode !== 'ref' || !currentCourtNo) return;
+
+      const saved = readSavedAuth(currentOwner, currentCourtNo);
+      if (saved) {
+        isCourtAuthorized = true;
+        hideAuthGateOverlay();
+      } else {
+        isCourtAuthorized = false;
+        showAuthGateOverlay('');
+      }
+
+      activePinRef = db.ref(`nmq_sports_v3/workspaces/${currentOwner}/referee_pins/court_${currentCourtNo}`);
+      activePinRef.on('value', (snap) => {
+        const latestPin = normalizeRemotePinNode(snap.val(), currentCourtNo);
+        remoteCourtPinObj = latestPin;
+
+        const curSaved = readSavedAuth(currentOwner, currentCourtNo);
+        if (!curSaved) {
+          if (isCourtAuthorized) {
+            kickRefereeOutDueToPasswordChange(`🔒 Phiên làm việc Sân ${currentCourtNo} đã hết hiệu lực. Vui lòng nhập mật khẩu.`);
+          } else {
+            showAuthGateOverlay('');
+          }
+          return;
+        }
+
+        const passMatches = String(curSaved.password) === String(latestPin.password);
+        const verMatches = String(curSaved.version) === String(latestPin.version);
+
+        if (!passMatches || !verMatches) {
+          kickRefereeOutDueToPasswordChange(
+            `🔒 Mật khẩu Sân ${currentCourtNo} vừa bị Ban Tổ Chức thay đổi hoặc thu hồi! Bạn đã bị đăng xuất khỏi sân. Dữ liệu trận đấu vẫn được bảo toàn — nhập mật khẩu mới để tiếp tục.`
+          );
+          return;
+        }
+
+        isCourtAuthorized = true;
+        hideAuthGateOverlay();
+        flushOfflineChangesIfNeeded();
+      });
+    }
+
+    async function handleAuthGateSubmit() {
+      const inp = document.getElementById('authGatePinInput');
+      const errEl = document.getElementById('authGateErrorTxt');
+      const btn = document.getElementById('authGateSubmitBtn');
+      const entered = (inp?.value || '').trim();
+
+      if (!entered) {
+        if (errEl) { errEl.textContent = 'Vui lòng nhập mật khẩu sân!'; errEl.classList.remove('hidden'); }
+        inp?.focus();
+        return;
+      }
+
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang kiểm tra...'; }
+      try {
+        let pinObj = remoteCourtPinObj;
+        if (!pinObj) {
+          if (!navigator.onLine) {
+            if (errEl) { errEl.textContent = 'Không có kết nối mạng để xác thực mật khẩu lần đầu!'; errEl.classList.remove('hidden'); }
+            return;
+          }
+          const snap = await db.ref(`nmq_sports_v3/workspaces/${currentOwner}/referee_pins/court_${currentCourtNo}`).once('value');
+          pinObj = normalizeRemotePinNode(snap.val(), currentCourtNo);
+          remoteCourtPinObj = pinObj;
+        }
+
+        if (entered === String(pinObj.password)) {
+          writeSavedAuth(pinObj.password, pinObj.version, currentOwner, currentCourtNo);
+          isCourtAuthorized = true;
+          hideAuthGateOverlay();
+          playBeep(920, 0.1, 0.16);
+          showToast(`🔓 Đã đăng nhập Trọng tài Sân ${currentCourtNo}!`, 'ok');
+
+          if (activeCourtData) {
+            handleIncomingCourtDataForReferee(activeCourtData, true);
+          } else {
+            hydrateStateFromLocalOnBoot();
+          }
+          flushOfflineChangesIfNeeded();
+        } else {
+          playBeep(260, 0.14, 0.18);
+          if (errEl) {
+            errEl.textContent = `❌ Mật khẩu Sân ${currentCourtNo} không chính xác! Vui lòng hỏi Thư ký / BTC.`;
+            errEl.classList.remove('hidden');
+          }
+          inp?.select();
+        }
+      } catch (e) {
+        if (errEl) {
+          errEl.textContent = 'Lỗi kết nối khi kiểm tra mật khẩu. Vui lòng thử lại!';
+          errEl.classList.remove('hidden');
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🔓 MỞ KHÓA SÂN & TIẾP TỤC'; }
+      }
+    }
+
+    // ================= 4. CẤU TRÚC TRẬN ĐẤU & LUẬT ĐIỂM =================
     function buildDefaultLiveFromMatch(matchObj, rulesObj) {
       const makeRoster = (side) => {
         const list = Array.isArray(side?.players) && side.players.length ? side.players : [side?.name || ''];
@@ -1616,8 +2042,6 @@
           ss.winner = w;
           if (w === 'A') wA++;
           else if (w === 'B') wB++;
-        } else if (autoW && s === live.currentSet) {
-          // Chưa chốt sang hiệp mới nhưng đủ điểm thắng hiệp hiện tại
         }
       }
       live.setsWonA = wA;
@@ -1648,28 +2072,65 @@
       return null;
     }
 
-    // ================= 2. ĐỒNG BỘ FIREBASE =================
+    // ================= 5. ĐỒNG BỘ FIREBASE + TỰ PHỤC HỒI KHI CÓ MẠNG =================
     db.ref('.info/connected').on('value', (snap) => {
       const ok = Boolean(snap.val());
-      const dot = document.getElementById('refConnDot');
-      if (dot) dot.classList.toggle('off', !ok);
+      const wasOffline = !isFirebaseOnline;
+      isFirebaseOnline = ok;
+      updateSyncIndicatorsUI();
+      if (ok && wasOffline && appMode === 'ref' && isCourtAuthorized) {
+        flushOfflineChangesIfNeeded(true);
+      }
+    });
+
+    window.addEventListener('online', () => {
+      isFirebaseOnline = true;
+      updateSyncIndicatorsUI();
+      if (appMode === 'ref' && isCourtAuthorized) {
+        flushOfflineChangesIfNeeded(true);
+      }
+    });
+    window.addEventListener('offline', () => {
+      isFirebaseOnline = false;
+      updateSyncIndicatorsUI();
+      if (appMode === 'ref' && currentCourtNo) {
+        showToast('⚠️ Mất kết nối mạng! Điểm vẫn được lưu tự động trên máy.', 'warn');
+      }
     });
 
     function syncLiveToFirebase(statusOverride = null) {
-      if (isFreePractice || !state || !activeCourtRef) return;
-      const now = Date.now();
+      if (!state) return;
       const nextStatus = statusOverride || state.status || 'playing';
       state.status = nextStatus;
 
+      saveStateToLocalCache(!isFreePractice);
+
+      if (isFreePractice || !activeCourtRef || !isCourtAuthorized) return;
+      if (!isFirebaseOnline || !navigator.onLine) {
+        updateSyncIndicatorsUI();
+        return;
+      }
+
+      const now = Date.now();
+      state.updatedAt = now;
       const payload = {
         status: nextStatus,
         updatedAt: now,
         rules: state.rules,
         live: state.live
       };
-      activeCourtRef.update(payload).catch(err => console.warn('Sync live err:', err));
 
-      // Đồng bộ thêm ra Bảng điểm Firebase ngoài nếu trọng tài có gắn
+      activeCourtRef.update(payload).then(() => {
+        if (state && (state.updatedAt || 0) <= now) {
+          localDirty = false;
+          saveStateToLocalCache(false);
+        }
+      }).catch(err => {
+        console.warn('Sync live err (giữ bản lưu cục bộ chờ đồng bộ lại):', err);
+        localDirty = true;
+        saveStateToLocalCache(true);
+      });
+
       const extDb = getExternalBoardDb();
       if (extDb && state.match) {
         extDb.ref('match').update({
@@ -1691,9 +2152,76 @@
       }
     }
 
-    // ================= 3. MÀN HÌNH CHỌN 10 SÂN =================
+    async function flushOfflineChangesIfNeeded(showReconnectToast = false) {
+      if (isFlushingOffline || !isCourtAuthorized || !state || isFreePractice) return;
+      if (!isFirebaseOnline || !navigator.onLine || !activeCourtRef) return;
+      if (!localDirty && !pendingSchemaSubmission) return;
+
+      isFlushingOffline = true;
+      try {
+        if (pendingSchemaSubmission) {
+          await sendResultToSchemaNow(true);
+          return;
+        }
+        if (localDirty) {
+          const now = Date.now();
+          state.updatedAt = now;
+          await activeCourtRef.update({
+            status: state.status || 'playing',
+            updatedAt: now,
+            rules: state.rules,
+            live: state.live
+          });
+          localDirty = false;
+          saveStateToLocalCache(false);
+          if (showReconnectToast) {
+            showToast('✅ Đã có mạng trở lại & đồng bộ toàn bộ diễn biến trận đấu!', 'ok');
+          }
+        }
+      } catch (e) {
+        console.warn('Flush offline failed, retry later:', e);
+      } finally {
+        isFlushingOffline = false;
+        updateSyncIndicatorsUI();
+      }
+    }
+
+    function hydrateStateFromLocalOnBoot() {
+      const saved = readSavedStateFromLocal(currentOwner, currentCourtNo);
+      if (!saved || !saved.match || !saved.live) return false;
+
+      const rules = saved.rules || { ...RULE_PRESETS.hcm_30 };
+      const live = normalizeLiveObj(saved.live, saved.match, rules);
+      recalcSetsWon(live, rules);
+
+      isFreePractice = Boolean(saved.isFreePractice);
+      lastKnownAssignmentId = saved.assignmentId || '';
+      undoStack = Array.isArray(saved.undoStack) ? saved.undoStack : [];
+      forcedWinnerChoice = saved.forcedWinnerChoice ?? null;
+      forcedWinReason = saved.forcedWinReason || '';
+      localDirty = Boolean(saved.dirty);
+      pendingSchemaSubmission = Boolean(saved.pendingSchemaSubmission);
+
+      state = {
+        assignmentId: saved.assignmentId,
+        status: saved.status || 'playing',
+        match: saved.match,
+        rules,
+        live,
+        result: saved.result || null,
+        updatedAt: saved.localUpdatedAt || Date.now(),
+        localUpdatedAt: saved.localUpdatedAt || Date.now()
+      };
+      renderRefereeUI();
+      updateSyncIndicatorsUI();
+      return true;
+    }
+
+    // ================= 6. MÀN HÌNH CHỌN 10 SÂN =================
     function openSetupScreen() {
       detachActiveCourtListener();
+      detachPinListener();
+      hideAuthGateOverlay();
       document.getElementById('refereeScreen').classList.add('hidden');
       document.getElementById('tvBoardScreen').classList.add('hidden');
       document.getElementById('setupScreen').classList.remove('hidden');
@@ -1771,7 +2299,7 @@
       });
     }
 
-    // ================= 4. VÀO SÂN CỤ THỂ (TRỌNG TÀI HOẶC BẢNG ĐIỂM TV) =================
+    // ================= 7. VÀO SÂN CỤ THỂ (TRỌNG TÀI HOẶC BẢNG ĐIỂM TV) =================
     function detachActiveCourtListener() {
       if (activeCourtRef) {
         activeCourtRef.off();
@@ -1789,6 +2317,7 @@
         courtsOverviewRef = null;
       }
       detachActiveCourtListener();
+      detachPinListener();
 
       currentOwner = sanitizeOwner(owner);
       currentCourtNo = Math.min(TOTAL_COURTS, Math.max(1, Number(courtNo) || 1));
@@ -1799,12 +2328,17 @@
       forcedWinReason = '';
       lastKnownAssignmentId = '';
       swapPromptDismissedForKey = '';
+      localDirty = false;
+      pendingSchemaSubmission = false;
+      state = null;
+      activeCourtData = null;
 
       localStorage.setItem('nmq_ref_last_owner', currentOwner);
       localStorage.setItem('nmq_ref_last_court', String(currentCourtNo));
 
       document.getElementById('setupScreen').classList.add('hidden');
       if (appMode === 'board') {
+        hideAuthGateOverlay();
         document.getElementById('refereeScreen').classList.add('hidden');
         document.getElementById('tvBoardScreen').classList.remove('hidden');
         document.getElementById('tvCourtPill').textContent = `SÂN ${currentCourtNo}`;
@@ -1814,6 +2348,9 @@
         document.getElementById('refereeScreen').classList.remove('hidden');
         document.getElementById('refCourtLabel').textContent = `SÂN ${currentCourtNo}`;
         document.getElementById('waitCourtTitle').textContent = `SÂN ${currentCourtNo} — SẴN SÀNG`;
+
+        attachCourtPinRealtimeGuard();
+        hydrateStateFromLocalOnBoot();
       }
 
       activeCourtRef = db.ref(`nmq_sports_v3/workspaces/${currentOwner}/referee_courts/court_${currentCourtNo}`);
@@ -1823,11 +2360,10 @@
         if (appMode === 'board') {
           renderTvBoard(val);
         } else {
-          handleIncomingCourtDataForReferee(val);
+          handleIncomingCourtDataForReferee(val, false);
         }
       });
 
-      // Đồng hồ cập nhật hội ý 60 giây mỗi 500ms
       timeoutTickId = setInterval(() => {
         if (appMode === 'board') {
           updateTvTimeoutOverlay();
@@ -1848,28 +2384,66 @@
       }).catch(() => {});
     }
 
-    function handleIncomingCourtDataForReferee(data) {
+    function handleIncomingCourtDataForReferee(data, fromAuthUnlock = false) {
       if (isFreePractice) return;
+
       if (!data || !data.match || data.status === 'idle') {
-        state = null;
-        lastKnownAssignmentId = '';
-        renderRefereeUI();
+        if (!localDirty && !pendingSchemaSubmission) {
+          state = null;
+          lastKnownAssignmentId = '';
+          clearSavedLocalState();
+          renderRefereeUI();
+        }
         return;
       }
 
       const incomingId = data.assignmentId || `${data.match.catId}_${data.match.matchId}_${data.pushedAt || 0}`;
-      const isNewAssignment = incomingId !== lastKnownAssignmentId;
+      const remoteUpdatedAt = Number(data.updatedAt || data.pushedAt || 0);
+      const savedLocal = readSavedStateFromLocal(currentOwner, currentCourtNo);
+      const hasMatchingLocal = Boolean(savedLocal && !savedLocal.isFreePractice && savedLocal.assignmentId === incomingId);
 
-      if (isNewAssignment) {
+      if (incomingId !== lastKnownAssignmentId || !state || fromAuthUnlock) {
+        const isFreshPush = incomingId !== lastKnownAssignmentId && !hasMatchingLocal;
         lastKnownAssignmentId = incomingId;
-        undoStack = [];
-        forcedWinnerChoice = null;
-        forcedWinReason = '';
-        swapPromptDismissedForKey = '';
+
+        if (hasMatchingLocal && (savedLocal.dirty || savedLocal.pendingSchemaSubmission || (savedLocal.localUpdatedAt || 0) > remoteUpdatedAt)) {
+          const rules = savedLocal.rules || data.rules || { ...RULE_PRESETS.hcm_30 };
+          const live = normalizeLiveObj(savedLocal.live, data.match, rules);
+          recalcSetsWon(live, rules);
+          undoStack = Array.isArray(savedLocal.undoStack) ? savedLocal.undoStack : [];
+          forcedWinnerChoice = savedLocal.forcedWinnerChoice ?? null;
+          forcedWinReason = savedLocal.forcedWinReason || '';
+          localDirty = true;
+          pendingSchemaSubmission = Boolean(savedLocal.pendingSchemaSubmission);
+
+          state = {
+            assignmentId: incomingId,
+            status: savedLocal.status || data.status || 'playing',
+            match: data.match,
+            rules,
+            live,
+            result: savedLocal.result || data.result || null,
+            updatedAt: savedLocal.localUpdatedAt || Date.now(),
+            localUpdatedAt: savedLocal.localUpdatedAt || Date.now()
+          };
+          renderRefereeUI();
+          if (isCourtAuthorized) {
+            flushOfflineChangesIfNeeded(true);
+            showToast('🔄 Đã khôi phục tiến trình trận đấu từ bộ nhớ máy!', 'ok');
+          }
+          return;
+        }
 
         const rules = data.rules || { ...RULE_PRESETS.hcm_30 };
         const live = normalizeLiveObj(data.live, data.match, rules);
         recalcSetsWon(live, rules);
+
+        undoStack = hasMatchingLocal && Array.isArray(savedLocal.undoStack) ? savedLocal.undoStack : [];
+        forcedWinnerChoice = null;
+        forcedWinReason = '';
+        swapPromptDismissedForKey = '';
+        localDirty = false;
+        pendingSchemaSubmission = false;
 
         state = {
           assignmentId: incomingId,
@@ -1877,25 +2451,39 @@
           match: data.match,
           rules,
           live,
-          result: data.result || null
+          result: data.result || null,
+          updatedAt: remoteUpdatedAt || Date.now(),
+          localUpdatedAt: Date.now()
         };
+        saveStateToLocalCache(false);
 
-        if (state.status === 'assigned') {
-          playBeep(880, 0.12, 0.18);
-          showToast(`📩 Nhận trận mới từ Thư ký tại Sân ${currentCourtNo}!`, 'ok');
+        if (isCourtAuthorized) {
+          if (isFreshPush && state.status === 'assigned') {
+            playBeep(880, 0.12, 0.18);
+            showToast(`📩 Nhận trận mới từ Thư ký tại Sân ${currentCourtNo}!`, 'ok');
+          } else if (state.status === 'playing' && (live.scoreA > 0 || live.scoreB > 0 || live.currentSet > 1)) {
+            showToast(`🔄 Đã khôi phục trận đang đấu: H${live.currentSet} (${live.scoreA}-${live.scoreB})!`, 'ok');
+          }
         }
         renderRefereeUI();
-      } else if (state) {
-        // Giữ nguyên thao tác cục bộ khi đang chơi, chỉ đồng bộ nếu trạng thái từ ngoài đổi sang submitted/idle
-        if (data.status === 'submitted' && state.status !== 'submitted') {
-          state.status = 'submitted';
-          state.result = data.result || state.result;
-          renderRefereeUI();
-        }
+        return;
+      }
+
+      if (!localDirty && !pendingSchemaSubmission && remoteUpdatedAt > (state.updatedAt || 0)) {
+        const rules = data.rules || state.rules;
+        const live = normalizeLiveObj(data.live, data.match, rules);
+        recalcSetsWon(live, rules);
+        state.status = data.status || state.status;
+        state.rules = rules;
+        state.live = live;
+        state.result = data.result || state.result;
+        state.updatedAt = remoteUpdatedAt;
+        saveStateToLocalCache(false);
+        renderRefereeUI();
       }
     }
 
-    // ================= 5. RENDER GIAO DIỆN TRỌNG TÀI =================
+    // ================= 8. RENDER GIAO DIỆN TRỌNG TÀI =================
     function renderRefereeUI() {
       const waitEl = document.getElementById('waitingView');
       const preEl = document.getElementById('preMatchView');
@@ -1903,6 +2491,8 @@
       const setStrip = document.getElementById('refSetStrip');
       const dock = document.getElementById('refBottomDock');
       const briefEl = document.getElementById('refMatchBrief');
+
+      updateSyncIndicatorsUI();
 
       if (!state || !state.match) {
         waitEl.classList.remove('hidden');
@@ -1921,7 +2511,6 @@
       const mNoTxt = m.matchNo ? `Trận ${m.matchNo}` : 'Trận đấu';
       briefEl.textContent = `${mNoTxt} • ${m.compLabel || ''} • ${m.roundName || ''}`;
 
-      // Nếu mới nhận trận ('assigned') -> Hiện thẻ bốc thăm phát cầu/chọn sân
       if (state.status === 'assigned') {
         waitEl.classList.add('hidden');
         preEl.classList.remove('hidden');
@@ -1951,7 +2540,6 @@
         return;
       }
 
-      // Đang bấm điểm hoặc đã gửi kết quả
       waitEl.classList.add('hidden');
       preEl.classList.add('hidden');
       scoreEl.classList.remove('hidden');
@@ -1960,7 +2548,6 @@
 
       recalcSetsWon(lv, r);
 
-      // 1. Render các tab Hiệp
       const setsCount = Number(r.setsCount) === 1 ? 1 : 3;
       const pillsEl = document.getElementById('refSetPills');
       let pillsHtml = '';
@@ -1973,12 +2560,10 @@
       pillsEl.innerHTML = pillsHtml;
       pillsEl.querySelectorAll('[data-jump-set]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const targetS = Number(btn.getAttribute('data-jump-set'));
-          switchToSet(targetS);
+          switchToSet(Number(btn.getAttribute('data-jump-set')));
         });
       });
 
-      // 2. Xác định bên Trái / bên Phải (khi Đổi sân sẽ đảo hình ảnh, giữ đúng dữ liệu A=Xanh, B=Đỏ)
       const leftKey = lv.swappedSides ? 'B' : 'A';
       const rightKey = lv.swappedSides ? 'A' : 'B';
 
@@ -1993,7 +2578,6 @@
       renderSideColumn('right', rightKey);
       renderDynamicBanner();
 
-      // Nút Lùi điểm
       const undoBtn = document.getElementById('undoBtn');
       undoBtn.style.opacity = undoStack.length ? '1' : '0.45';
     }
@@ -2048,7 +2632,6 @@
       const curS = lv.currentSet;
       const setR = getRulesForSet(r, curS);
 
-      // Ưu tiên 1: Đang đếm ngược Hội ý 60s
       if (lv.activeTimeout && lv.activeTimeout.endsAt) {
         const remainSec = Math.max(0, Math.ceil((lv.activeTimeout.endsAt - Date.now()) / 1000));
         const teamName = lv.activeTimeout.side === 'A'
@@ -2071,8 +2654,7 @@
         return;
       }
 
-      // Ưu tiên 2: Đã gửi kết quả lên Schema
-      if (state.status === 'submitted') {
+      if (state.status === 'submitted' && !pendingSchemaSubmission) {
         banner.className = 'mode-setdone';
         banner.innerHTML = `
           <span>✅ Đã gửi kết quả lên Schema!</span>
@@ -2082,7 +2664,6 @@
         return;
       }
 
-      // Ưu tiên 3: Hiệp hiện tại đã có bên chạm điểm thắng
       const curAutoW = evaluateSetWinner(lv.scoreA, lv.scoreB, setR.winPts, setR.maxPts);
       if (curAutoW) {
         const wName = curAutoW === 'A' ? (state.match.sideA?.name || 'Xanh') : (state.match.sideB?.name || 'Đỏ');
@@ -2110,7 +2691,6 @@
         return;
       }
 
-      // Ưu tiên 4: Nhắc Đổi Sân giữa hiệp (khi chạm đúng điểm đổi sân)
       const swapKey = `${state.assignmentId}_s${curS}_pt${setR.swapPts}`;
       if (setR.swapPts > 0 && Math.max(lv.scoreA, lv.scoreB) === setR.swapPts && swapPromptDismissedForKey !== swapKey) {
         banner.className = 'mode-swap';
@@ -2132,7 +2712,7 @@
       banner.classList.add('hidden');
     }
 
-    // ================= 6. LOGIC BẤM ĐIỂM, HOÀN TÁC, CHUYỂN HIỆP =================
+    // ================= 9. LOGIC BẤM ĐIỂM, HOÀN TÁC, CHUYỂN HIỆP =================
     function pushUndoSnapshot() {
       if (!state) return;
       undoStack.push(JSON.parse(JSON.stringify(state.live)));
@@ -2140,11 +2720,9 @@
     }
 
     function addPoint(sideKey, delta) {
-      if (!state || !state.live || state.status === 'assigned') return;
+      if (!isCourtAuthorized || !state || !state.live || state.status === 'assigned') return;
       const lv = state.live;
-      if (delta < 0) {
-        if ((sideKey === 'A' ? lv.scoreA : lv.scoreB) <= 0) return;
-      }
+      if (delta < 0 && (sideKey === 'A' ? lv.scoreA : lv.scoreB) <= 0) return;
 
       pushUndoSnapshot();
       if (!lv.startTime) lv.startTime = nowHHMM();
@@ -2158,7 +2736,6 @@
       lv.setScores[curS].done = false;
       lv.setScores[curS].winner = null;
 
-      // Luật Đá cầu: bên ghi điểm sẽ cầm cầu phát (hoặc giữ giao cầu)
       if (delta > 0) {
         lv.serving = sideKey;
         playBeep(sideKey === 'A' ? 780 : 620, 0.055, 0.14);
@@ -2167,11 +2744,11 @@
       }
 
       if (state.status === 'submitted') state.status = 'playing';
+      pendingSchemaSubmission = false;
       recalcSetsWon(lv, state.rules);
       syncLiveToFirebase('playing');
       renderRefereeUI();
 
-      // Hiệu ứng nháy số
       const pos = (lv.swappedSides ? (sideKey === 'B' ? 'left' : 'right') : (sideKey === 'A' ? 'left' : 'right'));
       const numEl = document.getElementById(`${pos}ScoreNum`);
       if (numEl) {
@@ -2195,6 +2772,7 @@
     }
 
     function goToNextSet() {
+      if (!isCourtAuthorized || !state) return;
       const lv = state.live;
       const setsCount = Number(state.rules?.setsCount) === 1 ? 1 : 3;
       if (lv.currentSet >= setsCount) return;
@@ -2203,7 +2781,6 @@
       lv.currentSet += 1;
       lv.scoreA = lv.setScores[lv.currentSet]?.a || 0;
       lv.scoreB = lv.setScores[lv.currentSet]?.b || 0;
-      // Sang hiệp mới: tự động đổi sân & đổi giao cầu cho công bằng
       lv.swappedSides = !lv.swappedSides;
       lv.serving = lv.currentSet === 2
         ? (lv.firstServerSet1 === 'A' ? 'B' : 'A')
@@ -2216,10 +2793,9 @@
     }
 
     function switchToSet(targetSet) {
-      if (!state || !state.live) return;
+      if (!isCourtAuthorized || !state || !state.live) return;
       const lv = state.live;
       if (targetSet === lv.currentSet) return;
-      // Lưu điểm hiệp hiện tại trước khi nhảy
       const curS = lv.currentSet;
       const curR = getRulesForSet(state.rules, curS);
       const autoW = evaluateSetWinner(lv.scoreA, lv.scoreB, curR.winPts, curR.maxPts);
@@ -2239,12 +2815,13 @@
     }
 
     function undoLastAction() {
-      if (!state || undoStack.length === 0) {
+      if (!isCourtAuthorized || !state || undoStack.length === 0) {
         showToast('Không còn bước nào để lùi!', 'warn');
         return;
       }
       state.live = undoStack.pop();
       if (state.status === 'submitted') state.status = 'playing';
+      pendingSchemaSubmission = false;
       recalcSetsWon(state.live, state.rules);
       playBeep(400, 0.06, 0.12);
       syncLiveToFirebase('playing');
@@ -2253,7 +2830,7 @@
     }
 
     function triggerTimeout(sideKey) {
-      if (!state || !state.live) return;
+      if (!isCourtAuthorized || !state || !state.live) return;
       const lv = state.live;
       const curS = lv.currentSet;
       const list = lv.timeouts[curS][sideKey] || [];
@@ -2279,9 +2856,9 @@
       showToast(`⏱️ Hội ý lần ${list.length} (${tName}) tại điểm ${scoreText} — 60 giây!`, 'warn');
     }
 
-    // ================= 7. THẺ PHẠT, VĐV/THAY NGƯỜI, BIÊN BẢN & GỬI SCHEMA =================
+    // ================= 10. THẺ PHẠT, VĐV/THAY NGƯỜI, BIÊN BẢN & GỬI SCHEMA =================
     function openCardSheet(sideKey) {
-      if (!state) return;
+      if (!isCourtAuthorized || !state) return;
       cardTargetSide = sideKey;
       const isBlue = sideKey === 'A';
       const tName = isBlue ? (state.match.sideA?.name || 'Bên Xanh') : (state.match.sideB?.name || 'Bên Đỏ');
@@ -2321,7 +2898,7 @@
     }
 
     function issueCard(type) {
-      if (!state) return;
+      if (!isCourtAuthorized || !state) return;
       const isBlue = cardTargetSide === 'A';
       const teamName = isBlue ? (state.match.sideA?.name || 'Xanh') : (state.match.sideB?.name || 'Đỏ');
       const jersey = document.getElementById('cardJerseyInput').value.trim();
@@ -2343,7 +2920,7 @@
     }
 
     function openRosterSheet() {
-      if (!state) return;
+      if (!isCourtAuthorized || !state) return;
       const body = document.getElementById('rosterSheetBody');
       const showH23 = Number(state.rules?.setsCount) !== 1;
       const renderTeamTbl = (sideKey, title, color) => {
@@ -2399,23 +2976,18 @@
     }
 
     function openReportSheet(autoFocusSubmit = false) {
-      if (!state) return;
+      if (!isCourtAuthorized || !state) return;
       const lv = state.live;
       const r = state.rules;
       const m = state.match;
       const setsCount = Number(r.setsCount) === 1 ? 1 : 3;
 
-      // Đồng bộ điểm hiệp đang đấu vào setScores
       lv.setScores[lv.currentSet].a = lv.scoreA;
       lv.setScores[lv.currentSet].b = lv.scoreB;
       recalcSetsWon(lv, r);
 
       const autoWinner = getMatchAutoWinner(lv, r);
       const effWinner = forcedWinnerChoice || autoWinner;
-
-      const s1 = lv.setScores[1];
-      const s2 = lv.setScores[2];
-      const s3 = lv.setScores[3];
 
       const body = document.getElementById('reportSheetBody');
       const toSummary = (setNo, side) => {
@@ -2514,10 +3086,10 @@
         });
       });
 
-      body.querySelector('#repPickWinA')?.addEventListener('click', () => { forcedWinnerChoice = 1; openReportSheet(); });
-      body.querySelector('#repPickWinB')?.addEventListener('click', () => { forcedWinnerChoice = 2; openReportSheet(); });
-      body.querySelector('#repPickDraw')?.addEventListener('click', () => { forcedWinnerChoice = 'DRAW'; openReportSheet(); });
-      body.querySelector('#repNoteInput')?.addEventListener('input', (e) => { forcedWinReason = e.target.value; });
+      body.querySelector('#repPickWinA')?.addEventListener('click', () => { forcedWinnerChoice = 1; saveStateToLocalCache(false); openReportSheet(); });
+      body.querySelector('#repPickWinB')?.addEventListener('click', () => { forcedWinnerChoice = 2; saveStateToLocalCache(false); openReportSheet(); });
+      body.querySelector('#repPickDraw')?.addEventListener('click', () => { forcedWinnerChoice = 'DRAW'; saveStateToLocalCache(false); openReportSheet(); });
+      body.querySelector('#repNoteInput')?.addEventListener('input', (e) => { forcedWinReason = e.target.value; saveStateToLocalCache(false); });
 
       const sendBtn = document.getElementById('confirmSendToSchemaBtn');
       sendBtn.textContent = isFreePractice ? '✔ LƯU KẾT QUẢ TỰ DO' : '📤 XÁC NHẬN GỬI LÊN SCHEMA';
@@ -2525,8 +3097,8 @@
       document.getElementById('reportSheet').classList.remove('hidden');
     }
 
-    async function sendResultToSchemaNow() {
-      if (!state || !state.match) return;
+    async function sendResultToSchemaNow(isAutoRetry = false) {
+      if (!isCourtAuthorized || !state || !state.match) return;
       const lv = state.live;
       const r = state.rules;
       const m = state.match;
@@ -2535,7 +3107,6 @@
       lv.setScores[lv.currentSet].a = lv.scoreA;
       lv.setScores[lv.currentSet].b = lv.scoreB;
 
-      // Tính số hiệp thắng từ điểm các hiệp đã đấu
       let wA = 0, wB = 0;
       for (let s = 1; s <= setsCount; s++) {
         const ss = lv.setScores[s];
@@ -2554,24 +3125,35 @@
       const finalWinnerPos = forcedWinnerChoice || autoW;
 
       if (!finalWinnerPos) {
-        showToast('Vui lòng đấu đủ điểm thắng hoặc chọn đội thắng ở mục 3 trước khi gửi!', 'err');
+        if (!isAutoRetry) showToast('Vui lòng đấu đủ điểm thắng hoặc chọn đội thắng ở mục 3 trước khi gửi!', 'err');
         return;
       }
 
-      lv.endTime = nowHHMM();
+      lv.endTime = lv.endTime || nowHHMM();
       if (!lv.startTime) lv.startTime = lv.endTime;
 
       if (isFreePractice) {
         state.status = 'submitted';
+        saveStateToLocalCache(false, false);
         document.getElementById('reportSheet').classList.add('hidden');
         renderRefereeUI();
         showToast('✅ Đã chốt biên bản trận đấu tự do!', 'ok');
         return;
       }
 
+      if (!isFirebaseOnline || !navigator.onLine) {
+        saveStateToLocalCache(true, true);
+        document.getElementById('reportSheet').classList.add('hidden');
+        renderRefereeUI();
+        showToast('💾 Đang mất mạng! Kết quả đã lưu an toàn và sẽ tự gửi lên Schema ngay khi có mạng.', 'warn');
+        return;
+      }
+
       const sendBtn = document.getElementById('confirmSendToSchemaBtn');
-      sendBtn.disabled = true;
-      sendBtn.textContent = '⏳ Đang gửi lên Schema...';
+      if (sendBtn && !isAutoRetry) {
+        sendBtn.disabled = true;
+        sendBtn.textContent = '⏳ Đang gửi lên Schema...';
+      }
 
       try {
         const hasS1 = (lv.setScores[1].a > 0 || lv.setScores[1].b > 0);
@@ -2593,16 +3175,13 @@
 
         const hasAnyScore = Boolean(hasS1 || hasS2 || hasS3 || scoreObj.winReason);
 
-        // Tìm chính xác index hạng cân trên Firebase (chống lệch index nếu thư ký thêm/xóa hạng cân)
         const wsRef = db.ref(`nmq_sports_v3/workspaces/${currentOwner}`);
         let targetCatIdx = m.catIdx;
         let verified = false;
 
         if (targetCatIdx !== undefined && targetCatIdx !== null) {
           const idSnap = await wsRef.child(`categories/${targetCatIdx}/id`).once('value');
-          if (String(idSnap.val()) === String(m.catId)) {
-            verified = true;
-          }
+          if (String(idSnap.val()) === String(m.catId)) verified = true;
         }
         if (!verified) {
           const allCatsSnap = await wsRef.child('categories').once('value');
@@ -2651,7 +3230,6 @@
 
         await wsRef.update(multiUpdate);
 
-        // Cập nhật luôn bảng điểm ngoài nếu có
         const extDb = getExternalBoardDb();
         if (extDb) {
           extDb.ref('match').update({
@@ -2665,23 +3243,33 @@
 
         state.status = 'submitted';
         state.result = resultPayload;
+        state.updatedAt = now;
+        localDirty = false;
+        pendingSchemaSubmission = false;
+        saveStateToLocalCache(false, false);
+
         playBeep(1046, 0.16, 0.18);
         document.getElementById('reportSheet').classList.add('hidden');
         renderRefereeUI();
-        showToast('✅ ĐÃ GỬI KẾT QUẢ LÊN SCHEMA THÀNH CÔNG!', 'ok');
+        showToast(isAutoRetry ? '✅ Đã có mạng & tự động gửi kết quả lên Schema thành công!' : '✅ ĐÃ GỬI KẾT QUẢ LÊN SCHEMA THÀNH CÔNG!', 'ok');
       } catch (err) {
         console.error(err);
-        showToast('Lỗi gửi kết quả! Kiểm tra mạng và thử lại.', 'err');
+        saveStateToLocalCache(true, true);
+        if (!isAutoRetry) showToast('Gửi tạm chưa thành công do mạng — đã lưu hàng chờ tự gửi lại!', 'warn');
       } finally {
-        sendBtn.disabled = false;
-        sendBtn.textContent = '📤 XÁC NHẬN GỬI LÊN SCHEMA';
+        if (sendBtn && !isAutoRetry) {
+          sendBtn.disabled = false;
+          sendBtn.textContent = '📤 XÁC NHẬN GỬI LÊN SCHEMA';
+        }
       }
     }
 
     function clearCourtForNextMatch() {
+      if (!isCourtAuthorized) return;
       if (isFreePractice) {
         isFreePractice = false;
         state = null;
+        clearSavedLocalState();
         renderRefereeUI();
         return;
       }
@@ -2694,12 +3282,15 @@
       }).then(() => {
         state = null;
         lastKnownAssignmentId = '';
+        clearSavedLocalState();
         renderRefereeUI();
         showToast(`🟢 Sân ${currentCourtNo} đã sẵn sàng nhận trận tiếp theo!`, 'ok');
-      }).catch(() => {});
+      }).catch(() => {
+        showToast('Chưa thể làm trống sân khi đang mất mạng!', 'warn');
+      });
     }
 
-    // ================= 8. RENDER BẢNG ĐIỂM TV TOÀN MÀN HÌNH =================
+    // ================= 11. RENDER BẢNG ĐIỂM TV TOÀN MÀN HÌNH =================
     function renderTvBoard(data) {
       const m = data?.match || null;
       const lv = m ? normalizeLiveObj(data.live, m, data.rules) : null;
@@ -2790,7 +3381,32 @@
       ov.classList.remove('hidden');
     }
 
-    // ================= 9. GẮN SỰ KIỆN NÚT BẤM =================
+    // ================= 12. GẮN SỰ KIỆN NÚT BẤM =================
+    document.getElementById('authGateSubmitBtn').addEventListener('click', handleAuthGateSubmit);
+    document.getElementById('authGatePinInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleAuthGateSubmit();
+    });
+    document.getElementById('authGateSwitchCourtBtn').addEventListener('click', openSetupScreen);
+    document.getElementById('authGateOpenTvBtn').addEventListener('click', () => {
+      enterCourt(currentOwner, currentCourtNo, 'board');
+    });
+
+    document.getElementById('lockLogoutTopBtn').addEventListener('click', () => {
+      if (!confirm(`Đăng xuất / Khóa màn hình Trọng tài Sân ${currentCourtNo}? (Tiến trình trận đấu vẫn được lưu an toàn)`)) return;
+      if (state) saveStateToLocalCache(false);
+      isCourtAuthorized = false;
+      clearSavedAuth(currentOwner, currentCourtNo);
+      showAuthGateOverlay(`🔒 Bạn đã khóa Sân ${currentCourtNo}. Nhập mật khẩu để tiếp tục điều hành.`);
+    });
+
+    document.getElementById('retrySyncNowBtn').addEventListener('click', () => {
+      if (!navigator.onLine) {
+        showToast('Thiết bị vẫn chưa có kết nối Internet!', 'warn');
+        return;
+      }
+      flushOfflineChangesIfNeeded(true);
+    });
+
     document.getElementById('pickModeRefBtn').addEventListener('click', () => { appMode = 'ref'; updateModeButtonsUI(); });
     document.getElementById('pickModeBoardBtn').addEventListener('click', () => { appMode = 'board'; updateModeButtonsUI(); });
     document.getElementById('reloadCourtsBtn').addEventListener('click', watchAllCourtsOverview);
@@ -2809,7 +3425,7 @@
     document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
 
     document.getElementById('swapSidesTopBtn').addEventListener('click', () => {
-      if (!state || !state.live) return;
+      if (!isCourtAuthorized || !state || !state.live) return;
       state.live.swappedSides = !state.live.swappedSides;
       playBeep(600, 0.06);
       syncLiveToFirebase();
@@ -2831,26 +3447,28 @@
       else document.exitFullscreen?.().catch(() => {});
     });
 
-    // Bốc thăm trước trận
     document.getElementById('pmServeABtn').addEventListener('click', () => {
-      if (!state) return;
+      if (!isCourtAuthorized || !state) return;
       state.live.serving = 'A';
       state.live.firstServerSet1 = 'A';
+      saveStateToLocalCache(false);
       renderRefereeUI();
     });
     document.getElementById('pmServeBBtn').addEventListener('click', () => {
-      if (!state) return;
+      if (!isCourtAuthorized || !state) return;
       state.live.serving = 'B';
       state.live.firstServerSet1 = 'B';
+      saveStateToLocalCache(false);
       renderRefereeUI();
     });
     document.getElementById('pmSwapOrderBtn').addEventListener('click', () => {
-      if (!state) return;
+      if (!isCourtAuthorized || !state) return;
       state.live.swappedSides = !state.live.swappedSides;
+      saveStateToLocalCache(false);
       renderRefereeUI();
     });
     document.getElementById('pmStartMatchBtn').addEventListener('click', () => {
-      if (!state) return;
+      if (!isCourtAuthorized || !state) return;
       state.status = 'playing';
       if (!state.live.startTime) state.live.startTime = nowHHMM();
       playBeep(880, 0.1, 0.16);
@@ -2858,7 +3476,6 @@
       renderRefereeUI();
     });
 
-    // Bấm điểm chính (2 cột)
     ['left', 'right'].forEach(pos => {
       document.getElementById(`${pos}TapZone`).addEventListener('click', (e) => {
         const s = e.currentTarget.dataset.side;
@@ -2871,7 +3488,7 @@
       document.getElementById(`${pos}ServeBtn`).addEventListener('click', (e) => {
         e.stopPropagation();
         const s = e.currentTarget.dataset.side;
-        if (s && state?.live) {
+        if (isCourtAuthorized && s && state?.live) {
           state.live.serving = s;
           playBeep(540, 0.04, 0.1);
           syncLiveToFirebase('playing');
@@ -2888,23 +3505,21 @@
       });
     });
 
-    // Dock dưới cùng
     document.getElementById('undoBtn').addEventListener('click', undoLastAction);
     document.getElementById('rosterSheetBtn').addEventListener('click', openRosterSheet);
     document.getElementById('reportSheetBtn').addEventListener('click', () => openReportSheet(false));
     document.getElementById('submitResultBtn').addEventListener('click', () => openReportSheet(true));
 
-    // Thẻ phạt
     document.getElementById('issueYellowCardBtn').addEventListener('click', () => issueCard('YELLOW'));
     document.getElementById('issueRedCardBtn').addEventListener('click', () => issueCard('RED'));
 
-    // Biên bản & Gửi Schema
-    document.getElementById('confirmSendToSchemaBtn').addEventListener('click', sendResultToSchemaNow);
+    document.getElementById('confirmSendToSchemaBtn').addEventListener('click', () => sendResultToSchemaNow(false));
     document.getElementById('resetMatchLocalBtn').addEventListener('click', () => {
-      if (!state || !confirm('Làm lại điểm 0-0 cho trận này?')) return;
+      if (!isCourtAuthorized || !state || !confirm('Làm lại điểm 0-0 cho trận này?')) return;
       undoStack = [];
       forcedWinnerChoice = null;
       forcedWinReason = '';
+      pendingSchemaSubmission = false;
       state.live = buildDefaultLiveFromMatch(state.match, state.rules);
       state.live.startTime = nowHHMM();
       state.status = 'playing';
@@ -2914,8 +3529,8 @@
       showToast('↺ Đã đặt lại tỉ số 0-0!');
     });
 
-    // Cài đặt luật điểm & bảng điểm
     document.getElementById('openSettingsBtn').addEventListener('click', () => {
+      if (!isCourtAuthorized) return;
       const r = state?.rules || RULE_PRESETS.hcm_30;
       document.getElementById('cfgSetsCount').value = String(r.setsCount || 3);
       document.getElementById('cfgWinMain').value = r.winPtsMain || 21;
@@ -2949,6 +3564,7 @@
     });
 
     document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      if (!isCourtAuthorized) return;
       const setsCount = Number(document.getElementById('cfgSetsCount').value) === 1 ? 1 : 3;
       const winMain = Math.max(5, Math.min(30, Number(document.getElementById('cfgWinMain').value) || 21));
       const maxMain = Math.max(winMain, Math.min(35, Number(document.getElementById('cfgMaxMain').value) || 30));
@@ -2978,11 +3594,12 @@
       showToast('💾 Đã lưu cài đặt luật điểm & bảng điểm!', 'ok');
     });
 
-    // Đấu tự do không qua Schema
     document.getElementById('startPracticeMatchBtn').addEventListener('click', () => {
+      if (!isCourtAuthorized) return;
       document.getElementById('practiceSheet').classList.remove('hidden');
     });
     document.getElementById('confirmPracticeBtn').addEventListener('click', () => {
+      if (!isCourtAuthorized) return;
       const nA = document.getElementById('pracNameA').value.trim() || 'Đội Xanh';
       const nB = document.getElementById('pracNameB').value.trim() || 'Đội Đỏ';
       const comp = document.getElementById('pracComp').value.trim() || 'Đá cầu tự do';
@@ -3013,11 +3630,11 @@
         live: buildDefaultLiveFromMatch(matchObj, rules)
       };
       state.live.startTime = nowHHMM();
+      saveStateToLocalCache(false);
       document.getElementById('practiceSheet').classList.add('hidden');
       renderRefereeUI();
     });
 
-    // Đóng sheet chung
     document.querySelectorAll('[data-close-sheet]').forEach(btn => {
       btn.addEventListener('click', () => {
         document.getElementById(btn.getAttribute('data-close-sheet'))?.classList.add('hidden');
@@ -3029,7 +3646,7 @@
       });
     });
 
-    // ================= 10. KHỞI TẠO TỪ URL HOẶC MÀN HÌNH CHỌN SÂN =================
+    // ================= 13. KHỞI TẠO TỪ URL HOẶC MÀN HÌNH CHỌN SÂN =================
     (function bootstrapRefereeApp() {
       const params = new URLSearchParams(window.location.search);
       const pOwner = params.get('owner') || localStorage.getItem('nmq_ref_last_owner') || 'admin';

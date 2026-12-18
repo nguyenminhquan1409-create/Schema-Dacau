@@ -24180,16 +24180,16 @@
 })();
 
 // =========================================================================
-// BẢN NÂNG CẤP V21 (HỆ THỐNG LIÊN KẾT 10 SÂN TRỌNG TÀI & BẢNG ĐIỂM ĐÁ CẦU):
+// BẢN NÂNG CẤP V22 (10 SÂN TRỌNG TÀI + BẢO MẬT MẬT KHẨU ĐÁ RA TỨC THÌ + LƯU LIÊN TỤC):
 // - Mở đủ 10 Sân (Sân 1 -> Sân 10 tương ứng 10 Trọng tài điều hành)
-// - Trong Modal Chi Tiết Trận Đấu: Thư ký chọn Sân Trọng tài (1–10) + luật điểm
-//   -> Bấm "Xác Nhận Đẩy Trận" là thông tin VĐV & trận đấu đẩy realtime xuống máy Trọng tài
-// - Hiển thị trạng thái trực tiếp của cả 10 Sân (Trống / Đã đẩy / Đang đấu tỉ số live / Đã gửi KQ)
-// - Nút "📱 Trọng Tài (10 Sân)" trên thanh công cụ: quản lý tập trung 10 sân, copy/mở nhanh Link Trọng Tài & Link Bảng Điểm TV
-// - Tự động nhận kết quả ngay khi Trọng tài bấm "Gửi lên Schema" & cập nhật tức thì sơ đồ + bảng xếp hạng
+// - Cài đặt mật khẩu riêng cho từng Sân (hoặc đặt nhanh MK chung 10 sân) + nút Đá ra (Thu hồi phiên)
+//   Khi đổi mật khẩu hoặc bấm Đá ra -> tăng version realtime -> máy trọng tài bị văng ra ngay lập tức
+//   (toàn bộ tiến trình trận đấu đang diễn ra vẫn được giữ nguyên, nhập MK mới là bấm tiếp)
+// - Trong Modal Chi Tiết Trận Đấu: chọn Sân Trọng tài (1–10), xem sẵn MK sân, bảo vệ chống đẩy đè trận đang đấu
+// - Tự động nhận kết quả khi Trọng tài bấm "Gửi lên Schema" & cập nhật tức thì sơ đồ + bảng xếp hạng
 // - Giữ nguyên 0 kết nối WebSocket cho chế độ Link Xem công khai (VĐV / HLV / Phụ huynh)
 // =========================================================================
-(function applyV21TenCourtsRefereeDispatchSystem() {
+(function applyV22TenCourtsRefereeDispatchAndAuthSystem() {
   const TOTAL_REF_COURTS = 10;
   const REF_RULE_PREF_KEY = 'nmq_v21_ref_rule_preset';
   const REF_APP_URL_PREF_KEY = 'nmq_v21_ref_app_url';
@@ -24202,16 +24202,39 @@
     quick_1_15: { label: 'Đấu 1 Hiệp Nhanh (15/17đ • ĐS 8)', setsCount: 1, winPtsMain: 15, maxPtsMain: 17, swapPtsMain: 8,  winPtsDecider: 15, maxPtsDecider: 17, swapPtsDecider: 8 }
   };
 
+  function getDefaultRefereeCourtPin(courtNo) {
+    return courtNo === 10 ? '1010' : String(courtNo).repeat(4);
+  }
+
+  function buildDefaultRefereePinsMap() {
+    const map = {};
+    for (let i = 1; i <= TOTAL_REF_COURTS; i++) {
+      map[`court_${i}`] = { password: getDefaultRefereeCourtPin(i), version: 1, updatedAt: Date.now() };
+    }
+    return map;
+  }
+
   let refereeCourtsMap = {};
+  let refereePinsMap = buildDefaultRefereePinsMap();
   let attachedRefCourtsRef = null;
+  let attachedRefPinsRef = null;
   let attachedRefOwner = '';
   let selectedDispatchCourtNo = 1;
   const processedSubmissionKeys = new Set();
 
+  function getCourtPinValue(courtNo) {
+    const node = refereePinsMap[`court_${courtNo}`];
+    if (node && typeof node === 'object' && node.password !== undefined) {
+      return String(node.password || getDefaultRefereeCourtPin(courtNo));
+    }
+    if (typeof node === 'string' && node.trim()) return node.trim();
+    return getDefaultRefereeCourtPin(courtNo);
+  }
+
   // 1. CSS bổ sung cho khối Đẩy Trận trong Modal Chi Tiết & Modal 10 Sân
-  const v21Style = document.createElement('style');
-  v21Style.id = 'nmqV21RefereeStyle';
-  v21Style.textContent = `
+  const v22Style = document.createElement('style');
+  v22Style.id = 'nmqV22RefereeStyle';
+  v22Style.textContent = `
     #refereeHubModal > div {
       background: linear-gradient(160deg, #071929 0%, #0d1f33 55%, #1c1514 100%);
       border: 1.5px solid rgba(245, 158, 11, 0.45);
@@ -24229,9 +24252,9 @@
       }
     }
   `;
-  document.head.appendChild(v21Style);
+  document.head.appendChild(v22Style);
 
-  // 2. Tính URL mặc định tới file trong_tai_da_cau.html nằm cùng thư mục với index.html
+  // 2. Đường dẫn mặc định tới file trong_tai_da_cau.html nằm cùng thư mục với index.html
   function getDefaultRefereeAppBaseUrl() {
     try {
       const saved = (localStorage.getItem(REF_APP_URL_PREF_KEY) || '').trim();
@@ -24251,16 +24274,20 @@
     return `${base}?${modePart}owner=${encodeURIComponent(owner)}&court=${courtNo}`;
   }
 
-  // 3. Gắn/Gỡ 1 listener duy nhất lên nhánh referee_courts của tài khoản hiện tại (không tốn slot cho người xem công khai)
-  function detachRefereeCourtsListener() {
+  // 3. Gắn/Gỡ listener lên referee_courts & referee_pins (KHÔNG gắn khi ở chế độ Link Xem công khai)
+  function detachRefereeListeners() {
     if (attachedRefCourtsRef) {
       try { attachedRefCourtsRef.off(); } catch (e) {}
       attachedRefCourtsRef = null;
     }
+    if (attachedRefPinsRef) {
+      try { attachedRefPinsRef.off(); } catch (e) {}
+      attachedRefPinsRef = null;
+    }
     attachedRefOwner = '';
   }
 
-  function isInV21EditableCloudMode() {
+  function isInV22EditableCloudMode() {
     if (!IS_FIREBASE_CONFIGURED) return false;
     if (typeof getBtcPublicLinkOwner === 'function' && getBtcPublicLinkOwner()) return false;
     if (currentRole === 'viewer') return false;
@@ -24276,24 +24303,24 @@
   }
 
   function syncRefereeCourtsListener() {
-    if (!isInV21EditableCloudMode()) {
-      detachRefereeCourtsListener();
+    if (!isInV22EditableCloudMode()) {
+      detachRefereeListeners();
       refereeCourtsMap = {};
       return;
     }
 
     const owner = ACTIVE_WORKSPACE_OWNER;
-    if (attachedRefCourtsRef && attachedRefOwner === owner) return;
+    if (attachedRefCourtsRef && attachedRefPinsRef && attachedRefOwner === owner) return;
 
-    detachRefereeCourtsListener();
+    detachRefereeListeners();
     attachedRefOwner = owner;
-    attachedRefCourtsRef = db.ref(`nmq_sports_v3/workspaces/${owner}/referee_courts`);
 
+    // 3A. Theo dõi trạng thái 10 sân & nhận kết quả trọng tài gửi lên
+    attachedRefCourtsRef = db.ref(`nmq_sports_v3/workspaces/${owner}/referee_courts`);
     attachedRefCourtsRef.on('value', (snap) => {
       const val = snap.val() || {};
       refereeCourtsMap = val;
 
-      // Kiểm tra xem có sân nào vừa bấm Gửi kết quả lên Schema hay không
       for (let i = 1; i <= TOTAL_REF_COURTS; i++) {
         const c = val[`court_${i}`];
         if (!c || c.status !== 'submitted' || !c.match || !c.result || !c.result.submittedAt) continue;
@@ -24302,7 +24329,6 @@
         if (processedSubmissionKeys.has(subKey)) continue;
         processedSubmissionKeys.add(subKey);
 
-        // Chỉ xử lý tự động nếu mới gửi trong vòng 15 phút gần đây (tránh thông báo lại các trận cũ từ hôm trước khi tải trang)
         const isFresh = (Date.now() - Number(c.result.submittedAt)) < 15 * 60 * 1000;
         applyRefereeSubmittedResultLocally(c, i, isFresh);
       }
@@ -24313,6 +24339,69 @@
         renderRefereeHubModalGrid();
       }
     });
+
+    // 3B. Theo dõi & tự khởi tạo mật khẩu 10 sân trọng tài
+    attachedRefPinsRef = db.ref(`nmq_sports_v3/workspaces/${owner}/referee_pins`);
+    attachedRefPinsRef.on('value', (snap) => {
+      const val = snap.val();
+      if (!val || typeof val !== 'object') {
+        const defaults = buildDefaultRefereePinsMap();
+        refereePinsMap = defaults;
+        attachedRefPinsRef.set(defaults).catch(() => {});
+      } else {
+        const merged = buildDefaultRefereePinsMap();
+        for (let i = 1; i <= TOTAL_REF_COURTS; i++) {
+          const k = `court_${i}`;
+          if (val[k] && typeof val[k] === 'object') {
+            merged[k] = {
+              password: String(val[k].password ?? getDefaultRefereeCourtPin(i)),
+              version: val[k].version || 1,
+              updatedAt: val[k].updatedAt || 0
+            };
+          } else if (typeof val[k] === 'string') {
+            merged[k] = { password: val[k], version: 1, updatedAt: 0 };
+          }
+        }
+        refereePinsMap = merged;
+      }
+
+      refreshDispatchPanelInsideMatchModal();
+      const hubModal = document.getElementById('refereeHubModal');
+      if (hubModal && !hubModal.classList.contains('hidden')) {
+        // Không ghi đè nếu người dùng đang gõ vào ô nhập MK
+        const activeEl = document.activeElement;
+        const isTypingPin = activeEl && activeEl.hasAttribute('data-hub-pin-input');
+        if (!isTypingPin) renderRefereeHubModalGrid();
+      }
+    });
+  }
+
+  async function saveSingleCourtPin(courtNo, newPassword, forceBumpVersion = true) {
+    if (!isInV22EditableCloudMode()) return;
+    const cleanPass = String(newPassword || '').trim();
+    if (!cleanPass) {
+      showToast(`Mật khẩu Sân ${courtNo} không được để trống!`, 'error');
+      return;
+    }
+    const prevNode = refereePinsMap[`court_${courtNo}`] || { password: getDefaultRefereeCourtPin(courtNo), version: 1 };
+    const now = Date.now();
+    const nextNode = {
+      password: cleanPass,
+      version: forceBumpVersion ? now : (prevNode.version || 1),
+      updatedAt: now
+    };
+    await db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_pins/court_${courtNo}`).set(nextNode);
+    refereePinsMap[`court_${courtNo}`] = nextNode;
+  }
+
+  async function revokeSingleCourtSession(courtNo) {
+    if (!isInV22EditableCloudMode()) return;
+    const curPass = getCourtPinValue(courtNo);
+    const now = Date.now();
+    const nextNode = { password: curPass, version: now, updatedAt: now };
+    await db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_pins/court_${courtNo}`).set(nextNode);
+    refereePinsMap[`court_${courtNo}`] = nextNode;
+    showToast(`🚫 Đã thu hồi phiên Sân ${courtNo}! Thiết bị trọng tài đang mở sẽ bị đăng xuất ngay (dữ liệu trận đấu vẫn giữ nguyên).`);
   }
 
   function applyRefereeSubmittedResultLocally(courtNode, courtNo, showNotify) {
@@ -24341,7 +24430,6 @@
       renderBracket();
       if (isSummaryView) renderSummaryView();
 
-      // Nếu Modal Chi Tiết Trận đang mở đúng trận này -> đồng bộ ngay ô điểm
       const mdModal = document.getElementById('matchDetailModal');
       if (mdModal && !mdModal.classList.contains('hidden') && activeModalMatch && activeModalMatch.matchId === m.matchId && String(getActiveCategory()?.id) === String(m.catId)) {
         const sc = res.scoreObj || {};
@@ -24364,7 +24452,7 @@
     }
   }
 
-  // 4. Trích xuất thông tin đầy đủ của trận đang mở trong #matchDetailModal (hỗ trợ mọi thể thức)
+  // 4. Trích xuất thông tin đầy đủ của trận đang mở trong #matchDetailModal
   function extractActiveModalMatchPayload() {
     const cat = getActiveCategory();
     if (!cat || !activeModalMatch || !activeModalMatch.matchId) return null;
@@ -24406,7 +24494,6 @@
       }
     }
 
-    // Fallback đọc trực tiếp từ DOM Modal nếu không khớp danh sách
     const nameA = (document.getElementById('mdBlueName')?.textContent || '').trim();
     const nameB = (document.getElementById('mdRedName')?.textContent || '').trim();
     const cfg = COMP_TYPE_CONFIG[normalizeCompTypeKey(cat.compType)] || COMP_TYPE_CONFIG.single_men;
@@ -24430,7 +24517,7 @@
     };
   }
 
-  // 5. Chèn khối "📡 Đẩy Trận Đấu Xuống Trọng Tài (10 Sân)" vào trong Modal Chi Tiết Trận Đấu (#matchDetailModal)
+  // 5. Chèn khối "📡 Đẩy Trận Đấu Xuống Trọng Tài (10 Sân)" vào trong #matchDetailModal
   function ensureDispatchPanelInMatchModal() {
     let panel = document.getElementById('mdRefereeDispatchPanel');
     if (panel) return panel;
@@ -24463,6 +24550,7 @@
           Chọn Sân Trọng tài đang điều hành rồi bấm Xác nhận để đẩy thông tin VĐV xuống điện thoại trọng tài.
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
+          <span id="mdSelectedCourtPinBadge" class="px-2 py-1 rounded-lg bg-purple-950/80 border border-purple-500/50 text-purple-200 text-[11px] font-black">🔐 MK: 1111</span>
           <button id="mdCopySelectedRefLinkBtn" type="button" class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40 text-[11px] font-bold cursor-pointer" title="Sao chép link gửi cho trọng tài sân đang chọn">
             📋 Copy Link Sân
           </button>
@@ -24484,14 +24572,14 @@
 
     panel.querySelector('#mdCopySelectedRefLinkBtn')?.addEventListener('click', () => {
       const link = buildRefereeCourtLink(selectedDispatchCourtNo, 'ref');
+      const pin = getCourtPinValue(selectedDispatchCourtNo);
       navigator.clipboard.writeText(link)
-        .then(() => showToast(`📋 Đã copy Link Trọng Tài Sân ${selectedDispatchCourtNo}!`))
-        .catch(() => window.prompt(`Link Trọng Tài Sân ${selectedDispatchCourtNo}:`, link));
+        .then(() => showToast(`📋 Đã copy Link Trọng Tài Sân ${selectedDispatchCourtNo} (Mật khẩu: ${pin})!`))
+        .catch(() => window.prompt(`Link Trọng Tài Sân ${selectedDispatchCourtNo} (MK: ${pin}):`, link));
     });
 
     panel.querySelector('#mdOpenSelectedRefBtn')?.addEventListener('click', () => {
-      const link = buildRefereeCourtLink(selectedDispatchCourtNo, 'ref');
-      window.open(link, '_blank');
+      window.open(buildRefereeCourtLink(selectedDispatchCourtNo, 'ref'), '_blank');
     });
 
     panel.querySelector('#mdConfirmPushToCourtBtn')?.addEventListener('click', executePushCurrentMatchToSelectedCourt);
@@ -24517,7 +24605,7 @@
     if (!panel) return;
 
     const current = getActiveCategory();
-    const canDispatch = Boolean(current && canEditCategory(current) && isInV21EditableCloudMode());
+    const canDispatch = Boolean(current && canEditCategory(current) && isInV22EditableCloudMode());
     panel.classList.toggle('hidden', !canDispatch);
     if (!canDispatch) return;
 
@@ -24587,9 +24675,11 @@
       });
     });
 
+    const pinBadge = panel.querySelector('#mdSelectedCourtPinBadge');
     const pushBtn = panel.querySelector('#mdConfirmPushToCourtBtn');
     const copyBtn = panel.querySelector('#mdCopySelectedRefLinkBtn');
     const openBtn = panel.querySelector('#mdOpenSelectedRefBtn');
+    if (pinBadge) pinBadge.textContent = `🔐 MK: ${getCourtPinValue(selectedDispatchCourtNo)}`;
     if (pushBtn) pushBtn.textContent = `🚀 Xác Nhận Đẩy Xuống Sân ${selectedDispatchCourtNo}`;
     if (copyBtn) copyBtn.textContent = `📋 Copy Link Sân ${selectedDispatchCourtNo}`;
     if (openBtn) openBtn.textContent = `📱 Mở Sân ${selectedDispatchCourtNo}`;
@@ -24608,7 +24698,7 @@
   }
 
   async function executePushCurrentMatchToSelectedCourt() {
-    if (!isInV21EditableCloudMode()) {
+    if (!isInV22EditableCloudMode()) {
       showToast('Vui lòng đăng nhập tài khoản Giáo viên / Admin để đẩy trận xuống Trọng tài!', 'error');
       return;
     }
@@ -24626,8 +24716,13 @@
     const existing = refereeCourtsMap[`court_${courtNo}`];
     if (existing && existing.match && (existing.status === 'playing' || existing.status === 'assigned')) {
       const isDifferent = !(String(existing.match.catId) === String(payloadMatch.catId) && existing.match.matchId === payloadMatch.matchId);
+      const lv = existing.live || {};
+      const hasActiveScore = existing.status === 'playing' && ((lv.scoreA || 0) > 0 || (lv.scoreB || 0) > 0 || (lv.currentSet || 1) > 1);
       if (isDifferent) {
         const ok = confirm(`Sân ${courtNo} hiện đang có trận "${existing.match.sideA?.name || 'Xanh'} vs ${existing.match.sideB?.name || 'Đỏ'}". Bạn có chắc muốn đẩy trận mới này đè lên Sân ${courtNo} không?`);
+        if (!ok) return;
+      } else if (hasActiveScore) {
+        const ok = confirm(`⚠️ Trận này ĐANG ĐẤU tại Sân ${courtNo} (H${lv.currentSet || 1}: ${lv.scoreA ?? 0}-${lv.scoreB ?? 0}). Nếu đẩy lại sẽ đặt lại tỉ số về 0-0! Bạn có chắc muốn đẩy lại từ đầu không?`);
         if (!ok) return;
       }
     }
@@ -24729,7 +24824,6 @@
     }
   }
 
-  // Theo dõi mỗi khi #matchDetailModal mở ra -> tự động chọn sân gợi ý (sân đang trống đầu tiên hoặc sân đang cầm trận) & hiện panel
   const mdModalNode = document.getElementById('matchDetailModal');
   if (mdModalNode && typeof MutationObserver !== 'undefined') {
     new MutationObserver(() => {
@@ -24740,7 +24834,6 @@
         if (assignedHere) {
           selectedDispatchCourtNo = assignedHere.courtNo;
         } else {
-          // Tự động chọn sân trống đầu tiên (1..10) cho thư ký tiện thao tác
           let firstIdle = 1;
           for (let i = 1; i <= TOTAL_REF_COURTS; i++) {
             const c = refereeCourtsMap[`court_${i}`];
@@ -24756,7 +24849,7 @@
     }).observe(mdModalNode, { attributes: true, attributeFilter: ['class'] });
   }
 
-  // 6. Modal Trung Tâm Điều Hành 10 Sân Trọng Tài (#refereeHubModal)
+  // 6. Modal Trung Tâm Điều Hành 10 Sân Trọng Tài & Quản Lý Mật Khẩu (#refereeHubModal)
   function ensureRefereeHubModal() {
     let modal = document.getElementById('refereeHubModal');
     if (modal) return modal;
@@ -24768,23 +24861,38 @@
           <div class="px-4 sm:px-6 py-3.5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0">
             <div>
               <h3 class="text-base sm:text-lg font-black uppercase tracking-wider text-amber-400">
-                📱 Trung Tâm Điều Hành 10 Sân Trọng Tài &amp; Bảng Điểm TV
+                📱 Trung Tâm Điều Hành 10 Sân Trọng Tài &amp; Mật Khẩu Bảo Mật
               </h3>
               <p class="text-[11px] text-slate-300 mt-0.5">
-                Gửi Link Trọng Tài cho 10 trọng tài bấm điểm trên điện thoại • Mở Link Bảng Điểm TV chiếu màn hình • Kết thúc trận tự động gửi điểm lên Schema
+                Cài đặt mật khẩu từng sân (đổi MK hoặc bấm Đá ra là trọng tài bị văng ra ngay, tiến trình trận vẫn giữ nguyên) • Lấy Link Trọng tài &amp; Link Bảng Điểm TV
               </p>
             </div>
             <button id="closeRefereeHubModalBtn" type="button" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 cursor-pointer text-lg font-bold shrink-0">✕</button>
           </div>
 
-          <div class="px-4 sm:px-5 py-2.5 bg-slate-900/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
-            <div class="flex items-center gap-2 flex-1 min-w-[240px]">
-              <label class="text-[11px] font-bold text-sky-300 whitespace-nowrap">Đường dẫn file Trọng tài:</label>
-              <input id="refHubBaseUrlInput" type="text" class="flex-1 h-8 bg-slate-800 border border-slate-700 rounded-lg px-2.5 text-xs text-white font-semibold focus:outline-none focus:border-sky-400" />
-              <button id="saveRefHubBaseUrlBtn" type="button" class="h-8 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-black text-[11px] cursor-pointer shrink-0">Lưu Link</button>
+          <div class="px-4 sm:px-5 py-2.5 bg-slate-900/95 border-b border-slate-800 space-y-2 text-xs shrink-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-1 min-w-[240px]">
+                <label class="text-[11px] font-bold text-sky-300 whitespace-nowrap">Đường dẫn file Trọng tài:</label>
+                <input id="refHubBaseUrlInput" type="text" class="flex-1 h-8 bg-slate-800 border border-slate-700 rounded-lg px-2.5 text-xs text-white font-semibold focus:outline-none focus:border-sky-400" />
+                <button id="saveRefHubBaseUrlBtn" type="button" class="h-8 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-black text-[11px] cursor-pointer shrink-0">Lưu Link</button>
+              </div>
+              <div class="text-[11px] font-bold text-emerald-300">
+                Tài khoản: <span id="refHubOwnerBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 font-black">admin</span>
+              </div>
             </div>
-            <div class="text-[11px] font-bold text-emerald-300">
-              Mã tài khoản đang liên kết: <span id="refHubOwnerBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 font-black">admin</span>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-800/90">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-black text-purple-300 uppercase">🔐 Đặt nhanh MK chung 10 sân:</span>
+                <input id="refHubBulkPinInput" type="text" placeholder="VD: 2026" class="w-28 h-7 bg-slate-950 border border-purple-500/50 rounded-lg px-2 text-center font-black text-xs text-white focus:outline-none focus:border-purple-400" />
+                <button id="applyBulkRefPinBtn" type="button" class="h-7 px-3 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-black text-[11px] cursor-pointer">
+                  Áp dụng 10 sân
+                </button>
+              </div>
+              <button id="saveAllModifiedRefPinsBtn" type="button" class="h-7 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px] cursor-pointer shadow">
+                💾 Lưu Tất Cả MK Đã Chỉnh
+              </button>
             </div>
           </div>
 
@@ -24792,7 +24900,7 @@
 
           <div class="px-4 sm:px-6 py-3 bg-slate-950/90 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
             <div class="text-[11px] text-slate-400 font-semibold">
-              💡 Mẹo: Đặt 2 file <strong class="text-white">index.html</strong> và <strong class="text-amber-300">trong_tai_da_cau.html</strong> chung 1 thư mục (hoặc cùng 1 repo GitHub Pages) để bấm mở trực tiếp.
+              🔐 Lưu ý: Đặt 2 file <strong class="text-white">index.html</strong> và <strong class="text-amber-300">trong_tai_da_cau.html</strong> chung thư mục. Khi đổi MK Sân nào, trọng tài Sân đó sẽ bị đăng xuất tức thì.
             </div>
             <button id="closeRefereeHubFootBtn" type="button" class="py-2 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 cursor-pointer">
               Đóng
@@ -24817,6 +24925,59 @@
       showToast('Đã lưu đường dẫn phần mềm Trọng tài!');
     });
 
+    modal.querySelector('#applyBulkRefPinBtn')?.addEventListener('click', async () => {
+      if (!isInV22EditableCloudMode()) return;
+      const bulkPin = (modal.querySelector('#refHubBulkPinInput')?.value || '').trim();
+      if (!bulkPin) {
+        showToast('Nhập mật khẩu chung muốn đặt cho cả 10 sân!', 'error');
+        return;
+      }
+      if (!confirm(`Đặt mật khẩu chung "${bulkPin}" cho toàn bộ 10 Sân? (Các trọng tài đang đăng nhập bằng mật khẩu cũ sẽ bị văng ra ngay lập tức)`)) return;
+
+      const now = Date.now();
+      const nextMap = {};
+      for (let i = 1; i <= TOTAL_REF_COURTS; i++) {
+        nextMap[`court_${i}`] = { password: bulkPin, version: now, updatedAt: now };
+      }
+      await db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_pins`).set(nextMap);
+      refereePinsMap = nextMap;
+      renderRefereeHubModalGrid();
+      showToast(`🔐 Đã đổi mật khẩu chung "${bulkPin}" cho cả 10 Sân! Các máy trọng tài cũ đã bị đăng xuất.`);
+    });
+
+    modal.querySelector('#saveAllModifiedRefPinsBtn')?.addEventListener('click', async () => {
+      if (!isInV22EditableCloudMode()) return;
+      const inputs = Array.from(modal.querySelectorAll('[data-hub-pin-input]'));
+      const updates = {};
+      const now = Date.now();
+      let changedCount = 0;
+
+      for (const inp of inputs) {
+        const n = Number(inp.getAttribute('data-hub-pin-input'));
+        const val = inp.value.trim();
+        if (!val) {
+          showToast(`Mật khẩu Sân ${n} không được để trống!`, 'error');
+          inp.focus();
+          return;
+        }
+        const oldPass = getCourtPinValue(n);
+        if (val !== oldPass) {
+          changedCount++;
+          const node = { password: val, version: now, updatedAt: now };
+          updates[`court_${n}`] = node;
+          refereePinsMap[`court_${n}`] = node;
+        }
+      }
+
+      if (changedCount === 0) {
+        showToast('Chưa có mật khẩu sân nào thay đổi.');
+        return;
+      }
+      await db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_pins`).update(updates);
+      renderRefereeHubModalGrid();
+      showToast(`🔐 Đã đổi mật khẩu ${changedCount} sân & tự động đăng xuất các máy đang dùng mật khẩu cũ!`);
+    });
+
     return modal;
   }
 
@@ -24834,9 +24995,10 @@
       const c = refereeCourtsMap[`court_${i}`];
       const st = c?.status || 'idle';
       const hasMatch = Boolean(c && c.match && st !== 'idle');
+      const curPin = getCourtPinValue(i);
 
       let badgeHtml = '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-black">🟢 Sẵn sàng</span>';
-      let bodyHtml = '<div class="text-xs text-slate-400 italic py-2">Chưa có trận nào. Bấm vào Chi tiết trận trên Schema để đẩy xuống Sân này.</div>';
+      let bodyHtml = '<div class="text-xs text-slate-400 italic py-1.5">Chưa có trận nào. Bấm vào Chi tiết trận trên Schema để đẩy xuống Sân này.</div>';
 
       if (hasMatch) {
         const m = c.match;
@@ -24854,7 +25016,7 @@
         }
 
         bodyHtml = `
-          <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-1">
+          <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2 space-y-1">
             <div class="text-[10.5px] font-bold text-slate-400 truncate">${mNo}${escapeHtml(m.compLabel || '')} (${escapeHtml(m.ageGroup || '')}) • ${escapeHtml(m.roundName || '')}</div>
             <div class="flex items-center justify-between gap-2 text-xs font-black">
               <span class="text-sky-300 truncate flex-1">${escapeHtml(aName)}</span>
@@ -24866,13 +25028,28 @@
       }
 
       html += `
-        <div class="p-3 rounded-xl bg-slate-900/90 border ${hasMatch ? 'border-amber-500/45' : 'border-slate-800'} flex flex-col justify-between gap-2.5">
+        <div class="p-3 rounded-xl bg-slate-900/90 border ${hasMatch ? 'border-amber-500/45' : 'border-slate-800'} flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-sm font-black text-white">🏟️ Sân ${i} <span class="text-[11px] font-semibold text-slate-400">(Trọng tài ${i})</span></span>
             ${badgeHtml}
           </div>
+
           ${bodyHtml}
-          <div class="flex flex-wrap items-center gap-1.5 pt-1">
+
+          <!-- Hàng cài đặt mật khẩu riêng cho Trọng tài Sân ${i} -->
+          <div class="flex items-center gap-1.5 bg-purple-950/35 border border-purple-500/35 rounded-lg px-2 py-1.5">
+            <span class="text-[10.5px] font-black text-purple-300 shrink-0">🔐 MK:</span>
+            <input type="text" data-hub-pin-input="${i}" value="${escapeHtml(curPin)}" placeholder="Mật khẩu..."
+              class="w-24 h-7 bg-slate-950 border border-purple-500/45 rounded-md px-2 text-center font-black text-xs text-white focus:outline-none focus:border-purple-400" />
+            <button type="button" data-hub-save-pin="${i}" class="h-7 px-2.5 rounded-md bg-purple-600 hover:bg-purple-500 text-white text-[10.5px] font-black cursor-pointer shrink-0" title="Lưu mật khẩu mới &amp; đá thiết bị đang dùng MK cũ ra ngay">
+              💾 Đổi MK
+            </button>
+            <button type="button" data-hub-revoke-pin="${i}" class="ml-auto h-7 px-2 rounded-md bg-rose-600/25 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/45 text-[10.5px] font-extrabold cursor-pointer shrink-0" title="Buộc đăng xuất ngay máy trọng tài đang mở Sân ${i}">
+              🚫 Đá ra
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
             <button type="button" data-hub-copy-ref="${i}" class="py-1 px-2 rounded-lg bg-sky-600/25 hover:bg-sky-600 text-sky-200 hover:text-white border border-sky-500/40 text-[10.5px] font-extrabold cursor-pointer">📋 Copy Link TT</button>
             <button type="button" data-hub-open-ref="${i}" class="py-1 px-2 rounded-lg bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/40 text-[10.5px] font-extrabold cursor-pointer">📱 Mở TT</button>
             <button type="button" data-hub-copy-tv="${i}" class="py-1 px-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 text-[10.5px] font-extrabold cursor-pointer">📺 Link TV</button>
@@ -24884,13 +25061,35 @@
     }
     grid.innerHTML = html;
 
+    grid.querySelectorAll('[data-hub-save-pin]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const n = Number(btn.getAttribute('data-hub-save-pin'));
+        const inp = grid.querySelector(`[data-hub-pin-input="${n}"]`);
+        const newPin = (inp?.value || '').trim();
+        if (!newPin) {
+          showToast(`Vui lòng nhập mật khẩu cho Sân ${n}!`, 'error');
+          return;
+        }
+        await saveSingleCourtPin(n, newPin, true);
+        showToast(`🔐 Đã cập nhật mật khẩu Sân ${n} thành "${newPin}"! Trọng tài đang mở sẽ bị văng ra để đăng nhập lại.`);
+      });
+    });
+
+    grid.querySelectorAll('[data-hub-revoke-pin]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const n = Number(btn.getAttribute('data-hub-revoke-pin'));
+        await revokeSingleCourtSession(n);
+      });
+    });
+
     grid.querySelectorAll('[data-hub-copy-ref]').forEach(btn => {
       btn.addEventListener('click', () => {
         const n = Number(btn.getAttribute('data-hub-copy-ref'));
         const link = buildRefereeCourtLink(n, 'ref');
+        const pin = getCourtPinValue(n);
         navigator.clipboard.writeText(link)
-          .then(() => showToast(`📋 Đã copy Link Trọng Tài Sân ${n}!`))
-          .catch(() => window.prompt(`Link Trọng Tài Sân ${n}:`, link));
+          .then(() => showToast(`📋 Đã copy Link Trọng Tài Sân ${n} (Mật khẩu: ${pin})!`))
+          .catch(() => window.prompt(`Link Trọng Tài Sân ${n} (MK: ${pin}):`, link));
       });
     });
     grid.querySelectorAll('[data-hub-open-ref]').forEach(btn => {
@@ -24917,7 +25116,7 @@
     grid.querySelectorAll('[data-hub-clear]').forEach(btn => {
       btn.addEventListener('click', async () => {
         const n = Number(btn.getAttribute('data-hub-clear'));
-        if (!isInV21EditableCloudMode()) return;
+        if (!isInV22EditableCloudMode()) return;
         await db.ref(`nmq_sports_v3/workspaces/${ACTIVE_WORKSPACE_OWNER}/referee_courts/court_${n}`).set({
           courtNo: n,
           courtName: `Sân ${n}`,
@@ -24930,7 +25129,7 @@
   }
 
   document.getElementById('openRefereeHubModalBtn')?.addEventListener('click', () => {
-    if (!isInV21EditableCloudMode()) {
+    if (!isInV22EditableCloudMode()) {
       showToast('Vui lòng đăng nhập tài khoản Giáo viên / Admin để mở Trung tâm 10 Sân Trọng Tài!', 'error');
       return;
     }
@@ -24941,9 +25140,9 @@
   });
 
   // 7. Đồng bộ ẩn/hiện nút "📱 Trọng Tài (10 Sân)" theo quyền & gắn listener theo tài khoản
-  const _v21OrigUpdateViewerLayout = updateViewerControlLayout;
+  const _v22OrigUpdateViewerLayout = updateViewerControlLayout;
   updateViewerControlLayout = function() {
-    _v21OrigUpdateViewerLayout();
+    _v22OrigUpdateViewerLayout();
     const current = getActiveCategory();
     const isViewer = (currentRole === 'viewer') && !canEditCategory(current);
     const refHubBtn = document.getElementById('openRefereeHubModalBtn');
