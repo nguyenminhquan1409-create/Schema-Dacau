@@ -525,7 +525,12 @@
           <span id="mdMatchNumBadge" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-black text-xs uppercase tracking-wider">TRẬN --</span>
           <h3 id="mdRoundAndCategoryTitle" class="text-sm sm:text-base font-black uppercase tracking-wide text-white">Chi Tiết Trận Đấu</h3>
         </div>
-        <button id="closeMatchDetailBtn" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 cursor-pointer text-lg font-bold">✕</button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="mdPrintSingleSlipBtn" type="button" class="py-1.5 px-3 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-white font-extrabold text-xs border border-emerald-400/50 shadow flex items-center gap-1.5 cursor-pointer transition-all" title="In nhanh phiếu thi đấu viết tay cho trận đấu này">
+            <span>📄 In Phiếu</span>
+          </button>
+          <button id="closeMatchDetailBtn" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 cursor-pointer text-lg font-bold">✕</button>
+        </div>
       </div>
 
       <div class="p-4 sm:p-6 overflow-y-auto custom-scrollbar space-y-5 flex-1">
@@ -1322,6 +1327,9 @@
             <div id="bracketExportButtonsGroup" class="flex flex-wrap items-center gap-2">
             <button id="printBracketBtn" type="button" class="py-1.5 px-3.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl shadow-sm flex items-center gap-1.5 cursor-pointer">
               🖨️ In Sơ Đồ
+            </button>
+            <button id="openMatchSlipModalBtn" type="button" class="py-1.5 px-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-sm flex items-center gap-1.5 cursor-pointer" title="In phiếu thi đấu viết tay môn Đá Cầu cho trọng tài (tự chọn A5/A4 theo nội dung, tùy chỉnh số hiệp &amp; số điểm)">
+              📄 In Phiếu Thi Đấu
             </button>
 
 </div>
@@ -21786,6 +21794,1641 @@
       openUnitRosterModal();
     });
   }
+})();
+
+
+// =========================================================================
+// BẢN NÂNG CẤP V18:
+// TÍCH HỢP CHỨC NĂNG IN PHIẾU THI ĐẤU VIẾT TAY MÔN ĐÁ CẦU (MẪU V3)
+// - Vị trí 1: Nút "📄 In Phiếu Thi Đấu" cạnh "🖨️ In Sơ Đồ" (in theo vòng / nội dung / chọn trận)
+// - Vị trí 2: Nút "📄 In Phiếu" trong Modal Chi Tiết Trận Đấu (in nhanh lẻ 1 trận)
+// - Tự động chọn khổ giấy A5 (2 phiếu/tờ A4 đứng cho Đơn & Đôi) hoặc A4 ngang (Đội tuyển 3 / >25đ)
+// - BTC chủ động chọn số hiệp (1 hoặc 3 hiệp) & số điểm từng vòng, tự lưu cấu hình theo vòng
+// - Tự động hiện tên VĐV (Cá nhân) hoặc tên Đơn vị bỏ chữ "Trường" (Đôi/Đội 3) & tự co cỡ chữ
+// =========================================================================
+(function applyV18ShuttlecockMatchSlipsPrintSystem() {
+  const SLIP_PRESET_STORAGE_KEY = 'nmq_shuttlecock_slip_round_presets_v1';
+
+  // 1. Style riêng cho Modal chọn in phiếu & bố cục Phiếu Thi Đấu Đá Cầu (đồng bộ chuẩn mẫu v3)
+  const v18Style = document.createElement('style');
+  v18Style.id = 'nmqMatchSlipBaseStyle';
+  v18Style.textContent = `
+    #matchSlipPrintModal > div {
+      background: linear-gradient(160deg, #071929 0%, #0d1f33 52%, #1d1514 100%);
+      border: 1.5px solid rgba(56, 189, 248, 0.42);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), 0 0 32px rgba(14, 165, 233, 0.16);
+    }
+
+    /* CSS Phiếu Thi Đấu Môn Đá Cầu (dùng cho cả Xem trước & In thực tế) */
+    .slip-sheet-paper {
+      background: #ffffff;
+      color: #000000;
+      font-family: 'Inter', Arial, sans-serif;
+      box-sizing: border-box;
+      position: relative;
+    }
+    .slip-sheet-paper * {
+      box-sizing: border-box;
+    }
+    .slip-sheet-a4-portrait {
+      width: 198mm;
+      min-height: 284mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      margin: 0 auto;
+    }
+    .slip-sheet-a4-landscape {
+      width: 283mm;
+      min-height: 196mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      margin: 0 auto;
+    }
+
+    .slip-preview-frame {
+      background: #ffffff;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      border-radius: 4px;
+      padding: 6mm;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+    .slip-preview-frame.is-a4-land {
+      width: 295mm;
+      padding: 6mm;
+    }
+    .slip-preview-frame.is-a4-port {
+      width: 210mm;
+      padding: 6mm;
+    }
+
+    .slip-cut-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 2.5mm 0;
+      color: #64748b;
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      user-select: none;
+    }
+    .slip-cut-line::before,
+    .slip-cut-line::after {
+      content: "";
+      flex: 1;
+      border-top: 1px dashed #94a3b8;
+    }
+
+    .dc-match-slip {
+      border: 1.5px solid #0f172a;
+      border-radius: 4px;
+      padding: 3.2mm 3.8mm;
+      background: #ffffff;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .dc-match-slip.mode-a5 {
+      height: 137.5mm;
+    }
+    .dc-match-slip.mode-a4 {
+      min-height: 192mm;
+      height: 192mm;
+      padding: 5mm 6mm;
+    }
+
+    .dc-score-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .dc-score-table th,
+    .dc-score-table td {
+      border: 1px solid #1e293b;
+      text-align: center;
+      vertical-align: middle;
+      padding: 0;
+    }
+    .dc-score-table .dc-side-cell {
+      text-align: left;
+      padding: 1px 4px;
+      font-weight: 800;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .slip-auto-fit-label {
+      display: inline-block;
+      white-space: nowrap;
+      line-height: 1.15;
+      vertical-align: middle;
+    }
+    .dc-score-table .dc-pt-cell {
+      font-weight: 700;
+      color: #0f172a;
+      position: relative;
+      user-select: none;
+    }
+    .dc-score-table .dc-pt-win {
+      background: #e2e8f0 !important;
+      font-weight: 900;
+      border-left: 1.8px solid #0f172a !important;
+      border-right: 1.8px solid #0f172a !important;
+    }
+    .dc-score-table .dc-pt-swap {
+      background: #fef3c7 !important;
+      font-weight: 900;
+    }
+    .dc-swap-mark {
+      display: block;
+      font-size: 7px;
+      line-height: 1;
+      font-weight: 900;
+      color: #92400e;
+    }
+
+    .dc-info-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .dc-info-table td,
+    .dc-info-table th {
+      border: 1px solid #334155;
+      padding: 3px 6px;
+      vertical-align: top;
+    }
+
+    .dc-chk-box {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border: 1.1px solid #0f172a;
+      vertical-align: -1px;
+      margin-right: 2px;
+      background: #fff;
+    }
+    .dc-match-slip.mode-a4 .dc-chk-box {
+      width: 11px;
+      height: 11px;
+      vertical-align: -1.5px;
+    }
+    .dc-sign-title-wrap {
+      overflow: hidden;
+      width: 100%;
+      padding: 0 2px;
+      text-align: center;
+    }
+
+    @media print {
+      #matchSlipPrintModal, #openMatchSlipModalBtn, #mdPrintSingleSlipBtn {
+        display: none !important;
+      }
+      body.slip-printing-mode #batchPrintContainer {
+        display: block !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+      }
+      body.slip-printing-mode .slip-print-page {
+        width: 100% !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      body.slip-printing-mode .slip-print-page:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      body.slip-printing-mode .slip-print-page.slip-named-portrait {
+        page: nmq_slip_portrait;
+      }
+      body.slip-printing-mode .slip-print-page.slip-named-landscape {
+        page: nmq_slip_landscape;
+      }
+      body.slip-printing-mode .slip-sheet-a4-portrait,
+      body.slip-printing-mode .slip-sheet-a4-landscape {
+        width: 100% !important;
+        min-height: 0 !important;
+      }
+      body.slip-printing-mode .dc-match-slip.mode-a5 {
+        height: 137.5mm !important;
+      }
+      body.slip-printing-mode .dc-match-slip.mode-a4 {
+        height: 192mm !important;
+        min-height: 192mm !important;
+      }
+    }
+  `;
+  document.head.appendChild(v18Style);
+
+  // Thẻ <style> động để đặt @page (A4 đứng cho A5, A4 ngang cho A4) chỉ trong lúc in Phiếu Thi Đấu
+  let dynamicSlipPageStyle = document.getElementById('nmqMatchSlipDynamicPageStyle');
+  if (!dynamicSlipPageStyle) {
+    dynamicSlipPageStyle = document.createElement('style');
+    dynamicSlipPageStyle.id = 'nmqMatchSlipDynamicPageStyle';
+    document.head.appendChild(dynamicSlipPageStyle);
+  }
+
+  // 2. Đồng bộ ẩn/hiện nút "📄 In Phiếu Thi Đấu" theo quyền Viewer/Admin/GV
+  const _v18OrigUpdateViewerLayout = updateViewerControlLayout;
+  updateViewerControlLayout = function() {
+    _v18OrigUpdateViewerLayout();
+    const current = getActiveCategory();
+    const isViewer = (currentRole === 'viewer') && !canEditCategory(current);
+    const slipBtn = document.getElementById('openMatchSlipModalBtn');
+    if (slipBtn) slipBtn.classList.toggle('hidden', isViewer);
+  };
+
+  // Ẩn/hiện nút "📄 In Phiếu" trong Modal Chi Tiết Trận Đấu mỗi khi mở Modal
+  function syncSingleSlipBtnVisibility() {
+    const btn = document.getElementById('mdPrintSingleSlipBtn');
+    if (!btn) return;
+    const current = getActiveCategory();
+    const editable = canEditCategory(current);
+    btn.classList.toggle('hidden', !editable);
+  }
+  const mdModalEl = document.getElementById('matchDetailModal');
+  if (mdModalEl && typeof MutationObserver !== 'undefined') {
+    new MutationObserver(() => {
+      if (!mdModalEl.classList.contains('hidden')) {
+        syncSingleSlipBtnVisibility();
+      }
+    }).observe(mdModalEl, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  // 3. Helper định dạng Tên Đơn Vị rút gọn (bỏ chữ "Trường") & danh sách VĐV cho từng loại nội dung
+  function formatSlipShortUnitName(rawUnit) {
+    let text = String(rawUnit || '').trim().replace(/\s+/g, ' ');
+    if (!text) return '---';
+    text = text.replace(/^trường\s+/i, '');
+    text = text.replace(/^tiểu\s+học\b/i, 'TH');
+    text = text.replace(/^trung\s+học\s+cơ\s+sở\b/i, 'THCS');
+    text = text.replace(/^trung\s+học\s+phổ\s+thông\b/i, 'THPT');
+    text = text.replace(/^mầm\s+non\b/i, 'MN');
+    return text.trim();
+  }
+
+  function isSlipTeam3Comp(compKey) {
+    return compKey === 'team_3_men' || compKey === 'team_3_women';
+  }
+
+  function buildSlipSideObject(player, compKey, fallbackLabel = 'Chờ kết quả') {
+    const cfg = COMP_CONFIG_SAFE(compKey);
+    const isValid = Boolean(player && !player.isEmpty && !player.isPlaceholder && isRealDrawParticipant(player));
+    if (!isValid) {
+      const phName = player?.isPlaceholder && player?.name ? player.name : fallbackLabel;
+      return {
+        isTBD: true,
+        seed: player?.seed || '',
+        unit: '',
+        players: [],
+        tbdText: phName,
+        displayLabel: '........................'
+      };
+    }
+
+    const unit = String(player.unit || '').trim();
+    const isSingle = cfg.count === 1;
+    let players = [];
+
+    if (isSingle) {
+      const nm = String(player.name || '').trim() || `VĐV #${player.seed || ''}`;
+      players = [nm];
+    } else {
+      const members = Array.isArray(player.members) ? player.members : [];
+      const filled = members.filter(m => String(m?.name || '').trim() !== '');
+      if (filled.length > 0) {
+        if (cfg.isTeam3) {
+          players = filled.map((m, idx) => `${idx + 1}. ${m.name.trim()}`);
+        } else if (compKey === 'double_mixed') {
+          players = filled.map(m => {
+            const roleTag = (m.role || '').includes('Nữ') ? ' (Nữ)' : ((m.role || '').includes('Nam') ? ' (Nam)' : '');
+            return `${m.name.trim()}${roleTag}`;
+          });
+        } else {
+          players = filled.map(m => m.name.trim());
+        }
+      } else {
+        const splitNames = String(player.name || '').split(/\s*-\s*|\s*,\s*/).map(s => s.trim()).filter(Boolean);
+        players = cfg.isTeam3
+          ? splitNames.map((n, idx) => `${idx + 1}. ${n}`)
+          : (splitNames.length ? splitNames : [`Đội #${player.seed || ''}`]);
+      }
+    }
+
+    const displayLabel = isSingle
+      ? (players[0] || formatSlipShortUnitName(unit))
+      : (unit ? formatSlipShortUnitName(unit) : (players[0] || `Đội #${player.seed || ''}`));
+
+    return {
+      isTBD: false,
+      seed: player.seed || '',
+      unit: unit || '---',
+      players,
+      tbdText: '',
+      displayLabel
+    };
+  }
+
+  function COMP_CONFIG_SAFE(rawType) {
+    const key = normalizeCompTypeKey(rawType);
+    const base = COMP_TYPE_CONFIG[key] || COMP_TYPE_CONFIG.single_men;
+    return {
+      key,
+      label: base.label,
+      count: base.count,
+      isTeam3: isSlipTeam3Comp(key)
+    };
+  }
+
+  // 4. Thu thập toàn bộ các trận đấu thực tế từ Schema (hỗ trợ cả Loại trực tiếp, Vòng tròn + VCK, Chia bảng A-F + VCK)
+  function collectCategoryMatchesForSlips(cat) {
+    if (!cat || !cat.isBracketVisible) return [];
+    const compKey = normalizeCompTypeKey(cat.compType);
+    const cfg = COMP_CONFIG_SAFE(compKey);
+    const ageGroup = normalizeAgeGroupTitle(cat.title || '');
+    const tournamentName = cat.tournamentName || tournamentNameInput?.value || 'HỘI THI THỂ DỤC THỂ THAO';
+    const court = (cat.court || '').trim();
+    const matchNumbers = cat.matchNumbers || {};
+    const fmt = cat.format || 'elimination';
+    const items = [];
+
+    const pushMatch = ({ matchId, roundName, roundBucket, matchNoFallback, p1, p2, isBye, winnerPos }) => {
+      const sideA = buildSlipSideObject(p1, compKey, 'Chờ kết quả');
+      const sideB = buildSlipSideObject(p2, compKey, 'Chờ kết quả');
+      const scheduledNo = matchNumbers[matchId];
+      const matchNoStr = scheduledNo ? String(scheduledNo).padStart(2, '0') : (matchNoFallback || '');
+      const isCompleted = Boolean(winnerPos && !isBye);
+
+      items.push({
+        uid: `${cat.id}__${matchId}`,
+        catId: cat.id,
+        matchId,
+        tournamentName,
+        ageGroup,
+        compKey,
+        compLabel: cfg.label,
+        isTeam3: cfg.isTeam3,
+        isSingle: cfg.count === 1,
+        court,
+        roundName,
+        roundBucket,
+        matchNo: matchNoStr,
+        sortOrder: scheduledNo ? Number(scheduledNo) : 9999 + items.length,
+        isBye: Boolean(isBye),
+        hasBothReady: !sideA.isTBD && !sideB.isTBD,
+        isCompleted,
+        a: sideA,
+        b: sideB
+      });
+    };
+
+    if (fmt === 'round_robin') {
+      const rrFull = typeof window.__nmqCalculateRRWithFinals === 'function'
+        ? window.__nmqCalculateRRWithFinals(cat)
+        : { rr: (typeof window.__nmqCalculateRoundRobinData === 'function' ? window.__nmqCalculateRoundRobinData(cat) : null), hasFinals: false };
+
+      const rr = rrFull?.rr;
+      if (rr && Array.isArray(rr.rounds)) {
+        rr.rounds.forEach((rd, rIdx) => {
+          (rd.matches || []).forEach((m, mIdx) => {
+            pushMatch({
+              matchId: m.id,
+              roundName: `Vòng Tròn - Vòng ${rIdx + 1}`,
+              roundBucket: 'Vòng Tròn / Vòng Bảng',
+              matchNoFallback: `VT${rIdx + 1}.${mIdx + 1}`,
+              p1: m.p1,
+              p2: m.p2,
+              isBye: false,
+              winnerPos: m.winnerPos
+            });
+          });
+        });
+      }
+
+      if (rrFull?.hasFinals && rrFull.finalsKnockout?.rounds) {
+        const koRounds = rrFull.finalsKnockout.rounds;
+        koRounds.forEach((rd, rIdx) => {
+          rd.forEach((m, mIdx) => {
+            const rLabel = m.isThirdPlace ? 'Tranh Hạng 3' : getRoundTitle(rIdx, koRounds.length);
+            pushMatch({
+              matchId: m.id,
+              roundName: `VCK - ${rLabel}`,
+              roundBucket: rLabel,
+              matchNoFallback: '',
+              p1: m.p1,
+              p2: m.p2,
+              isBye: m.isBye,
+              winnerPos: m.winnerPos
+            });
+          });
+        });
+      } else if (rrFull?.hasFinals && rrFull.finalsRoundRobin?.rounds) {
+        rrFull.finalsRoundRobin.rounds.forEach((rd, rIdx) => {
+          (rd.matches || []).forEach((m, mIdx) => {
+            pushMatch({
+              matchId: m.id,
+              roundName: `VCK Vòng Tròn - Vòng ${rIdx + 1}`,
+              roundBucket: 'VCK Vòng Tròn',
+              matchNoFallback: `CK${rIdx + 1}.${mIdx + 1}`,
+              p1: m.p1,
+              p2: m.p2,
+              isBye: false,
+              winnerPos: m.winnerPos
+            });
+          });
+        });
+      }
+    } else if (fmt === 'group_stage' && typeof window.__nmqCalculateGroupStageData === 'function') {
+      const gs = window.__nmqCalculateGroupStageData(cat);
+      (gs.groups || []).forEach(g => {
+        (g.rr?.rounds || []).forEach((rd, rIdx) => {
+          (rd.matches || []).forEach((m, mIdx) => {
+            pushMatch({
+              matchId: m.id,
+              roundName: `Bảng ${g.letter} - Vòng ${rIdx + 1}`,
+              roundBucket: 'Vòng Bảng',
+              matchNoFallback: `${g.letter}${rIdx + 1}.${mIdx + 1}`,
+              p1: m.p1,
+              p2: m.p2,
+              isBye: false,
+              winnerPos: m.winnerPos
+            });
+          });
+        });
+      });
+
+      if (gs.finalsKnockout?.rounds) {
+        const koRounds = gs.finalsKnockout.rounds;
+        koRounds.forEach((rd, rIdx) => {
+          rd.forEach((m, mIdx) => {
+            const rLabel = m.isThirdPlace ? 'Tranh Hạng 3' : getRoundTitle(rIdx, koRounds.length);
+            pushMatch({
+              matchId: m.id,
+              roundName: `VCK - ${rLabel}`,
+              roundBucket: rLabel,
+              matchNoFallback: '',
+              p1: m.p1,
+              p2: m.p2,
+              isBye: m.isBye,
+              winnerPos: m.winnerPos
+            });
+          });
+        });
+      } else if (gs.finalsRoundRobin?.rounds) {
+        gs.finalsRoundRobin.rounds.forEach((rd, rIdx) => {
+          (rd.matches || []).forEach((m, mIdx) => {
+            pushMatch({
+              matchId: m.id,
+              roundName: `VCK Vòng Tròn - Vòng ${rIdx + 1}`,
+              roundBucket: 'VCK Vòng Tròn',
+              matchNoFallback: `CK${rIdx + 1}.${mIdx + 1}`,
+              p1: m.p1,
+              p2: m.p2,
+              isBye: false,
+              winnerPos: m.winnerPos
+            });
+          });
+        });
+      }
+    } else {
+      // Loại trực tiếp (elimination)
+      const br = calculateCategoryBracket(cat);
+      const totalRounds = br.rounds.length;
+      br.rounds.forEach((rd, rIdx) => {
+        rd.forEach((m, mIdx) => {
+          const rLabel = m.isThirdPlace ? 'Tranh Hạng 3' : getRoundTitle(rIdx, totalRounds);
+          pushMatch({
+            matchId: m.id,
+            roundName: rLabel,
+            roundBucket: rLabel,
+            matchNoFallback: '',
+            p1: m.p1,
+            p2: m.p2,
+            isBye: m.isBye,
+            winnerPos: m.winnerPos
+          });
+        });
+      });
+    }
+
+    return items;
+  }
+
+  // 5. Lưu & đọc cấu hình số hiệp / số điểm theo từng vòng đấu trong localStorage
+  function loadRoundPresetsMap() {
+    try {
+      return JSON.parse(localStorage.getItem(SLIP_PRESET_STORAGE_KEY) || '{}') || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveRoundPreset(roundKey, cfg) {
+    if (!roundKey) return;
+    try {
+      const map = loadRoundPresetsMap();
+      map[roundKey] = {
+        setsCount: cfg.setsCount,
+        winPtsMain: cfg.winPtsMain,
+        maxPtsMain: cfg.maxPtsMain,
+        swapPtsMain: cfg.swapPtsMain,
+        winPtsDecider: cfg.winPtsDecider,
+        maxPtsDecider: cfg.maxPtsDecider,
+        swapPtsDecider: cfg.swapPtsDecider
+      };
+      localStorage.setItem(SLIP_PRESET_STORAGE_KEY, JSON.stringify(map));
+    } catch (e) {}
+  }
+
+  // 6. Dựng HTML của 1 Phiếu Thi Đấu Đá Cầu (đồng bộ 100% mẫu v3 đã chốt)
+  function resolveSlipPaperSize(matchItem, paperMode, maxPointsOverall) {
+    if (paperMode === 'a4') return 'a4';
+    if (paperMode === 'a5') return 'a5';
+    if (matchItem.isTeam3) return 'a4';
+    if (maxPointsOverall > 25) return 'a4';
+    return 'a5';
+  }
+
+  function buildSlipSetTableHtml({ setLabel, winPts, maxPts, swapPts, showSubCol, isA4, compactHeight, labelA, labelB, sideColTitle }) {
+    const cols = [];
+    for (let i = 1; i <= maxPts; i++) cols.push(i);
+
+    const cellHeight = isA4
+      ? (compactHeight ? '22px' : '26px')
+      : (compactHeight ? '17px' : '21px');
+    const numFont = isA4
+      ? (maxPts > 25 ? '9.5px' : '10.5px')
+      : (maxPts > 22 ? '7.3px' : '8.2px');
+
+    const sideColW = isA4 ? '148px' : '107px';
+    const serveColW = isA4 ? '34px' : '26px';
+    const toColW = isA4 ? '44px' : '31px';
+    const subColW = isA4 ? '48px' : '34px';
+    const cardColW = isA4 ? '40px' : '27px';
+    const totalColW = isA4 ? '42px' : '31px';
+
+    const maxLabelPx = isA4 ? 10.5 : 8.5;
+    const minLabelPx = isA4 ? 7.0 : 5.5;
+
+    const buildPointCells = () => cols.map(n => {
+      const isWin = n === winPts;
+      const isSwap = swapPts > 0 && n === swapPts;
+      const cls = isWin ? 'dc-pt-cell dc-pt-win' : (isSwap ? 'dc-pt-cell dc-pt-swap' : 'dc-pt-cell');
+      return `<td class="${cls}" style="height:${cellHeight}; font-size:${numFont};">${n}${isSwap ? '<span class="dc-swap-mark">⇄</span>' : ''}</td>`;
+    }).join('');
+
+    const swapBadge = swapPts > 0
+      ? `<span style="margin-left:6px; padding:1px 6px; border-radius:4px; background:#fef3c7; border:1px solid #fbbf24; color:#78350f; font-weight:900; font-size:${isA4 ? '9.5px' : '8px'};">⇄ Đổi sân tại điểm ${swapPts}</span>`
+      : '';
+
+    return `
+      <div style="margin-bottom:${isA4 ? '6px' : '3.5px'};">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:2px; font-size:${isA4 ? '10.5px' : '8.5px'};">
+          <div style="font-weight:900; text-transform:uppercase; color:#0f172a; display:flex; align-items:center; flex-wrap:wrap;">
+            <span>${escapeHtml(setLabel)}</span>
+            <span style="font-weight:600; color:#475569; text-transform:none; margin-left:6px;">(${winPts} điểm thắng${maxPts > winPts ? `, tối đa ${maxPts}` : ''})</span>
+            ${swapBadge}
+          </div>
+          <div style="color:#334155; font-weight:600; white-space:nowrap; font-size:${isA4 ? '10px' : '8px'};">
+            Giờ: ____:____ – ____:____
+          </div>
+        </div>
+
+        <table class="dc-score-table">
+          <thead>
+            <tr style="background:#f1f5f9; font-size:${isA4 ? '8.8px' : '7.2px'}; font-weight:800; color:#0f172a;">
+              <th style="width:${sideColW}; height:${isA4 ? '21px' : '18px'};">${escapeHtml(sideColTitle)}</th>
+              <th style="width:${serveColW}; font-size:${isA4 ? '7px' : '5.5px'}; line-height:1.1; padding:1.5px 1px; letter-spacing:-0.15px;">PHÁT<br>CẦU</th>
+              <th colspan="${maxPts}">DIỄN BIẾN ĐIỂM SỐ (GẠCH CHÉO / TỪNG ĐIỂM)</th>
+              <th style="width:${toColW};">HỘI Ý</th>
+              ${showSubCol ? `<th style="width:${subColW};">THAY</th>` : ''}
+              <th style="width:${cardColW};">THẺ</th>
+              <th style="width:${totalColW};">ĐIỂM</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="dc-side-cell" style="height:${cellHeight}; background:#eff6ff;">
+                <span class="slip-auto-fit-label" data-max-px="${maxLabelPx}" data-min-px="${minLabelPx}" data-align="left" style="font-size:${maxLabelPx}px;">${escapeHtml(labelA)}</span>
+              </td>
+              <td><span class="dc-chk-box" style="margin-right:0;"></span></td>
+              ${buildPointCells()}
+              <td style="font-size:${isA4 ? '9px' : '7.5px'};"><span class="dc-chk-box"></span><span class="dc-chk-box"></span></td>
+              ${showSubCol ? `<td style="font-size:${isA4 ? '9px' : '7.5px'};"><span class="dc-chk-box"></span><span class="dc-chk-box"></span><span class="dc-chk-box"></span></td>` : ''}
+              <td style="font-size:${isA4 ? '8.5px' : '7px'}; color:#64748b;">V / Đ</td>
+              <td style="font-weight:900; background:#f8fafc;"></td>
+            </tr>
+            <tr>
+              <td class="dc-side-cell" style="height:${cellHeight}; background:#fef2f2;">
+                <span class="slip-auto-fit-label" data-max-px="${maxLabelPx}" data-min-px="${minLabelPx}" data-align="left" style="font-size:${maxLabelPx}px;">${escapeHtml(labelB)}</span>
+              </td>
+              <td><span class="dc-chk-box" style="margin-right:0;"></span></td>
+              ${buildPointCells()}
+              <td style="font-size:${isA4 ? '9px' : '7.5px'};"><span class="dc-chk-box"></span><span class="dc-chk-box"></span></td>
+              ${showSubCol ? `<td style="font-size:${isA4 ? '9px' : '7.5px'};"><span class="dc-chk-box"></span><span class="dc-chk-box"></span><span class="dc-chk-box"></span></td>` : ''}
+              <td style="font-size:${isA4 ? '8.5px' : '7px'}; color:#64748b;">V / Đ</td>
+              <td style="font-weight:900; background:#f8fafc;"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function buildSingleMatchSlipHtml(matchItem, cfg, isA4) {
+    const setsCount = cfg.setsCount;
+    const showSubCol = matchItem.isTeam3;
+    const isSingle = matchItem.isSingle;
+
+    const labelA = matchItem.a.displayLabel;
+    const labelB = matchItem.b.displayLabel;
+    const sideColTitle = isSingle ? 'VẬN ĐỘNG VIÊN' : 'ĐƠN VỊ';
+
+    const setBlocks = [];
+    if (setsCount === 1) {
+      setBlocks.push(buildSlipSetTableHtml({
+        setLabel: 'HIỆP THI ĐẤU (1 HIỆP DUY NHẤT)',
+        winPts: cfg.winPtsMain,
+        maxPts: cfg.maxPtsMain,
+        swapPts: cfg.swapPtsMain,
+        showSubCol,
+        isA4,
+        compactHeight: false,
+        labelA,
+        labelB,
+        sideColTitle
+      }));
+    } else {
+      setBlocks.push(buildSlipSetTableHtml({
+        setLabel: 'HIỆP 1',
+        winPts: cfg.winPtsMain,
+        maxPts: cfg.maxPtsMain,
+        swapPts: 0,
+        showSubCol,
+        isA4,
+        compactHeight: true,
+        labelA,
+        labelB,
+        sideColTitle
+      }));
+      setBlocks.push(buildSlipSetTableHtml({
+        setLabel: 'HIỆP 2 (Đổi sân)',
+        winPts: cfg.winPtsMain,
+        maxPts: cfg.maxPtsMain,
+        swapPts: 0,
+        showSubCol,
+        isA4,
+        compactHeight: true,
+        labelA,
+        labelB,
+        sideColTitle
+      }));
+      setBlocks.push(buildSlipSetTableHtml({
+        setLabel: 'HIỆP 3 — QUYẾT THẮNG',
+        winPts: cfg.winPtsDecider,
+        maxPts: cfg.maxPtsDecider,
+        swapPts: cfg.swapPtsDecider,
+        showSubCol,
+        isA4,
+        compactHeight: true,
+        labelA,
+        labelB,
+        sideColTitle
+      }));
+    }
+
+    const renderRosterLines = (sideObj) => {
+      if (sideObj.isTBD) {
+        return `
+          <div style="font-weight:700; color:#475569; font-style:italic; font-size:${isA4 ? '11.5px' : '9px'}; margin-top:2px;">
+            ${escapeHtml(sideObj.tbdText || '................................................')}
+          </div>
+        `;
+      }
+      if (matchItem.isTeam3) {
+        return `
+          <div style="font-size:${isA4 ? '11px' : '8.5px'}; line-height:1.42; margin-top:3px;">
+            ${sideObj.players.map(p => `<div style="font-weight:700; color:#0f172a;">${escapeHtml(p)}</div>`).join('')}
+            <div style="color:#475569; font-size:${isA4 ? '10px' : '8px'}; margin-top:2px;">
+              Dự bị 1: ........................................ &nbsp;&nbsp; Dự bị 2: ........................................
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div style="font-weight:900; color:#0f172a; font-size:${isA4 ? '12.5px' : '10px'}; line-height:1.3; margin-top:2px;">
+          ${escapeHtml(sideObj.players.join('  —  '))}
+        </div>
+      `;
+    };
+
+    const sideSignSub = isSingle ? '(VĐV ký xác nhận)' : '(Đại diện đội ký tên)';
+    const signCols = [
+      { title: matchItem.a.isTBD ? (isSingle ? 'VĐV 1' : 'Đội 1') : labelA, sub: sideSignSub, autoFit: true },
+      { title: matchItem.b.isTBD ? (isSingle ? 'VĐV 2' : 'Đội 2') : labelB, sub: sideSignSub, autoFit: true },
+      { title: 'Trọng tài thư ký', sub: '(Ký & ghi rõ họ tên)', autoFit: false },
+      { title: 'Trọng tài chính', sub: '(Ký & ghi rõ họ tên)', autoFit: false }
+    ];
+    if (cfg.showChiefRef) {
+      signCols.push({ title: 'Tổng trọng tài', sub: '(Ký & ghi rõ họ tên)', autoFit: false });
+    }
+
+    const setScoreSummaryStr = setsCount === 1
+      ? `<strong>Tỉ số:</strong> ____ – ____`
+      : `H1: ___–___ &nbsp;|&nbsp; H2: ___–___ &nbsp;|&nbsp; H3: ___–___ &nbsp;•&nbsp; <strong>Tỉ số hiệp:</strong> ___ – ___`;
+
+    const signTitleMaxPx = isA4 ? 10.5 : 8.5;
+    const signTitleMinPx = isA4 ? 7.5 : 6.0;
+    const dateDisplay = cfg.matchDate ? escapeHtml(cfg.matchDate) : '..../..../2026';
+    const courtDisplay = matchItem.court ? escapeHtml(matchItem.court) : 'Sân: .....';
+    const matchNoDisplay = matchItem.matchNo ? escapeHtml(matchItem.matchNo) : '......';
+    const winLabelA = matchItem.a.isTBD ? '......................' : escapeHtml(labelA);
+    const winLabelB = matchItem.b.isTBD ? '......................' : escapeHtml(labelB);
+
+    return `
+      <article class="dc-match-slip ${isA4 ? 'mode-a4' : 'mode-a5'}">
+        <!-- PHẦN 1: TIÊU ĐỀ & THÔNG TIN TRẬN -->
+        <div>
+          <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px; padding-bottom:5px; border-bottom:1.2px solid #1e293b;">
+            <div style="text-align:left; min-width:0;">
+              <div style="font-weight:900; text-transform:uppercase; color:#1e293b; font-size:${isA4 ? '12px' : '9px'}; letter-spacing:0.3px;">
+                ${escapeHtml(matchItem.tournamentName)}
+              </div>
+              <div style="font-weight:900; text-transform:uppercase; color:#020617; font-size:${isA4 ? '18px' : '12.5px'}; line-height:1.15; margin-top:1px;">
+                PHIẾU THI ĐẤU MÔN ĐÁ CẦU
+              </div>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div style="display:inline-block; border:2px solid #0f172a; border-radius:4px; padding:2px 9px; font-weight:900; text-transform:uppercase; font-size:${isA4 ? '13px' : '10px'};">
+                TRẬN SỐ: ${matchNoDisplay}
+              </div>
+              <div style="font-weight:700; color:#334155; margin-top:2px; font-size:${isA4 ? '10.5px' : '8.5px'};">
+                ${courtDisplay} • Ngày: ${dateDisplay}
+              </div>
+            </div>
+          </div>
+
+          <!-- Thanh thông tin Lứa tuổi / Nội dung / Vòng / Thể thức -->
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; padding:3.5px 8px; background:#f1f5f9; border-left:1px solid #334155; border-right:1px solid #334155; border-bottom:1px solid #334155; font-weight:700; font-size:${isA4 ? '11px' : '8.5px'};">
+            <span>Lứa tuổi: <strong style="text-transform:uppercase;">${escapeHtml(matchItem.ageGroup)}</strong></span>
+            <span>Nội dung: <strong style="text-transform:uppercase;">${escapeHtml(matchItem.compLabel)}</strong></span>
+            <span>Vòng: <strong style="text-transform:uppercase;">${escapeHtml(matchItem.roundName)}</strong></span>
+            <span>Thể thức: <strong>${setsCount === 1 ? `1 hiệp (${cfg.winPtsMain}đ)` : `3 hiệp thắng 2 (${cfg.winPtsMain}/${cfg.winPtsDecider}đ)`}</strong></span>
+          </div>
+
+          <!-- PHẦN 2: THÔNG TIN 2 BÊN THI ĐẤU -->
+          <table class="dc-info-table" style="margin-top:${isA4 ? '6px' : '3.5px'}; margin-bottom:${isA4 ? '7px' : '4px'};">
+            <tbody>
+              <tr>
+                <td style="width:50%; background:#f8fafc;">
+                  <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:6px; font-size:${isA4 ? '10.5px' : '8.2px'};">
+                    <div style="font-weight:700; color:#334155; min-width:0; line-height:1.25;">
+                      Đơn vị: <span style="font-weight:900; color:#020617; text-transform:uppercase;">${matchItem.a.isTBD ? '........................' : escapeHtml(matchItem.a.unit)}</span>
+                    </div>
+                    <div style="font-weight:700; color:#1e293b; white-space:nowrap; flex-shrink:0; font-size:${isA4 ? '10px' : '7.8px'};">
+                      Bốc thăm: <span class="dc-chk-box"></span>Phát cầu &nbsp;<span class="dc-chk-box"></span>Chọn sân
+                    </div>
+                  </div>
+                  ${renderRosterLines(matchItem.a)}
+                </td>
+                <td style="width:50%; background:#f8fafc;">
+                  <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:6px; font-size:${isA4 ? '10.5px' : '8.2px'};">
+                    <div style="font-weight:700; color:#334155; min-width:0; line-height:1.25;">
+                      Đơn vị: <span style="font-weight:900; color:#020617; text-transform:uppercase;">${matchItem.b.isTBD ? '........................' : escapeHtml(matchItem.b.unit)}</span>
+                    </div>
+                    <div style="font-weight:700; color:#1e293b; white-space:nowrap; flex-shrink:0; font-size:${isA4 ? '10px' : '7.8px'};">
+                      Bốc thăm: <span class="dc-chk-box"></span>Phát cầu &nbsp;<span class="dc-chk-box"></span>Chọn sân
+                    </div>
+                  </div>
+                  ${renderRosterLines(matchItem.b)}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- PHẦN 3: BẢNG GẠCH ĐIỂM CÁC HIỆP -->
+        <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+          ${setBlocks.join('')}
+          ${matchItem.isTeam3 ? `
+            <div style="border:1px solid #64748b; border-radius:4px; padding:4px 8px; margin-top:4px; font-size:10px;">
+              <strong style="text-transform:uppercase;">Ghi chú thay người / Kỷ luật (nếu có):</strong>
+              <span style="color:#475569;">Hiệp / Đơn vị / VĐV ra – VĐV vào / Thẻ phạt:</span>
+              .............................................................................................................
+            </div>
+          ` : ''}
+        </div>
+
+        <!-- PHẦN 4: TỔNG KẾT & CHỮ KÝ XÁC NHẬN -->
+        <div style="margin-top:${isA4 ? '6px' : '2px'};">
+          <div style="border:1px solid #1e293b; border-radius:4px; padding:4px 8px; background:#f8fafc; font-size:${isA4 ? '11px' : '8.5px'};">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">
+              <div>${setScoreSummaryStr}</div>
+              <div style="font-weight:900; color:#020617; display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px;">
+                <span style="text-transform:uppercase;">THẮNG CUỘC:</span>
+                <span style="display:inline-flex; align-items:center;"><span class="dc-chk-box"></span><span>${winLabelA}</span></span>
+                <span style="display:inline-flex; align-items:center;"><span class="dc-chk-box"></span><span>${winLabelB}</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(${signCols.length}, minmax(0, 1fr)); gap:6px; margin-top:${isA4 ? '8px' : '4px'}; text-align:center;">
+            ${signCols.map(col => `
+              <div style="min-width:0;">
+                <div class="dc-sign-title-wrap">
+                  <span class="${col.autoFit ? 'slip-auto-fit-label' : ''}"
+                    ${col.autoFit ? `data-max-px="${signTitleMaxPx}" data-min-px="${signTitleMinPx}" data-align="center"` : ''}
+                    style="font-weight:900; text-transform:uppercase; color:#020617; font-size:${signTitleMaxPx}px;">${escapeHtml(col.title)}</span>
+                </div>
+                <div style="font-style:italic; color:#64748b; font-size:${isA4 ? '8.5px' : '7px'};">${col.sub}</div>
+                <div style="height:${isA4 ? '36px' : '20px'};"></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function autoFitAllSlipLabelsInRoot(rootEl) {
+    if (!rootEl) return;
+    rootEl.querySelectorAll('.slip-auto-fit-label').forEach(el => {
+      const parent = el.parentElement;
+      if (!parent || parent.clientWidth <= 10) return;
+
+      const maxPx = parseFloat(el.dataset.maxPx) || 8.5;
+      const minPx = parseFloat(el.dataset.minPx) || 5.5;
+      const align = el.dataset.align || 'left';
+      const padReserve = align === 'center' ? 4 : 8;
+      const availW = Math.max(20, parent.clientWidth - padReserve);
+
+      el.style.transform = 'none';
+      el.style.fontSize = `${maxPx}px`;
+
+      let cur = maxPx;
+      let guard = 0;
+      while (el.scrollWidth > availW && cur > minPx && guard < 40) {
+        cur = Math.max(minPx, +(cur - 0.25).toFixed(2));
+        el.style.fontSize = `${cur}px`;
+        guard++;
+      }
+
+      if (el.scrollWidth > availW) {
+        const ratio = Math.max(0.58, availW / el.scrollWidth);
+        el.style.transformOrigin = align === 'center' ? 'center center' : 'left center';
+        el.style.transform = `scaleX(${ratio.toFixed(3)})`;
+      }
+    });
+  }
+
+  // Đóng gói danh sách trận đã chọn thành các trang A4 đứng (ghép 2 phiếu A5/trang) và/hoặc A4 ngang (1 phiếu/trang)
+  function buildPrintPagesForSlips(selectedMatches, cfg, forPreview = false) {
+    const maxPtsOverall = cfg.setsCount === 1
+      ? cfg.maxPtsMain
+      : Math.max(cfg.maxPtsMain, cfg.maxPtsDecider);
+
+    const a5List = [];
+    const a4List = [];
+    selectedMatches.forEach(m => {
+      const sz = resolveSlipPaperSize(m, cfg.paperMode, maxPtsOverall);
+      if (sz === 'a4') a4List.push(m);
+      else a5List.push(m);
+    });
+
+    const pages = [];
+
+    // Ghép từng cặp 2 phiếu A5 lên 1 tờ A4 đứng
+    for (let i = 0; i < a5List.length; i += 2) {
+      const m1 = a5List[i];
+      const m2 = a5List[i + 1] || null;
+      const innerHtml = `
+        <div class="slip-sheet-paper slip-sheet-a4-portrait">
+          ${buildSingleMatchSlipHtml(m1, cfg, false)}
+          <div class="slip-cut-line">✂ CẮT ĐÔI TỜ A4 THEO ĐƯỜNG NÉT ĐỨT THÀNH 2 PHIẾU A5</div>
+          ${m2 ? buildSingleMatchSlipHtml(m2, cfg, false) : ''}
+        </div>
+      `;
+      pages.push({ orientation: 'portrait', html: innerHtml });
+    }
+
+    // Mỗi phiếu A4 nằm trên 1 tờ A4 ngang riêng
+    a4List.forEach(m => {
+      const innerHtml = `
+        <div class="slip-sheet-paper slip-sheet-a4-landscape">
+          ${buildSingleMatchSlipHtml(m, cfg, true)}
+        </div>
+      `;
+      pages.push({ orientation: 'landscape', html: innerHtml });
+    });
+
+    return { pages, a5Count: a5List.length, a4Count: a4List.length };
+  }
+
+  // 7. Tạo Modal Cấu Hình & Chọn Trận In Phiếu Thi Đấu (#matchSlipPrintModal)
+  let selectedSlipMatchUids = new Set();
+  let isSlipPreviewTab = false;
+  let lastRoundPresetBucket = 'ALL';
+
+  function ensureMatchSlipModal() {
+    let modal = document.getElementById('matchSlipPrintModal');
+    if (modal) return modal;
+
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `
+      <div id="matchSlipPrintModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[118] flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+        <div class="rounded-2xl max-w-6xl w-full text-white overflow-hidden my-auto max-h-[95vh] flex flex-col">
+          <!-- Header -->
+          <div class="px-4 sm:px-6 py-3 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0">
+            <div class="min-w-0">
+              <h3 class="text-base sm:text-lg font-black uppercase tracking-wider text-emerald-400">
+                📄 In Phiếu Thi Đấu Viết Tay Môn Đá Cầu
+              </h3>
+              <p class="text-[11px] text-slate-300 mt-0.5">
+                Tự động chọn A5 (2 phiếu/tờ A4 đứng cho Đơn/Đôi) hoặc A4 ngang (Đội tuyển 3) • Chủ động chọn số hiệp &amp; điểm cho từng vòng
+              </p>
+            </div>
+            <button id="closeMatchSlipModalBtn" type="button" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 cursor-pointer text-lg font-bold shrink-0">✕</button>
+          </div>
+
+          <!-- Khu vực cấu hình BTC -->
+          <div class="px-4 sm:px-5 py-3 bg-slate-900/90 border-b border-slate-800 space-y-2.5 shrink-0 text-xs">
+            <!-- Hàng 1: Nội dung, Vòng đấu, Khổ giấy, Ngày thi đấu -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <div class="sm:col-span-4">
+                <label class="block text-[10px] font-bold text-emerald-400 uppercase mb-1">1. Nội dung in phiếu</label>
+                <select id="slipCatScopeSelect" class="w-full h-8 bg-slate-800 border border-slate-700 text-white rounded-lg px-2.5 text-xs font-bold focus:outline-none focus:border-emerald-500 cursor-pointer"></select>
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[10px] font-bold text-sky-400 uppercase mb-1">2. Lọc theo Vòng / Bảng</label>
+                <select id="slipRoundFilterSelect" class="w-full h-8 bg-slate-800 border border-slate-700 text-sky-200 rounded-lg px-2.5 text-xs font-bold focus:outline-none focus:border-sky-500 cursor-pointer"></select>
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[10px] font-bold text-cyan-400 uppercase mb-1">3. Khổ giấy in</label>
+                <select id="slipPaperModeSelect" class="w-full h-8 bg-slate-800 border border-cyan-500/40 text-cyan-200 rounded-lg px-2 text-xs font-bold cursor-pointer">
+                  <option value="auto" selected>⚡ Tự động theo nội dung</option>
+                  <option value="a5">📄 Ép in A5 (2 phiếu / A4 đứng)</option>
+                  <option value="a4">📰 Ép in A4 (1 phiếu / A4 ngang)</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">4. Ngày thi đấu</label>
+                <input id="slipMatchDateInput" type="text" placeholder="Để trống = ..../...." class="w-full h-8 bg-slate-800 border border-slate-700 text-white rounded-lg px-2 text-xs focus:outline-none focus:border-amber-400 placeholder-slate-500" />
+              </div>
+            </div>
+
+            <!-- Hàng 2: Chọn nhanh + Số hiệp + Số điểm BTC tự nhập -->
+            <div class="p-2.5 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[10.5px] font-black text-amber-300 uppercase mr-1">⚡ Chọn nhanh:</span>
+                  <button type="button" data-slip-preset="standard_3" class="slip-preset-btn px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10.5px] font-bold text-slate-200 cursor-pointer">Chuẩn Luật (3H: 21/15)</button>
+                  <button type="button" data-slip-preset="school_3" class="slip-preset-btn px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10.5px] font-bold text-emerald-300 cursor-pointer">Cấp Trường (3H: 15/11)</button>
+                  <button type="button" data-slip-preset="quick_1_21" class="slip-preset-btn px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10.5px] font-bold text-sky-300 cursor-pointer">Vòng Loại (1H: 21đ)</button>
+                  <button type="button" data-slip-preset="quick_1_15" class="slip-preset-btn px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10.5px] font-bold text-amber-300 cursor-pointer">Nhanh (1H: 15đ)</button>
+                </div>
+                <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-300 cursor-pointer select-none">
+                  <input id="slipShowChiefRefCb" type="checkbox" class="w-3.5 h-3.5 accent-sky-500 cursor-pointer" />
+                  <span>Thêm ô chữ ký Tổng Trọng Tài</span>
+                </label>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2.5 pt-1 border-t border-slate-800/80">
+                <div class="flex items-center gap-1.5">
+                  <label class="text-[10.5px] font-bold text-amber-400 uppercase">Số hiệp:</label>
+                  <select id="slipSetsCountSelect" class="h-7 bg-slate-800 border border-amber-500/50 text-amber-300 rounded-lg px-2 text-xs font-black cursor-pointer">
+                    <option value="3" selected>3 hiệp (Thắng 2)</option>
+                    <option value="1">1 hiệp (Đấu nhanh)</option>
+                  </select>
+                </div>
+
+                <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-lg px-2 py-0.5">
+                  <span id="slipSet12Label" class="text-[10.5px] font-bold text-slate-300">Hiệp 1 &amp; 2:</span>
+                  <label class="text-[10px] text-slate-400">Thắng</label>
+                  <input id="slipWinPtsMain" type="number" min="5" max="30" value="21" class="w-11 h-6 bg-slate-800 border border-slate-600 rounded text-center font-black text-white text-xs" />
+                  <label class="text-[10px] text-slate-400">Tối đa</label>
+                  <input id="slipMaxPtsMain" type="number" min="5" max="35" value="25" class="w-11 h-6 bg-slate-800 border border-slate-600 rounded text-center font-black text-amber-300 text-xs" />
+                  <span id="slipSwapMainWrap" class="hidden items-center gap-1 ml-1 pl-1.5 border-l border-slate-700">
+                    <label class="text-[10px] text-amber-300 font-bold">Đổi sân</label>
+                    <input id="slipSwapPtsMain" type="number" min="0" max="30" value="11" class="w-10 h-6 bg-slate-800 border border-amber-500/50 rounded text-center font-black text-amber-300 text-xs" />
+                  </span>
+                </div>
+
+                <div id="slipSet3Group" class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-lg px-2 py-0.5">
+                  <span class="text-[10.5px] font-bold text-orange-300">Hiệp 3:</span>
+                  <label class="text-[10px] text-slate-400">Thắng</label>
+                  <input id="slipWinPtsDecider" type="number" min="5" max="30" value="15" class="w-11 h-6 bg-slate-800 border border-slate-600 rounded text-center font-black text-white text-xs" />
+                  <label class="text-[10px] text-slate-400">Tối đa</label>
+                  <input id="slipMaxPtsDecider" type="number" min="5" max="35" value="17" class="w-11 h-6 bg-slate-800 border border-slate-600 rounded text-center font-black text-orange-300 text-xs" />
+                  <label class="text-[10px] text-amber-300 font-bold ml-1">Đổi sân</label>
+                  <input id="slipSwapPtsDecider" type="number" min="0" max="30" value="8" class="w-10 h-6 bg-slate-800 border border-amber-500/50 rounded text-center font-black text-amber-300 text-xs" />
+                </div>
+
+                <div id="slipEffectivePaperBadge" class="ml-auto px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-black text-[10.5px]">
+                  ⚡ A5 • 2 phiếu / A4 đứng
+                </div>
+              </div>
+            </div>
+
+            <!-- Hàng 3: Tùy chọn lọc trận & Chuyển tab Danh sách / Xem trước -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-3">
+                <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-200 cursor-pointer select-none">
+                  <input id="slipSkipByeCb" type="checkbox" checked class="w-3.5 h-3.5 accent-emerald-500 cursor-pointer" />
+                  <span>Bỏ trận Miễn đấu (BYE)</span>
+                </label>
+                <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-200 cursor-pointer select-none">
+                  <input id="slipSkipDoneCb" type="checkbox" class="w-3.5 h-3.5 accent-sky-500 cursor-pointer" />
+                  <span>Ẩn trận đã có kết quả</span>
+                </label>
+                <label class="flex items-center gap-1.5 text-[11px] font-bold text-amber-300 cursor-pointer select-none">
+                  <input id="slipIncludeTbdCb" type="checkbox" class="w-3.5 h-3.5 accent-amber-500 cursor-pointer" />
+                  <span>Hiện cả trận chưa đủ VĐV (Chờ vòng trước)</span>
+                </label>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button id="slipTabListBtn" type="button" class="px-3 py-1 rounded-lg bg-sky-600 text-white font-black text-[11px] cursor-pointer">
+                  📋 Danh Sách Trận
+                </button>
+                <button id="slipTabPreviewBtn" type="button" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold text-[11px] cursor-pointer">
+                  👁️ Xem Trước Phiếu In
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nội dung chính: Tab 1 Danh sách trận | Tab 2 Xem trước phiếu -->
+          <div id="slipMatchesListPane" class="p-3.5 sm:p-4 overflow-y-auto custom-scrollbar flex-1 bg-slate-950/40 space-y-2.5 min-h-[220px]">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
+              <div class="flex items-center gap-1.5">
+                <button id="slipSelectAllBtn" type="button" class="py-1 px-2.5 rounded-lg bg-sky-600/20 hover:bg-sky-600 text-sky-300 hover:text-white border border-sky-500/40 text-[11px] font-extrabold cursor-pointer">
+                  ✔ Chọn tất cả đang hiện
+                </button>
+                <button id="slipDeselectAllBtn" type="button" class="py-1 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-bold cursor-pointer">
+                  ✕ Bỏ chọn tất cả
+                </button>
+              </div>
+              <span id="slipSelectedCounterBadge" class="text-xs font-black px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                Đã chọn: 0 trận
+              </span>
+            </div>
+            <div id="slipMatchesChecklist" class="space-y-1.5"></div>
+          </div>
+
+          <div id="slipLivePreviewPane" class="hidden p-4 overflow-auto custom-scrollbar flex-1 bg-slate-900/90 space-y-5 min-h-[260px]"></div>
+
+          <!-- Footer -->
+          <div class="px-4 sm:px-6 py-3 bg-slate-950/90 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 shrink-0">
+            <div id="slipPrintSummaryHint" class="text-[11px] font-semibold text-slate-400">
+              Cấu hình số hiệp &amp; điểm của mỗi vòng sẽ được tự động ghi nhớ cho lần in sau.
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="cancelMatchSlipModalBtn" type="button" class="py-2 px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-xl border border-slate-700 cursor-pointer">
+                Đóng
+              </button>
+              <button id="confirmPrintSlipsBtn" type="button" class="py-2 px-5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-xs sm:text-sm uppercase rounded-xl shadow-lg cursor-pointer flex items-center gap-1.5">
+                <span id="confirmPrintSlipsBtnText">🖨️ IN PHIẾU THI ĐẤU</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    modal = wrap.firstElementChild;
+    document.body.appendChild(modal);
+
+    const closeModal = () => modal.classList.add('hidden');
+    modal.querySelector('#closeMatchSlipModalBtn')?.addEventListener('click', closeModal);
+    modal.querySelector('#cancelMatchSlipModalBtn')?.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+    // Presets nhanh
+    modal.querySelectorAll('.slip-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = btn.getAttribute('data-slip-preset');
+        if (p === 'standard_3') {
+          modal.querySelector('#slipSetsCountSelect').value = '3';
+          modal.querySelector('#slipWinPtsMain').value = 21;
+          modal.querySelector('#slipMaxPtsMain').value = 25;
+          modal.querySelector('#slipWinPtsDecider').value = 15;
+          modal.querySelector('#slipMaxPtsDecider').value = 17;
+          modal.querySelector('#slipSwapPtsDecider').value = 8;
+        } else if (p === 'school_3') {
+          modal.querySelector('#slipSetsCountSelect').value = '3';
+          modal.querySelector('#slipWinPtsMain').value = 15;
+          modal.querySelector('#slipMaxPtsMain').value = 17;
+          modal.querySelector('#slipWinPtsDecider').value = 11;
+          modal.querySelector('#slipMaxPtsDecider').value = 13;
+          modal.querySelector('#slipSwapPtsDecider').value = 6;
+        } else if (p === 'quick_1_21') {
+          modal.querySelector('#slipSetsCountSelect').value = '1';
+          modal.querySelector('#slipWinPtsMain').value = 21;
+          modal.querySelector('#slipMaxPtsMain').value = 25;
+          modal.querySelector('#slipSwapPtsMain').value = 11;
+        } else if (p === 'quick_1_15') {
+          modal.querySelector('#slipSetsCountSelect').value = '1';
+          modal.querySelector('#slipWinPtsMain').value = 15;
+          modal.querySelector('#slipMaxPtsMain').value = 17;
+          modal.querySelector('#slipSwapPtsMain').value = 8;
+        }
+        onSlipPointsOrModeChanged(true);
+      });
+    });
+
+    modal.querySelector('#slipWinPtsMain')?.addEventListener('change', (e) => {
+      const w = Math.max(5, Math.min(30, Number(e.target.value) || 21));
+      const maxEl = modal.querySelector('#slipMaxPtsMain');
+      if (Number(maxEl.value) < w) maxEl.value = w + 2;
+      modal.querySelector('#slipSwapPtsMain').value = Math.ceil(w / 2);
+      onSlipPointsOrModeChanged(true);
+    });
+    modal.querySelector('#slipWinPtsDecider')?.addEventListener('change', (e) => {
+      const w = Math.max(5, Math.min(30, Number(e.target.value) || 15));
+      const maxEl = modal.querySelector('#slipMaxPtsDecider');
+      if (Number(maxEl.value) < w) maxEl.value = w + 2;
+      modal.querySelector('#slipSwapPtsDecider').value = Math.ceil(w / 2);
+      onSlipPointsOrModeChanged(true);
+    });
+
+    ['slipSetsCountSelect', 'slipMaxPtsMain', 'slipSwapPtsMain', 'slipMaxPtsDecider', 'slipSwapPtsDecider', 'slipPaperModeSelect', 'slipShowChiefRefCb', 'slipMatchDateInput'].forEach(id => {
+      modal.querySelector(`#${id}`)?.addEventListener('change', () => onSlipPointsOrModeChanged(true));
+      modal.querySelector(`#${id}`)?.addEventListener('input', () => onSlipPointsOrModeChanged(true));
+    });
+
+    modal.querySelector('#slipCatScopeSelect')?.addEventListener('change', () => {
+      rebuildSlipRoundFilterOptions();
+      autoSelectVisibleSlipMatches();
+      renderMatchSlipModalBody();
+    });
+
+    modal.querySelector('#slipRoundFilterSelect')?.addEventListener('change', () => {
+      const rVal = modal.querySelector('#slipRoundFilterSelect').value;
+      lastRoundPresetBucket = rVal;
+      const savedMap = loadRoundPresetsMap();
+      if (rVal && rVal !== 'ALL' && savedMap[rVal]) {
+        applySlipConfigToInputs(savedMap[rVal]);
+      }
+      autoSelectVisibleSlipMatches();
+      renderMatchSlipModalBody();
+    });
+
+    ['slipSkipByeCb', 'slipSkipDoneCb', 'slipIncludeTbdCb'].forEach(id => {
+      modal.querySelector(`#${id}`)?.addEventListener('change', () => {
+        autoSelectVisibleSlipMatches();
+        renderMatchSlipModalBody();
+      });
+    });
+
+    modal.querySelector('#slipSelectAllBtn')?.addEventListener('click', () => {
+      getFilteredSlipMatches().forEach(m => selectedSlipMatchUids.add(m.uid));
+      renderMatchSlipModalBody();
+    });
+    modal.querySelector('#slipDeselectAllBtn')?.addEventListener('click', () => {
+      selectedSlipMatchUids.clear();
+      renderMatchSlipModalBody();
+    });
+
+    modal.querySelector('#slipTabListBtn')?.addEventListener('click', () => setSlipModalTab(false));
+    modal.querySelector('#slipTabPreviewBtn')?.addEventListener('click', () => setSlipModalTab(true));
+
+    modal.querySelector('#confirmPrintSlipsBtn')?.addEventListener('click', executePrintSelectedMatchSlips);
+
+    return modal;
+  }
+
+  function applySlipConfigToInputs(p) {
+    const modal = document.getElementById('matchSlipPrintModal');
+    if (!modal || !p) return;
+    if (p.setsCount) modal.querySelector('#slipSetsCountSelect').value = String(p.setsCount);
+    if (p.winPtsMain) modal.querySelector('#slipWinPtsMain').value = p.winPtsMain;
+    if (p.maxPtsMain) modal.querySelector('#slipMaxPtsMain').value = p.maxPtsMain;
+    if (p.swapPtsMain !== undefined) modal.querySelector('#slipSwapPtsMain').value = p.swapPtsMain;
+    if (p.winPtsDecider) modal.querySelector('#slipWinPtsDecider').value = p.winPtsDecider;
+    if (p.maxPtsDecider) modal.querySelector('#slipMaxPtsDecider').value = p.maxPtsDecider;
+    if (p.swapPtsDecider !== undefined) modal.querySelector('#slipSwapPtsDecider').value = p.swapPtsDecider;
+  }
+
+  function readSlipConfigFromModal() {
+    const modal = document.getElementById('matchSlipPrintModal');
+    const setsCount = Number(modal?.querySelector('#slipSetsCountSelect')?.value) || 3;
+    const paperMode = modal?.querySelector('#slipPaperModeSelect')?.value || 'auto';
+    const showChiefRef = Boolean(modal?.querySelector('#slipShowChiefRefCb')?.checked);
+    const matchDate = (modal?.querySelector('#slipMatchDateInput')?.value || '').trim();
+
+    const winPtsMain = Math.max(5, Math.min(30, Number(modal?.querySelector('#slipWinPtsMain')?.value) || 21));
+    const maxPtsMain = Math.max(winPtsMain, Math.min(35, Number(modal?.querySelector('#slipMaxPtsMain')?.value) || winPtsMain));
+    const swapPtsMain = Math.max(0, Math.min(maxPtsMain, Number(modal?.querySelector('#slipSwapPtsMain')?.value) || 0));
+
+    const winPtsDecider = Math.max(5, Math.min(30, Number(modal?.querySelector('#slipWinPtsDecider')?.value) || 15));
+    const maxPtsDecider = Math.max(winPtsDecider, Math.min(35, Number(modal?.querySelector('#slipMaxPtsDecider')?.value) || winPtsDecider));
+    const swapPtsDecider = Math.max(0, Math.min(maxPtsDecider, Number(modal?.querySelector('#slipSwapPtsDecider')?.value) || 0));
+
+    return {
+      setsCount, paperMode, showChiefRef, matchDate,
+      winPtsMain, maxPtsMain, swapPtsMain,
+      winPtsDecider, maxPtsDecider, swapPtsDecider
+    };
+  }
+
+  function getScopeSlipMatchesRaw() {
+    const modal = document.getElementById('matchSlipPrintModal');
+    const scopeVal = modal?.querySelector('#slipCatScopeSelect')?.value || 'ALL';
+    let targetCats = [];
+    if (scopeVal === 'ALL') {
+      targetCats = categories.filter(c => c.isBracketVisible && canEditCategory(c));
+    } else {
+      const cat = categories.find(c => String(c.id) === String(scopeVal));
+      if (cat) targetCats = [cat];
+    }
+    const all = [];
+    targetCats.forEach(cat => {
+      all.push(...collectCategoryMatchesForSlips(cat));
+    });
+    return all;
+  }
+
+  function getFilteredSlipMatches() {
+    const modal = document.getElementById('matchSlipPrintModal');
+    const roundVal = modal?.querySelector('#slipRoundFilterSelect')?.value || 'ALL';
+    const skipBye = Boolean(modal?.querySelector('#slipSkipByeCb')?.checked);
+    const skipDone = Boolean(modal?.querySelector('#slipSkipDoneCb')?.checked);
+    const includeTbd = Boolean(modal?.querySelector('#slipIncludeTbdCb')?.checked);
+
+    return getScopeSlipMatchesRaw().filter(m => {
+      if (roundVal !== 'ALL' && m.roundBucket !== roundVal && m.roundName !== roundVal) return false;
+      if (skipBye && m.isBye) return false;
+      if (skipDone && m.isCompleted) return false;
+      if (!includeTbd && !m.hasBothReady) return false;
+      return true;
+    });
+  }
+
+  function rebuildSlipRoundFilterOptions(preferRoundVal = 'ALL') {
+    const modal = document.getElementById('matchSlipPrintModal');
+    const sel = modal?.querySelector('#slipRoundFilterSelect');
+    if (!sel) return;
+    const raw = getScopeSlipMatchesRaw();
+    const seen = new Set();
+    const buckets = [];
+    raw.forEach(m => {
+      if (!seen.has(m.roundBucket)) {
+        seen.add(m.roundBucket);
+        buckets.push(m.roundBucket);
+      }
+    });
+    sel.innerHTML = `<option value="ALL">Tất cả các vòng (${raw.length} trận)</option>` +
+      buckets.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+    if (preferRoundVal !== 'ALL' && seen.has(preferRoundVal)) {
+      sel.value = preferRoundVal;
+    } else {
+      sel.value = 'ALL';
+    }
+    lastRoundPresetBucket = sel.value;
+  }
+
+  function autoSelectVisibleSlipMatches() {
+    selectedSlipMatchUids.clear();
+    getFilteredSlipMatches().forEach(m => selectedSlipMatchUids.add(m.uid));
+  }
+
+  function setSlipModalTab(previewMode) {
+    isSlipPreviewTab = Boolean(previewMode);
+    const modal = document.getElementById('matchSlipPrintModal');
+    if (!modal) return;
+    const listPane = modal.querySelector('#slipMatchesListPane');
+    const prevPane = modal.querySelector('#slipLivePreviewPane');
+    const listBtn = modal.querySelector('#slipTabListBtn');
+    const prevBtn = modal.querySelector('#slipTabPreviewBtn');
+
+    listPane.classList.toggle('hidden', isSlipPreviewTab);
+    prevPane.classList.toggle('hidden', !isSlipPreviewTab);
+
+    if (isSlipPreviewTab) {
+      prevBtn.className = 'px-3 py-1 rounded-lg bg-sky-600 text-white font-black text-[11px] cursor-pointer';
+      listBtn.className = 'px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold text-[11px] cursor-pointer';
+      renderSlipPreviewPane();
+    } else {
+      listBtn.className = 'px-3 py-1 rounded-lg bg-sky-600 text-white font-black text-[11px] cursor-pointer';
+      prevBtn.className = 'px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold text-[11px] cursor-pointer';
+    }
+  }
+
+  function onSlipPointsOrModeChanged(shouldPersist) {
+    const cfg = readSlipConfigFromModal();
+    if (shouldPersist && lastRoundPresetBucket && lastRoundPresetBucket !== 'ALL') {
+      saveRoundPreset(lastRoundPresetBucket, cfg);
+    }
+    renderMatchSlipModalBody();
+  }
+
+  function renderSlipPreviewPane() {
+    const modal = document.getElementById('matchSlipPrintModal');
+    const prevPane = modal?.querySelector('#slipLivePreviewPane');
+    if (!prevPane) return;
+
+    const cfg = readSlipConfigFromModal();
+    const filtered = getFilteredSlipMatches();
+    const selected = filtered.filter(m => selectedSlipMatchUids.has(m.uid));
+
+    if (selected.length === 0) {
+      prevPane.innerHTML = `<div class="py-12 text-center text-xs text-slate-400">Hãy tích chọn ít nhất 1 trận đấu ở tab "Danh Sách Trận" để xem trước phiếu in.</div>`;
+      return;
+    }
+
+    // Xem trước tối đa 4 tờ đầu tiên để mượt mà (khi bấm In sẽ in đủ 100% các trận đã chọn)
+    const { pages } = buildPrintPagesForSlips(selected, cfg, true);
+    const previewPages = pages.slice(0, 4);
+
+    prevPane.innerHTML = `
+      ${pages.length > 4 ? `<div class="text-center text-[11px] font-bold text-amber-300 mb-2">Đang hiển thị xem trước 4 / ${pages.length} trang đầu tiên (khi bấm In sẽ xuất đủ toàn bộ ${selected.length} trận).</div>` : ''}
+      <div class="space-y-4 overflow-x-auto pb-2">
+        ${previewPages.map(p => `
+          <div class="slip-preview-frame ${p.orientation === 'landscape' ? 'is-a4-land' : 'is-a4-port'}">
+            ${p.html}
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    requestAnimationFrame(() => autoFitAllSlipLabelsInRoot(prevPane));
+  }
+
+  function renderMatchSlipModalBody() {
+    const modal = document.getElementById('matchSlipPrintModal');
+    if (!modal) return;
+    const cfg = readSlipConfigFromModal();
+
+    // Ẩn/hiện cụm Hiệp 3
+    const set3Group = modal.querySelector('#slipSet3Group');
+    const set12Label = modal.querySelector('#slipSet12Label');
+    const swapMainWrap = modal.querySelector('#slipSwapMainWrap');
+    if (cfg.setsCount === 1) {
+      set3Group.classList.add('hidden');
+      set12Label.textContent = '1 Hiệp duy nhất:';
+      swapMainWrap.classList.remove('hidden');
+      swapMainWrap.classList.add('inline-flex');
+    } else {
+      set3Group.classList.remove('hidden');
+      set12Label.textContent = 'Hiệp 1 & 2:';
+      swapMainWrap.classList.add('hidden');
+      swapMainWrap.classList.remove('inline-flex');
+    }
+
+    const filtered = getFilteredSlipMatches();
+    const selected = filtered.filter(m => selectedSlipMatchUids.has(m.uid));
+    const { pages, a5Count, a4Count } = buildPrintPagesForSlips(selected, cfg, false);
+
+    // Cập nhật nhãn khổ giấy tự động
+    const paperBadge = modal.querySelector('#slipEffectivePaperBadge');
+    if (selected.length === 0) {
+      const sampleCat = categories.find(c => String(c.id) === String(modal.querySelector('#slipCatScopeSelect')?.value)) || getActiveCategory();
+      const isTeam3Sample = isSlipTeam3Comp(normalizeCompTypeKey(sampleCat?.compType));
+      const maxPts = cfg.setsCount === 1 ? cfg.maxPtsMain : Math.max(cfg.maxPtsMain, cfg.maxPtsDecider);
+      const sz = cfg.paperMode === 'a4' ? 'a4' : (cfg.paperMode === 'a5' ? 'a5' : ((isTeam3Sample || maxPts > 25) ? 'a4' : 'a5'));
+      paperBadge.textContent = sz === 'a4' ? '⚡ A4 Ngang • 1 phiếu/trang' : '⚡ A5 • 2 phiếu / A4 đứng';
+    } else if (a5Count > 0 && a4Count > 0) {
+      paperBadge.textContent = `⚡ Hỗn hợp: ${a5Count} phiếu A5 + ${a4Count} phiếu A4 (${pages.length} trang)`;
+    } else if (a4Count > 0) {
+      paperBadge.textContent = `📰 Khổ A4 Ngang • ${a4Count} phiếu (${pages.length} trang)`;
+    } else {
+      paperBadge.textContent = `📄 Khổ A5 • ${a5Count} phiếu (${pages.length} tờ A4 đứng)`;
+    }
+
+    // Cập nhật bộ đếm & nút In
+    const counterBadge = modal.querySelector('#slipSelectedCounterBadge');
+    if (counterBadge) {
+      counterBadge.textContent = `Đã chọn: ${selected.length} trận • ${pages.length} trang giấy`;
+    }
+    const printBtn = modal.querySelector('#confirmPrintSlipsBtn');
+    const printBtnText = modal.querySelector('#confirmPrintSlipsBtnText');
+    if (printBtn) {
+      printBtn.disabled = selected.length === 0;
+      printBtn.classList.toggle('opacity-50', selected.length === 0);
+      printBtn.classList.toggle('cursor-not-allowed', selected.length === 0);
+    }
+    if (printBtnText) {
+      printBtnText.textContent = selected.length > 0
+        ? `🖨️ IN PHIẾU THI ĐẤU (${selected.length} TRẬN • ${pages.length} TRANG)`
+        : '🖨️ IN PHIẾU THI ĐẤU';
+    }
+
+    // Render danh sách trận
+    const listEl = modal.querySelector('#slipMatchesChecklist');
+    if (filtered.length === 0) {
+      listEl.innerHTML = `
+        <div class="py-10 text-center bg-slate-900/60 border-2 border-dashed border-slate-700 rounded-xl">
+          <div class="text-2xl mb-1.5">📭</div>
+          <div class="text-xs font-black text-slate-300">Không có trận đấu phù hợp với bộ lọc hiện tại</div>
+          <p class="text-[11px] text-slate-400 mt-1">Thử bật "Hiện cả trận chưa đủ VĐV" hoặc bỏ lọc "Ẩn trận đã có kết quả".</p>
+        </div>
+      `;
+    } else {
+      listEl.innerHTML = filtered.map((m, idx) => {
+        const checked = selectedSlipMatchUids.has(m.uid);
+        const maxPts = cfg.setsCount === 1 ? cfg.maxPtsMain : Math.max(cfg.maxPtsMain, cfg.maxPtsDecider);
+        const slipSize = resolveSlipPaperSize(m, cfg.paperMode, maxPts).toUpperCase();
+        const aName = m.a.isTBD ? `<span class="italic text-slate-400">${escapeHtml(m.a.tbdText)}</span>` : `<span class="text-sky-200 font-extrabold">${escapeHtml(m.a.displayLabel)}</span>`;
+        const bName = m.b.isTBD ? `<span class="italic text-slate-400">${escapeHtml(m.b.tbdText)}</span>` : `<span class="text-rose-200 font-extrabold">${escapeHtml(m.b.displayLabel)}</span>`;
+        const statusBadge = m.isCompleted
+          ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9.5px] font-black">Đã xong</span>'
+          : (m.hasBothReady
+              ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[9.5px] font-black">Sẵn sàng</span>'
+              : '<span class="px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 text-[9.5px] font-bold">Chờ VĐV</span>');
+
+        return `
+          <label class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border text-xs cursor-pointer transition-all ${
+            checked ? 'bg-emerald-950/45 border-emerald-500/60 text-white' : 'bg-slate-900/75 border-slate-800 text-slate-300 hover:bg-slate-800/75'
+          }">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <input type="checkbox" value="${escapeHtml(m.uid)}" ${checked ? 'checked' : ''} class="slip-match-cb w-4 h-4 accent-emerald-500 rounded shrink-0 cursor-pointer" />
+              <span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-700 text-amber-300 font-black text-[10.5px] shrink-0">
+                ${m.matchNo ? `Trận ${escapeHtml(m.matchNo)}` : `#${idx + 1}`}
+              </span>
+              <div class="min-w-0 flex-1">
+                <div class="truncate text-xs">
+                  ${aName} <span class="text-slate-500 font-black mx-1">vs</span> ${bName}
+                </div>
+                <div class="text-[10px] text-slate-400 mt-0.5 truncate">
+                  ${escapeHtml(m.ageGroup)} — ${escapeHtml(m.compLabel)} • <span class="text-sky-300 font-semibold">${escapeHtml(m.roundName)}</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${statusBadge}
+              <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[9.5px] font-black ${slipSize === 'A4' ? 'text-amber-300' : 'text-cyan-300'}">${slipSize}</span>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.slip-match-cb').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const uid = e.target.value;
+          if (e.target.checked) selectedSlipMatchUids.add(uid);
+          else selectedSlipMatchUids.delete(uid);
+          renderMatchSlipModalBody();
+        });
+      });
+    }
+
+    if (isSlipPreviewTab) {
+      renderSlipPreviewPane();
+    }
+  }
+
+  // 8. Mở Modal In Phiếu (chế độ hàng loạt hoặc chế độ lẻ 1 trận từ Modal Chi Tiết Trận Đấu)
+  function openMatchSlipModal(options = {}) {
+    const { singleCatId = null, singleMatchId = null } = options;
+    const modal = ensureMatchSlipModal();
+
+    const editableDrawnCats = categories.filter(c => c.isBracketVisible && canEditCategory(c));
+    if (editableDrawnCats.length === 0) {
+      showToast('Chưa có nội dung nào được bốc thăm để in phiếu thi đấu!', 'error');
+      return;
+    }
+
+    const activeCat = getActiveCategory();
+    const targetCatId = singleCatId || (activeCat && activeCat.isBracketVisible ? activeCat.id : editableDrawnCats[0].id);
+
+    // Đổ danh sách nội dung
+    const catSelect = modal.querySelector('#slipCatScopeSelect');
+    catSelect.innerHTML = editableDrawnCats.map(c => {
+      const cfg = COMP_CONFIG_SAFE(c.compType);
+      return `<option value="${c.id}">${escapeHtml(normalizeAgeGroupTitle(c.title))} — ${escapeHtml(cfg.label)}</option>`;
+    }).join('') + (editableDrawnCats.length > 1 ? `<option value="ALL">⚡ Tất cả nội dung đã bốc thăm (${editableDrawnCats.length} nội dung)</option>` : '');
+    catSelect.value = String(targetCatId);
+
+    // Nếu mở in lẻ 1 trận từ Modal Chi Tiết Trận Đấu -> bật đủ bộ lọc để luôn thấy đúng trận đó và chỉ tích chọn đúng 1 trận
+    if (singleMatchId) {
+      modal.querySelector('#slipSkipByeCb').checked = false;
+      modal.querySelector('#slipSkipDoneCb').checked = false;
+      modal.querySelector('#slipIncludeTbdCb').checked = true;
+      rebuildSlipRoundFilterOptions('ALL');
+
+      const raw = getScopeSlipMatchesRaw();
+      const targetUid = `${targetCatId}__${singleMatchId}`;
+      const matchedItem = raw.find(m => m.uid === targetUid);
+      if (matchedItem) {
+        modal.querySelector('#slipRoundFilterSelect').value = matchedItem.roundBucket;
+        lastRoundPresetBucket = matchedItem.roundBucket;
+        const savedMap = loadRoundPresetsMap();
+        if (savedMap[matchedItem.roundBucket]) {
+          applySlipConfigToInputs(savedMap[matchedItem.roundBucket]);
+        }
+      }
+      selectedSlipMatchUids.clear();
+      selectedSlipMatchUids.add(targetUid);
+    } else {
+      modal.querySelector('#slipSkipByeCb').checked = true;
+      modal.querySelector('#slipSkipDoneCb').checked = false;
+      modal.querySelector('#slipIncludeTbdCb').checked = false;
+      rebuildSlipRoundFilterOptions('ALL');
+      autoSelectVisibleSlipMatches();
+    }
+
+    setSlipModalTab(false);
+    renderMatchSlipModalBody();
+    modal.classList.remove('hidden');
+  }
+
+  // 9. Thực thi in các Phiếu Thi Đấu đã chọn (tự động co chữ chính xác trước khi gọi window.print)
+  async function executePrintSelectedMatchSlips() {
+    if (!batchPrintContainer) return;
+    const cfg = readSlipConfigFromModal();
+    const filtered = getFilteredSlipMatches();
+    const selected = filtered.filter(m => selectedSlipMatchUids.has(m.uid));
+
+    if (selected.length === 0) {
+      showToast('Vui lòng tích chọn ít nhất 1 trận đấu để in phiếu!', 'error');
+      return;
+    }
+
+    // Lưu cấu hình vòng hiện tại để lần sau mở lại nhớ sẵn
+    if (lastRoundPresetBucket && lastRoundPresetBucket !== 'ALL') {
+      saveRoundPreset(lastRoundPresetBucket, cfg);
+    }
+
+    const { pages, a5Count, a4Count } = buildPrintPagesForSlips(selected, cfg, false);
+
+    // Thiết lập quy tắc @page tự động đúng hướng giấy
+    const primaryOrientation = (a5Count > 0 && a4Count === 0) ? 'portrait' : (a4Count > 0 && a5Count === 0 ? 'landscape' : pages[0].orientation);
+    const defaultMargin = primaryOrientation === 'portrait' ? '6mm' : '7mm';
+    dynamicSlipPageStyle.textContent = `
+      @media print {
+        @page { size: A4 ${primaryOrientation}; margin: ${defaultMargin}; }
+        @page nmq_slip_portrait { size: A4 portrait; margin: 6mm; }
+        @page nmq_slip_landscape { size: A4 landscape; margin: 7mm; }
+      }
+    `;
+
+    batchPrintContainer.innerHTML = '';
+    pages.forEach(p => {
+      const sec = document.createElement('section');
+      sec.className = `slip-print-page ${p.orientation === 'landscape' ? 'slip-named-landscape' : 'slip-named-portrait'}`;
+      sec.innerHTML = p.html;
+      batchPrintContainer.appendChild(sec);
+    });
+
+    // Bước đo ngoài màn hình để hàm tự co cỡ chữ tính toán chính xác theo đúng bề rộng milimet thực tế trước khi in
+    batchPrintContainer.style.display = 'block';
+    batchPrintContainer.style.position = 'fixed';
+    batchPrintContainer.style.left = '-99999px';
+    batchPrintContainer.style.top = '0';
+    batchPrintContainer.style.visibility = 'hidden';
+
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    autoFitAllSlipLabelsInRoot(batchPrintContainer);
+
+    // Trả lại style sạch trước khi bật chế độ in chính thức
+    batchPrintContainer.style.display = '';
+    batchPrintContainer.style.position = '';
+    batchPrintContainer.style.left = '';
+    batchPrintContainer.style.top = '';
+    batchPrintContainer.style.visibility = '';
+
+    document.getElementById('matchSlipPrintModal')?.classList.add('hidden');
+    document.body.classList.add('batch-printing-mode', 'slip-printing-mode');
+
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    window.print();
+  }
+
+  window.addEventListener('afterprint', () => {
+    document.body.classList.remove('slip-printing-mode');
+    if (dynamicSlipPageStyle) dynamicSlipPageStyle.textContent = '';
+  });
+
+  // 10. Gắn sự kiện cho 2 vị trí nút bấm đã chốt
+  document.getElementById('openMatchSlipModalBtn')?.addEventListener('click', () => {
+    openMatchSlipModal();
+  });
+
+  document.getElementById('mdPrintSingleSlipBtn')?.addEventListener('click', () => {
+    const current = getActiveCategory();
+    if (!current || !activeModalMatch || !activeModalMatch.matchId) {
+      showToast('Không xác định được trận đấu để in phiếu!', 'error');
+      return;
+    }
+    openMatchSlipModal({
+      singleCatId: current.id,
+      singleMatchId: activeModalMatch.matchId
+    });
+  });
+
+  // Cập nhật ngay trạng thái nút theo quyền hiện tại
+  updateViewerControlLayout();
 })();
 
   </script>
