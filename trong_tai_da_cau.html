@@ -82,7 +82,8 @@
       width: 100%;
       height: 100dvh;
       overflow-y: auto;
-      padding: 14px 12px 24px;
+      overflow-x: hidden;
+      padding: 12px 10px 24px;
       background:
         radial-gradient(circle at 12% 8%, rgba(14, 165, 233, 0.2), transparent 42%),
         radial-gradient(circle at 88% 92%, rgba(249, 115, 22, 0.18), transparent 44%),
@@ -94,10 +95,11 @@
     .setup-card {
       width: 100%;
       max-width: 520px;
+      min-width: 0;
       background: rgba(15, 27, 46, 0.94);
       border: 1px solid rgba(56, 189, 248, 0.3);
       border-radius: 20px;
-      padding: 16px 14px;
+      padding: 15px 12px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
     }
     .setup-header {
@@ -107,15 +109,28 @@
       margin-bottom: 14px;
     }
     .setup-title {
-      font-size: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 20px;
       font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.6px;
+      margin: 0;
+    }
+    .setup-title-text {
       background: linear-gradient(90deg, #38bdf8, #34d399, #fbbf24);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      margin: 0;
     }
+    .sc-icon {
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    .sc-icon-lg { width: 28px; height: 28px; }
+    .sc-icon-sm { width: 15px; height: 15px; }
     .setup-sub {
       font-size: 11.5px;
       color: #94a3b8;
@@ -147,9 +162,11 @@
     }
     .owner-row {
       display: flex;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
       align-items: center;
       margin-bottom: 14px;
+      min-width: 0;
     }
     .owner-row label {
       font-size: 11.5px;
@@ -158,7 +175,8 @@
       white-space: nowrap;
     }
     .owner-row input {
-      flex: 1;
+      flex: 1 1 120px;
+      min-width: 0;
       height: 36px;
       border-radius: 10px;
       border: 1px solid #334155;
@@ -171,10 +189,17 @@
     }
     .owner-row input:focus { border-color: #38bdf8; }
 
+    /* Màn hình dọc: 1 cột từ 1 -> 10 gọn đẹp, không tràn; màn hình ngang/lớn: 2 cột */
     .courts-grid-10 {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: 1fr;
       gap: 8px;
+      width: 100%;
+    }
+    @media (min-width: 560px) and (orientation: landscape), (min-width: 700px) {
+      .courts-grid-10 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
     .court-pick-btn {
       display: flex;
@@ -182,7 +207,7 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 4px;
-      padding: 11px 11px;
+      padding: 11px 12px;
       border-radius: 14px;
       border: 1.5px solid #243656;
       background: #0b1628;
@@ -190,7 +215,10 @@
       cursor: pointer;
       text-align: left;
       transition: all 0.15s;
-      min-height: 66px;
+      min-height: 62px;
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
     }
     .court-pick-btn:active { transform: scale(0.97); }
     .court-pick-btn:hover { border-color: #38bdf8; background: #10203a; }
@@ -380,20 +408,7 @@
     .mini-icon-btn.accent { border-color: #38bdf8; color: #7dd3fc; }
     .mini-icon-btn.danger { border-color: rgba(244, 63, 94, 0.5); color: #fda4af; }
 
-    /* Thanh cảnh báo mất mạng / lưu cục bộ */
-    #offlineStatusBar {
-      padding: 5px 10px;
-      background: linear-gradient(90deg, #7c2d12, #9a3412);
-      border-bottom: 1px solid #fb923c;
-      color: #ffedd5;
-      font-size: 11px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-shrink: 0;
-    }
+
 
     /* Thanh Hiệp & Tỉ số tổng */
     .ref-set-strip {
@@ -435,16 +450,33 @@
       border-color: rgba(16, 185, 129, 0.5);
       color: #a7f3d0;
     }
-    .sync-mini-badge {
-      font-size: 9.5px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 99px;
-      white-space: nowrap;
+    .sync-cloud-btn {
+      width: 30px;
+      height: 26px;
+      padding: 0;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
       flex-shrink: 0;
+      transition: background-color 0.2s, border-color 0.2s, color 0.2s;
     }
-    .sync-mini-badge.ok { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
-    .sync-mini-badge.local { background: rgba(245, 158, 11, 0.2); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .sync-cloud-btn svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+    .sync-cloud-btn.saved {
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.55);
+      color: #22c55e;
+    }
+    .sync-cloud-btn.unsaved {
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.65);
+      color: #ef4444;
+    }
 
     .sets-won-pill {
       display: inline-flex;
@@ -543,11 +575,19 @@
     #scoringView {
       flex: 1;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 6px;
       padding: 6px;
       min-height: 0;
       overflow: hidden;
+      position: relative;
+    }
+
+    /* Khi bấm Hội ý trên màn hình ngang / rộng: chèn cột Hội ý ở chính giữa 2 điểm số (0% che điểm) */
+    @media (min-width: 560px) {
+      #scoringView.has-timeout {
+        grid-template-columns: minmax(0, 1fr) minmax(175px, 230px) minmax(0, 1fr);
+      }
     }
 
     .side-col {
@@ -556,58 +596,57 @@
       border-radius: 16px;
       overflow: hidden;
       min-height: 0;
+      min-width: 0;
       position: relative;
       user-select: none;
     }
+    /* Xanh biển sáng tươi & Đỏ tươi rực rỡ */
     .side-col.is-blue {
-      background: linear-gradient(180deg, #0b2653 0%, #0d1d3b 100%);
-      border: 2px solid #2563eb;
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 52%, #1d4ed8 100%);
+      border: 2.5px solid #7dd3fc;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }
     .side-col.is-red {
-      background: linear-gradient(180deg, #56101f 0%, #340e1a 100%);
-      border: 2px solid #e11d48;
+      background: linear-gradient(180deg, #ff3b3b 0%, #ef233c 52%, #d90429 100%);
+      border: 2.5px solid #fca5a5;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }
     .side-col.is-serving.is-blue {
       border-color: #facc15;
-      box-shadow: inset 0 0 0 1px rgba(250, 204, 21, 0.45), 0 0 18px rgba(37, 99, 235, 0.4);
+      box-shadow: inset 0 0 0 1.5px rgba(250, 204, 21, 0.6), 0 0 22px rgba(14, 165, 233, 0.55);
     }
     .side-col.is-serving.is-red {
       border-color: #facc15;
-      box-shadow: inset 0 0 0 1px rgba(250, 204, 21, 0.45), 0 0 18px rgba(225, 29, 72, 0.4);
+      box-shadow: inset 0 0 0 1.5px rgba(250, 204, 21, 0.6), 0 0 22px rgba(239, 35, 60, 0.55);
     }
 
     .side-head {
-      padding: 7px 7px 5px;
+      padding: 6px 7px 6px;
       text-align: center;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(6, 14, 26, 0.24);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
       flex-shrink: 0;
     }
     .side-tag-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       gap: 4px;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
-    .side-color-chip {
-      font-size: 9.5px;
-      font-weight: 900;
-      padding: 2px 6px;
-      border-radius: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-    .is-blue .side-color-chip { background: #2563eb; color: #fff; }
-    .is-red .side-color-chip { background: #e11d48; color: #fff; }
 
     .serve-btn {
-      font-size: 9.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 10.5px;
       font-weight: 900;
-      padding: 2px 6px;
+      padding: 2px 9px;
       border-radius: 99px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(15, 23, 42, 0.45);
-      color: #94a3b8;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(6, 14, 26, 0.35);
+      color: #f1f5f9;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -615,14 +654,15 @@
       background: #facc15;
       border-color: #fef08a;
       color: #091322;
-      box-shadow: 0 0 10px rgba(250, 204, 21, 0.65);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.75);
     }
 
     .side-name {
-      font-size: clamp(12px, 3.6vw, 17px);
+      font-size: clamp(12.5px, 3.7vw, 18px);
       font-weight: 900;
-      line-height: 1.2;
+      line-height: 1.18;
       color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -630,9 +670,9 @@
       word-break: break-word;
     }
     .side-unit {
-      font-size: clamp(10px, 2.7vw, 12px);
-      font-weight: 600;
-      color: rgba(226, 232, 240, 0.8);
+      font-size: clamp(10px, 2.7vw, 12.5px);
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.9);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -649,28 +689,130 @@
       cursor: pointer;
       position: relative;
       transition: background 0.1s, transform 0.08s;
-      padding: 4px;
+      padding: 2px;
+      overflow: hidden;
     }
     .score-tap-zone:active {
       transform: scale(0.97);
-      background: rgba(255, 255, 255, 0.12);
-    }
-    .score-big-num {
-      font-size: clamp(58px, 19vw, 118px);
-      font-weight: 900;
-      line-height: 0.95;
-      color: #ffffff;
-      text-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-    }
-    .score-tap-hint {
-      margin-top: 6px;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 99px;
       background: rgba(255, 255, 255, 0.14);
-      color: rgba(255, 255, 255, 0.92);
-      letter-spacing: 0.3px;
+    }
+    .score-tap-zone.is-locked {
+      cursor: default;
+    }
+    .score-tap-zone.is-locked:active {
+      transform: none;
+      background: transparent;
+    }
+    /* Điểm số to gấp đôi (+100%) so với bản trước, tự co nhẹ khi 2 chữ số để không tràn cột */
+    .score-big-num {
+      font-size: clamp(116px, 38vw, 236px);
+      font-weight: 900;
+      line-height: 0.88;
+      letter-spacing: -0.04em;
+      color: #ffffff;
+      text-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .score-big-num.is-two-digit {
+      font-size: clamp(92px, 31vw, 215px);
+      letter-spacing: -0.055em;
+    }
+
+
+    /* ================= KHUNG HỘI Ý ĐẾM NGƯỢC Ở GIỮA 2 ĐIỂM SỐ (KHÔNG CHE ĐIỂM) ================= */
+    #refTimeoutCenterCard {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(6, 14, 26, 0.95);
+      border: 2.5px solid #facc15;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), 0 0 0 3px rgba(250, 204, 21, 0.22);
+      z-index: 30;
+    }
+    .to-card-row1 {
+      font-size: clamp(14px, 3.8vw, 18px);
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #facc15;
+      line-height: 1.1;
+    }
+    .to-card-row2 {
+      font-size: clamp(13px, 3.5vw, 17px);
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      word-break: break-word;
+    }
+    .to-card-clock {
+      width: 100%;
+      min-width: 138px;
+      padding: 6px 14px;
+      border-radius: 12px;
+      background: #facc15;
+      color: #000000;
+      font-size: clamp(36px, 10.5vw, 56px);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: 1px;
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.16);
+    }
+    .to-card-stop-btn {
+      margin-top: 2px;
+      padding: 5px 14px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .to-card-stop-btn:active { transform: scale(0.95); }
+
+    /* Màn hình dọc: đẩy số điểm lên nửa trên và đặt khung Hội ý ngay giữa nửa dưới -> TO RÕ & KHÔNG CHE ĐIỂM */
+    @media (max-width: 559px) {
+      #scoringView.has-timeout .score-tap-zone {
+        justify-content: flex-start;
+        padding-top: clamp(8px, 2.2vh, 22px);
+        padding-bottom: 168px;
+      }
+      #scoringView.has-timeout .score-big-num {
+        font-size: clamp(92px, 31vw, 148px);
+      }
+      #scoringView.has-timeout .score-big-num.is-two-digit {
+        font-size: clamp(78px, 26vw, 130px);
+      }
+
+      #scoringView.has-timeout #refTimeoutCenterCard {
+        position: absolute;
+        left: 50%;
+        bottom: 54px;
+        transform: translateX(-50%);
+        width: min(86%, 290px);
+      }
+    }
+    @media (min-width: 560px) {
+      #scoringView.has-timeout #refTimeoutCenterCard {
+        align-self: center;
+        width: 100%;
+      }
+      #scoringView.has-timeout .score-big-num {
+        font-size: clamp(92px, 18vw, 196px);
+      }
+      #scoringView.has-timeout .score-big-num.is-two-digit {
+        font-size: clamp(78px, 15.5vw, 176px);
+      }
     }
     .score-flash {
       animation: scorePop 0.22s ease-out;
@@ -951,12 +1093,12 @@
       overflow: hidden;
     }
     .tv-side.is-blue {
-      background: linear-gradient(160deg, #1e3a8a 0%, #0c1f4a 100%);
-      border: 4px solid #3b82f6;
+      background: linear-gradient(160deg, #0ea5e9 0%, #0284c7 52%, #1d4ed8 100%);
+      border: 4px solid #7dd3fc;
     }
     .tv-side.is-red {
-      background: linear-gradient(160deg, #881337 0%, #3f0919 100%);
-      border: 4px solid #f43f5e;
+      background: linear-gradient(160deg, #ff3b3b 0%, #ef233c 52%, #d90429 100%);
+      border: 4px solid #fca5a5;
     }
     .tv-side.is-serving {
       border-color: #facc15;
@@ -1054,10 +1196,7 @@
       <button id="authGateSubmitBtn" type="button" class="btn-primary" style="width:100%; height:46px; font-size:14px; text-transform:uppercase; margin-bottom:8px;">
         🔓 MỞ KHÓA SÂN &amp; TIẾP TỤC
       </button>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <button id="authGateSwitchCourtBtn" type="button" class="btn-secondary" style="font-size:12px;">🔄 Chọn Sân khác</button>
-        <button id="authGateOpenTvBtn" type="button" class="btn-secondary" style="font-size:12px; border-color:#38bdf8; color:#7dd3fc;">📺 Xem TV (Chỉ xem)</button>
-      </div>
+      <button id="authGateSwitchCourtBtn" type="button" class="btn-secondary" style="width:100%; font-size:12.5px;">🔄 Chọn Sân khác</button>
       <div style="margin-top:12px; font-size:10.5px; color:#64748b; font-weight:600;">
         Dữ liệu trận đấu đang diễn ra luôn được lưu tự động an toàn.
       </div>
@@ -1068,7 +1207,18 @@
   <section id="setupScreen">
     <div class="setup-card">
       <div class="setup-header">
-        <h1 class="setup-title">🏸 Trọng Tài Đá Cầu • 10 Sân</h1>
+        <h1 class="setup-title"><svg class="sc-icon sc-icon-lg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M31 44 C20 33 12 20 15 10 C20 6 27 19 30 31 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.2"/>
+  <path d="M33 44 C44 33 52 20 49 10 C44 6 37 19 34 31 Z" fill="#fb923c" stroke="#ea580c" stroke-width="1.2"/>
+  <path d="M31.5 44 C24 31 21 15 26 5 C31 3 33 18 32 36 Z" fill="#ffffff" stroke="#0284c7" stroke-width="1.2"/>
+  <path d="M32.5 44 C40 31 43 15 38 5 C33 3 31 18 32 36 Z" fill="#f8fafc" stroke="#f97316" stroke-width="1.2"/>
+  <path d="M31.2 42 Q26.5 23 26.5 7" stroke="#0ea5e9" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M32.8 42 Q37.5 23 37.5 7" stroke="#f97316" stroke-width="1.1" stroke-linecap="round"/>
+  <rect x="28.5" y="42" width="7" height="7" rx="1.5" fill="#facc15" stroke="#b45309" stroke-width="1"/>
+  <ellipse cx="32" cy="56" rx="14" ry="4" fill="#0f172a" stroke="#475569" stroke-width="1"/>
+  <ellipse cx="32" cy="53" rx="13" ry="3.6" fill="#f8fafc" stroke="#94a3b8" stroke-width="0.9"/>
+  <ellipse cx="32" cy="50" rx="11.5" ry="3.2" fill="#ef4444" stroke="#b91c1c" stroke-width="0.9"/>
+</svg><span class="setup-title-text">Trọng Tài</span></h1>
         <div class="setup-sub">Bảo mật mật khẩu từng sân • Lưu liên tục chống mất mạng &amp; tự gửi kết quả lên Schema</div>
       </div>
 
@@ -1107,24 +1257,21 @@
       </div>
       <div class="ref-topbar-right">
         <button id="swapSidesTopBtn" type="button" class="mini-icon-btn" title="Đổi bên hiển thị Trái/Phải khớp vị trí trên sân">⇄ Đổi</button>
-        <button id="openTvBoardBtn" type="button" class="mini-icon-btn accent" title="Mở Bảng Điểm TV cho sân này">📺</button>
         <button id="soundToggleBtn" type="button" class="mini-icon-btn" title="Bật/Tắt tiếng bíp">🔊</button>
         <button id="openSettingsBtn" type="button" class="mini-icon-btn" title="Cài đặt luật điểm &amp; bảng điểm">⚙️</button>
         <button id="lockLogoutTopBtn" type="button" class="mini-icon-btn danger" title="Khóa / Đăng xuất khỏi sân">🔒</button>
       </div>
     </header>
 
-    <!-- Thanh cảnh báo mất mạng / đang chờ đồng bộ -->
-    <div id="offlineStatusBar" class="hidden">
-      <span id="offlineStatusText">⚠️ Mất kết nối mạng — Đang lưu tự động trên máy, sẽ đồng bộ ngay khi có mạng!</span>
-      <button id="retrySyncNowBtn" type="button" class="banner-cta-btn" style="padding:3px 8px; font-size:10.5px;">↻ Thử lại</button>
-    </div>
-
     <!-- Set strip -->
     <div id="refSetStrip" class="ref-set-strip hidden">
       <div id="refSetPills" class="set-pill-group"></div>
       <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
-        <span id="refSyncBadge" class="sync-mini-badge ok">☁️ Đã lưu</span>
+        <button id="refSyncBadge" type="button" class="sync-cloud-btn saved" title="Đã lưu lên máy chủ" aria-label="Trạng thái lưu đám mây">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/>
+          </svg>
+        </button>
         <div class="sets-won-pill" title="Tỉ số hiệp thắng (Xanh - Đỏ)">
           <span style="font-size:9.5px; color:#94a3b8; font-weight:800;">HIỆP</span>
           <span id="refSetsWonLeft" class="c-blue">0</span>
@@ -1140,7 +1287,18 @@
     <!-- 2A. Màn hình chờ trận -->
     <div id="waitingView">
       <div class="wait-card">
-        <div style="font-size:40px; margin-bottom:6px;">🏸</div>
+        <svg style="width:54px; height:54px; display:block; margin:0 auto 8px;" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M31 44 C20 33 12 20 15 10 C20 6 27 19 30 31 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.2"/>
+  <path d="M33 44 C44 33 52 20 49 10 C44 6 37 19 34 31 Z" fill="#fb923c" stroke="#ea580c" stroke-width="1.2"/>
+  <path d="M31.5 44 C24 31 21 15 26 5 C31 3 33 18 32 36 Z" fill="#ffffff" stroke="#0284c7" stroke-width="1.2"/>
+  <path d="M32.5 44 C40 31 43 15 38 5 C33 3 31 18 32 36 Z" fill="#f8fafc" stroke="#f97316" stroke-width="1.2"/>
+  <path d="M31.2 42 Q26.5 23 26.5 7" stroke="#0ea5e9" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M32.8 42 Q37.5 23 37.5 7" stroke="#f97316" stroke-width="1.1" stroke-linecap="round"/>
+  <rect x="28.5" y="42" width="7" height="7" rx="1.5" fill="#facc15" stroke="#b45309" stroke-width="1"/>
+  <ellipse cx="32" cy="56" rx="14" ry="4" fill="#0f172a" stroke="#475569" stroke-width="1"/>
+  <ellipse cx="32" cy="53" rx="13" ry="3.6" fill="#f8fafc" stroke="#94a3b8" stroke-width="0.9"/>
+  <ellipse cx="32" cy="50" rx="11.5" ry="3.2" fill="#ef4444" stroke="#b91c1c" stroke-width="0.9"/>
+</svg>
         <div id="waitCourtTitle" style="font-size:17px; font-weight:900; color:#38bdf8; text-transform:uppercase;">SÂN 1 — SẴN SÀNG</div>
         <p style="font-size:12.5px; color:#94a3b8; margin:8px 0 16px; line-height:1.45;">
           Đang chờ Thư ký bấm <strong>Chi tiết trận → Đẩy xuống Sân</strong> trên Schema.<br />
@@ -1160,23 +1318,22 @@
     <!-- 2B. Màn hình Bốc thăm trước trận -->
     <div id="preMatchView" class="hidden">
       <div class="prematch-card">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px;">
-          <span id="pmMatchNoBadge" style="background:#f59e0b; color:#091322; font-weight:900; font-size:11px; padding:3px 8px; border-radius:7px;">TRẬN --</span>
-          <span id="pmRuleBadge" style="background:#16243d; color:#7dd3fc; border:1px solid #38bdf8; font-weight:800; font-size:10.5px; padding:3px 8px; border-radius:7px;">3H: 21/30</span>
+        <div style="display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:6px; margin-bottom:10px;">
+          <span id="pmMatchNoBadge" style="background:#f59e0b; color:#091322; font-weight:900; font-size:11px; padding:4px 8px; border-radius:7px; white-space:nowrap;">TRẬN --</span>
+          <span id="pmRoundBadge" style="text-align:center; font-size:13.5px; font-weight:900; color:#facc15; text-transform:uppercase; letter-spacing:0.4px; line-height:1.15; padding:0 4px;">VÒNG ĐẤU</span>
+          <span id="pmRuleBadge" style="background:#16243d; color:#7dd3fc; border:1px solid #38bdf8; font-weight:800; font-size:10px; padding:4px 7px; border-radius:7px; white-space:nowrap;">3H: 21/30</span>
         </div>
         <div id="pmCompTitle" style="font-size:14px; font-weight:900; color:#fff; text-align:center; text-transform:uppercase;"></div>
         <div id="pmRoundSub" style="font-size:11.5px; font-weight:700; color:#94a3b8; text-align:center; margin-top:2px; margin-bottom:12px;"></div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
-          <div style="background:rgba(29,78,216,0.22); border:1.5px solid #3b82f6; border-radius:12px; padding:10px 8px; text-align:center;">
-            <div style="font-size:10px; font-weight:900; color:#60a5fa; text-transform:uppercase;">BÊN XANH (ĐỘI 1)</div>
-            <div id="pmNameA" style="font-size:13.5px; font-weight:900; color:#fff; margin-top:4px; line-height:1.25;"></div>
-            <div id="pmUnitA" style="font-size:11px; color:#bfdbfe; margin-top:2px;"></div>
+          <div style="background:linear-gradient(160deg, #0ea5e9, #1d4ed8); border:2px solid #7dd3fc; border-radius:12px; padding:12px 8px; text-align:center; display:flex; flex-direction:column; justify-content:center;">
+            <div id="pmNameA" style="font-size:14.5px; font-weight:900; color:#fff; line-height:1.25;"></div>
+            <div id="pmUnitA" style="font-size:11.5px; font-weight:700; color:rgba(255,255,255,0.9); margin-top:3px;"></div>
           </div>
-          <div style="background:rgba(190,18,60,0.22); border:1.5px solid #f43f5e; border-radius:12px; padding:10px 8px; text-align:center;">
-            <div style="font-size:10px; font-weight:900; color:#fb7185; text-transform:uppercase;">BÊN ĐỎ (ĐỘI 2)</div>
-            <div id="pmNameB" style="font-size:13.5px; font-weight:900; color:#fff; margin-top:4px; line-height:1.25;"></div>
-            <div id="pmUnitB" style="font-size:11px; color:#fecdd3; margin-top:2px;"></div>
+          <div style="background:linear-gradient(160deg, #ff3b3b, #d90429); border:2px solid #fca5a5; border-radius:12px; padding:12px 8px; text-align:center; display:flex; flex-direction:column; justify-content:center;">
+            <div id="pmNameB" style="font-size:14.5px; font-weight:900; color:#fff; line-height:1.25;"></div>
+            <div id="pmUnitB" style="font-size:11.5px; font-weight:700; color:rgba(255,255,255,0.9); margin-top:3px;"></div>
           </div>
         </div>
 
@@ -1185,8 +1342,8 @@
             1. Chọn bên PHÁT CẦU trước (sau bốc thăm):
           </div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <button id="pmServeABtn" type="button" class="btn-blue" style="border-width:2px;">🏸 Xanh phát cầu</button>
-            <button id="pmServeBBtn" type="button" class="btn-secondary">Đỏ phát cầu</button>
+            <button id="pmServeABtn" type="button" class="btn-blue" style="border-width:2px; display:inline-flex; align-items:center; justify-content:center; gap:5px;">Xanh phát cầu</button>
+            <button id="pmServeBBtn" type="button" class="btn-secondary" style="display:inline-flex; align-items:center; justify-content:center; gap:5px;">Đỏ phát cầu</button>
           </div>
         </div>
 
@@ -1206,15 +1363,13 @@
       <div id="leftCol" class="side-col is-blue">
         <div class="side-head">
           <div class="side-tag-row">
-            <span id="leftColorChip" class="side-color-chip">XANH</span>
-            <button id="leftServeBtn" type="button" class="serve-btn">🏸 Phát cầu</button>
+            <button id="leftServeBtn" type="button" class="serve-btn">Phát cầu</button>
           </div>
           <div id="leftName" class="side-name">---</div>
           <div id="leftUnit" class="side-unit">---</div>
         </div>
         <div id="leftTapZone" class="score-tap-zone">
           <div id="leftScoreNum" class="score-big-num">0</div>
-          <div class="score-tap-hint">CHẠM +1 ĐIỂM</div>
         </div>
         <div class="side-controls">
           <button id="leftMinusBtn" type="button" class="sub-ctrl-btn btn-minus">−1</button>
@@ -1223,18 +1378,24 @@
         </div>
       </div>
 
+      <!-- Khung Hội Ý Đếm Ngược nằm giữa màn hình điểm số 2 VĐV (3 hàng: Hội ý / Tên VĐV / Đồng hồ nền vàng chữ đen) -->
+      <div id="refTimeoutCenterCard" class="hidden" role="status" aria-live="polite">
+        <div class="to-card-row1">HỘI Ý</div>
+        <div id="toCardAthleteName" class="to-card-row2">---</div>
+        <div id="toCardClock" class="to-card-clock">01:00</div>
+        <button id="toCardStopBtn" type="button" class="to-card-stop-btn">✕ Kết thúc</button>
+      </div>
+
       <div id="rightCol" class="side-col is-red">
         <div class="side-head">
           <div class="side-tag-row">
-            <span id="rightColorChip" class="side-color-chip">ĐỎ</span>
-            <button id="rightServeBtn" type="button" class="serve-btn">🏸 Phát cầu</button>
+            <button id="rightServeBtn" type="button" class="serve-btn">Phát cầu</button>
           </div>
           <div id="rightName" class="side-name">---</div>
           <div id="rightUnit" class="side-unit">---</div>
         </div>
         <div id="rightTapZone" class="score-tap-zone">
           <div id="rightScoreNum" class="score-big-num">0</div>
-          <div class="score-tap-hint">CHẠM +1 ĐIỂM</div>
         </div>
         <div class="side-controls">
           <button id="rightMinusBtn" type="button" class="sub-ctrl-btn btn-minus">−1</button>
@@ -1252,7 +1413,7 @@
       </button>
       <button id="rosterSheetBtn" type="button" class="dock-btn">
         <span style="font-size:14px;">👥</span>
-        <span>VĐV / Thay</span>
+        <span>Thay người</span>
       </button>
       <button id="reportSheetBtn" type="button" class="dock-btn">
         <span style="font-size:14px;">📋</span>
@@ -1518,6 +1679,7 @@
     const db = firebase.database();
 
     const TOTAL_COURTS = 10;
+    const SHUTTLECOCK_SVG_SM = '<svg class="sc-icon sc-icon-sm" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M31 44 C20 33 12 20 15 10 C20 6 27 19 30 31 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.4"/><path d="M33 44 C44 33 52 20 49 10 C44 6 37 19 34 31 Z" fill="#fb923c" stroke="#ea580c" stroke-width="1.4"/><path d="M31.5 44 C24 31 21 15 26 5 C31 3 33 18 32 36 Z" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/><path d="M32.5 44 C40 31 43 15 38 5 C33 3 31 18 32 36 Z" fill="#f8fafc" stroke="#f97316" stroke-width="1.4"/><rect x="28.5" y="42" width="7" height="7" rx="1.5" fill="#facc15" stroke="#b45309" stroke-width="1.2"/><ellipse cx="32" cy="56" rx="14" ry="4" fill="#0f172a"/><ellipse cx="32" cy="53" rx="13" ry="3.6" fill="#f8fafc"/><ellipse cx="32" cy="50" rx="11.5" ry="3.2" fill="#ef4444"/></svg>';
     const RULE_PRESETS = {
       hcm_30:     { label: 'TP.HCM (3H: 21/30)', setsCount: 3, winPtsMain: 21, maxPtsMain: 30, swapPtsMain: 0,  winPtsDecider: 21, maxPtsDecider: 30, swapPtsDecider: 11 },
       standard_3: { label: 'Chuẩn Luật (21/25 • 15/17)', setsCount: 3, winPtsMain: 21, maxPtsMain: 25, swapPtsMain: 0, winPtsDecider: 15, maxPtsDecider: 17, swapPtsDecider: 8 },
@@ -1697,48 +1859,22 @@
 
     function updateSyncIndicatorsUI() {
       const dot = document.getElementById('refConnDot');
-      const offBar = document.getElementById('offlineStatusBar');
-      const offTxt = document.getElementById('offlineStatusText');
       const badge = document.getElementById('refSyncBadge');
 
       const online = isFirebaseOnline && navigator.onLine;
+      const isUnsaved = !isFreePractice && (!online || localDirty || pendingSchemaSubmission);
+
       if (dot) {
         dot.classList.toggle('off', !online);
         dot.classList.toggle('syncing', online && (localDirty || pendingSchemaSubmission));
       }
 
-      if (appMode === 'ref' && currentCourtNo > 0) {
-        if (!online) {
-          offBar?.classList.remove('hidden');
-          if (offTxt) {
-            offTxt.textContent = pendingSchemaSubmission
-              ? '⚠️ Mất mạng — Kết quả đã lưu trên máy, sẽ tự gửi lên Schema khi có mạng!'
-              : '⚠️ Mất kết nối mạng — Đang lưu liên tục trên máy, trận đấu vẫn tiếp tục bình thường!';
-          }
-        } else if (pendingSchemaSubmission) {
-          offBar?.classList.remove('hidden');
-          if (offTxt) offTxt.textContent = '⏳ Đang chờ gửi kết quả lên Schema...';
-        } else if (localDirty) {
-          offBar?.classList.remove('hidden');
-          if (offTxt) offTxt.textContent = '⏳ Đang đồng bộ dữ liệu bấm điểm lên máy chủ...';
-        } else {
-          offBar?.classList.add('hidden');
-        }
-      } else {
-        offBar?.classList.add('hidden');
-      }
-
       if (badge) {
-        if (isFreePractice) {
-          badge.className = 'sync-mini-badge ok';
-          badge.textContent = '💾 Lưu máy';
-        } else if (!online || localDirty || pendingSchemaSubmission) {
-          badge.className = 'sync-mini-badge local';
-          badge.textContent = !online ? '💾 Lưu máy' : '⏳ Đồng bộ';
-        } else {
-          badge.className = 'sync-mini-badge ok';
-          badge.textContent = '☁️ Đã lưu';
-        }
+        badge.classList.toggle('saved', !isUnsaved);
+        badge.classList.toggle('unsaved', isUnsaved);
+        badge.title = isUnsaved
+          ? (!online ? 'Chưa lưu lên máy chủ (mất mạng) — chạm để thử đồng bộ lại' : 'Chưa lưu lên máy chủ — chạm để đồng bộ ngay')
+          : 'Đã lưu lên máy chủ';
       }
     }
 
@@ -2520,11 +2656,15 @@
         document.getElementById('refDynamicBanner').classList.add('hidden');
 
         document.getElementById('pmMatchNoBadge').textContent = m.matchNo ? `TRẬN ${m.matchNo}` : `SÂN ${currentCourtNo}`;
+        const roundDisplay = (m.roundName || (m.groupLabel ? `Bảng ${m.groupLabel}` : 'Vòng đấu')).trim();
+        const pmRoundEl = document.getElementById('pmRoundBadge');
+        if (pmRoundEl) pmRoundEl.textContent = roundDisplay;
         document.getElementById('pmRuleBadge').textContent = r.setsCount === 1
           ? `1H: ${r.winPtsMain}/${r.maxPtsMain}đ`
           : `3H: ${r.winPtsMain}/${r.maxPtsMain} • H3: ${r.winPtsDecider}/${r.maxPtsDecider}`;
-        document.getElementById('pmCompTitle').textContent = `${m.compLabel || 'Đá cầu'} — ${m.ageGroup || ''}`;
-        document.getElementById('pmRoundSub').textContent = `${m.tournamentName || ''} • ${m.roundName || ''}${m.groupLabel ? ` (Bảng ${m.groupLabel})` : ''}`;
+        document.getElementById('pmCompTitle').textContent = `${m.compLabel || 'Đá cầu'}${m.ageGroup ? ` — ${m.ageGroup}` : ''}`;
+        const subParts = [m.tournamentName || '', m.groupLabel ? `Bảng ${m.groupLabel}` : ''].filter(Boolean);
+        document.getElementById('pmRoundSub').textContent = subParts.join(' • ');
 
         document.getElementById('pmNameA').textContent = m.sideA?.name || m.sideA?.unit || 'Đội Xanh';
         document.getElementById('pmUnitA').textContent = m.sideA?.unit || '---';
@@ -2532,10 +2672,12 @@
         document.getElementById('pmUnitB').textContent = m.sideB?.unit || '---';
 
         const serveA = lv.serving !== 'B';
-        document.getElementById('pmServeABtn').className = serveA ? 'btn-blue' : 'btn-secondary';
-        document.getElementById('pmServeABtn').textContent = serveA ? '🏸 Xanh phát cầu' : 'Xanh phát cầu';
-        document.getElementById('pmServeBBtn').className = !serveA ? 'btn-red' : 'btn-secondary';
-        document.getElementById('pmServeBBtn').textContent = !serveA ? '🏸 Đỏ phát cầu' : 'Đỏ phát cầu';
+        const pmServeABtn = document.getElementById('pmServeABtn');
+        const pmServeBBtn = document.getElementById('pmServeBBtn');
+        pmServeABtn.className = serveA ? 'btn-blue' : 'btn-secondary';
+        pmServeABtn.innerHTML = serveA ? `${SHUTTLECOCK_SVG_SM}<span>Xanh phát cầu</span>` : '<span>Xanh phát cầu</span>';
+        pmServeBBtn.className = !serveA ? 'btn-red' : 'btn-secondary';
+        pmServeBBtn.innerHTML = !serveA ? `${SHUTTLECOCK_SVG_SM}<span>Đỏ phát cầu</span>` : '<span>Đỏ phát cầu</span>';
         document.getElementById('pmSideOrderTxt').textContent = lv.swappedSides ? 'Đỏ Trái • Xanh Phải' : 'Xanh Trái • Đỏ Phải';
         return;
       }
@@ -2598,17 +2740,20 @@
       col.className = `side-col ${isBlue ? 'is-blue' : 'is-red'} ${isServing ? 'is-serving' : ''}`;
       col.dataset.side = sideKey;
 
-      document.getElementById(`${pos}ColorChip`).textContent = isBlue ? 'XANH' : 'ĐỎ';
       const serveBtn = document.getElementById(`${pos}ServeBtn`);
       serveBtn.className = `serve-btn ${isServing ? 'active' : ''}`;
-      serveBtn.textContent = isServing ? '🏸 PHÁT CẦU' : 'Đỡ cầu';
+      serveBtn.innerHTML = isServing ? `${SHUTTLECOCK_SVG_SM}<span>PHÁT CẦU</span>` : '<span>Đỡ cầu</span>';
       serveBtn.dataset.side = sideKey;
 
       document.getElementById(`${pos}Name`).textContent = sideInfo?.name || sideInfo?.unit || (isBlue ? 'Đội Xanh' : 'Đội Đỏ');
       document.getElementById(`${pos}Unit`).textContent = sideInfo?.unit || '---';
-      document.getElementById(`${pos}ScoreNum`).textContent = score;
+      const scoreEl = document.getElementById(`${pos}ScoreNum`);
+      scoreEl.textContent = score;
+      scoreEl.classList.toggle('is-two-digit', Number(score) >= 10);
 
-      document.getElementById(`${pos}TapZone`).dataset.side = sideKey;
+      const tapZoneEl = document.getElementById(`${pos}TapZone`);
+      tapZoneEl.dataset.side = sideKey;
+      tapZoneEl.classList.toggle('is-locked', isScoringLockedForAdd());
       document.getElementById(`${pos}MinusBtn`).dataset.side = sideKey;
 
       const toBtn = document.getElementById(`${pos}TimeoutBtn`);
@@ -2623,8 +2768,12 @@
 
     function renderDynamicBanner() {
       const banner = document.getElementById('refDynamicBanner');
+      const scoringView = document.getElementById('scoringView');
+      const toCard = document.getElementById('refTimeoutCenterCard');
       if (!state || !state.live || state.status === 'assigned') {
         banner.classList.add('hidden');
+        toCard?.classList.add('hidden');
+        scoringView?.classList.remove('has-timeout');
         return;
       }
       const lv = state.live;
@@ -2635,24 +2784,28 @@
       if (lv.activeTimeout && lv.activeTimeout.endsAt) {
         const remainSec = Math.max(0, Math.ceil((lv.activeTimeout.endsAt - Date.now()) / 1000));
         const teamName = lv.activeTimeout.side === 'A'
-          ? (state.match.sideA?.name || 'Xanh')
-          : (state.match.sideB?.name || 'Đỏ');
-        banner.className = 'mode-timeout';
-        banner.innerHTML = `
-          <span>⏱️ HỘI Ý (${escapeHtml(teamName)}): <strong style="font-size:15px;">${String(Math.floor(remainSec/60)).padStart(2,'0')}:${String(remainSec%60).padStart(2,'0')}</strong></span>
-          <button type="button" class="banner-cta-btn" id="stopTimeoutBannerBtn">${remainSec === 0 ? '✔ Hết giờ' : '✕ Kết thúc'}</button>
-        `;
-        banner.querySelector('#stopTimeoutBannerBtn')?.addEventListener('click', () => {
-          state.live.activeTimeout = null;
-          syncLiveToFirebase();
-          renderDynamicBanner();
-        });
+          ? (state.match.sideA?.name || state.match.sideA?.unit || 'VĐV 1')
+          : (state.match.sideB?.name || state.match.sideB?.unit || 'VĐV 2');
+        const mmss = `${String(Math.floor(remainSec/60)).padStart(2,'0')}:${String(remainSec%60).padStart(2,'0')}`;
+
+        banner.classList.add('hidden');
+        if (toCard && scoringView) {
+          scoringView.classList.add('has-timeout');
+          toCard.classList.remove('hidden');
+          document.getElementById('toCardAthleteName').textContent = teamName;
+          document.getElementById('toCardClock').textContent = mmss;
+          const stopBtn = document.getElementById('toCardStopBtn');
+          if (stopBtn) stopBtn.textContent = remainSec === 0 ? '✔ Hết giờ Hội ý' : '✕ Kết thúc';
+        }
         if (remainSec === 0 && !lv.activeTimeout.beeped) {
           lv.activeTimeout.beeped = true;
           playBeep(1040, 0.25, 0.2);
         }
         return;
       }
+
+      toCard?.classList.add('hidden');
+      scoringView?.classList.remove('has-timeout');
 
       if (state.status === 'submitted' && !pendingSchemaSubmission) {
         banner.className = 'mode-setdone';
@@ -2719,9 +2872,22 @@
       if (undoStack.length > 60) undoStack.shift();
     }
 
+    function isScoringLockedForAdd() {
+      if (!state || !state.live || !state.rules) return true;
+      if (state.status === 'submitted') return true;
+      const lv = state.live;
+      const curS = lv.currentSet;
+      const setR = getRulesForSet(state.rules, curS);
+      if (lv.setScores[curS]?.done) return true;
+      if (evaluateSetWinner(lv.scoreA, lv.scoreB, setR.winPts, setR.maxPts)) return true;
+      if (getMatchAutoWinner(lv, state.rules)) return true;
+      return false;
+    }
+
     function addPoint(sideKey, delta) {
       if (!isCourtAuthorized || !state || !state.live || state.status === 'assigned') return;
       const lv = state.live;
+      if (delta > 0 && isScoringLockedForAdd()) return;
       if (delta < 0 && (sideKey === 'A' ? lv.scoreA : lv.scoreB) <= 0) return;
 
       pushUndoSnapshot();
@@ -3331,7 +3497,7 @@
         const box = document.getElementById(`tv${pos}Side`);
         box.className = `tv-side ${isBlue ? 'is-blue' : 'is-red'} ${isSrv ? 'is-serving' : ''}`;
         document.getElementById(`tv${pos}ServeBadge`).innerHTML = isSrv
-          ? `<span style="background:#facc15; color:#091322; font-weight:900; font-size:clamp(11px,1.3vw,16px); padding:3px 12px; border-radius:99px;">🏸 ĐANG PHÁT CẦU</span>`
+          ? `<span style="display:inline-flex; align-items:center; gap:6px; background:#facc15; color:#091322; font-weight:900; font-size:clamp(11px,1.3vw,16px); padding:3px 12px; border-radius:99px;">${SHUTTLECOCK_SVG_SM}<span>ĐANG PHÁT CẦU</span></span>`
           : '';
         document.getElementById(`tv${pos}Name`).textContent = info?.name || info?.unit || (isBlue ? 'XANH' : 'ĐỎ');
         document.getElementById(`tv${pos}Unit`).textContent = info?.unit || '';
@@ -3387,9 +3553,7 @@
       if (e.key === 'Enter') handleAuthGateSubmit();
     });
     document.getElementById('authGateSwitchCourtBtn').addEventListener('click', openSetupScreen);
-    document.getElementById('authGateOpenTvBtn').addEventListener('click', () => {
-      enterCourt(currentOwner, currentCourtNo, 'board');
-    });
+
 
     document.getElementById('lockLogoutTopBtn').addEventListener('click', () => {
       if (!confirm(`Đăng xuất / Khóa màn hình Trọng tài Sân ${currentCourtNo}? (Tiến trình trận đấu vẫn được lưu an toàn)`)) return;
@@ -3399,12 +3563,16 @@
       showAuthGateOverlay(`🔒 Bạn đã khóa Sân ${currentCourtNo}. Nhập mật khẩu để tiếp tục điều hành.`);
     });
 
-    document.getElementById('retrySyncNowBtn').addEventListener('click', () => {
+    document.getElementById('refSyncBadge').addEventListener('click', () => {
       if (!navigator.onLine) {
-        showToast('Thiết bị vẫn chưa có kết nối Internet!', 'warn');
+        showToast('Thiết bị đang mất mạng — dữ liệu đã lưu an toàn trên máy!', 'warn');
         return;
       }
-      flushOfflineChangesIfNeeded(true);
+      if (localDirty || pendingSchemaSubmission) {
+        flushOfflineChangesIfNeeded(true);
+      } else {
+        showToast('Dữ liệu đã được lưu đầy đủ trên máy chủ!', 'ok');
+      }
     });
 
     document.getElementById('pickModeRefBtn').addEventListener('click', () => { appMode = 'ref'; updateModeButtonsUI(); });
@@ -3433,10 +3601,7 @@
       showToast('⇄ Đã đổi bên sân trên màn hình!');
     });
 
-    document.getElementById('openTvBoardBtn').addEventListener('click', () => {
-      const url = `${window.location.origin}${window.location.pathname}?mode=board&owner=${encodeURIComponent(currentOwner)}&court=${currentCourtNo}`;
-      window.open(url, '_blank');
-    });
+
 
     document.getElementById('tvSwapViewBtn').addEventListener('click', () => {
       tvSwappedOverride = !tvSwappedOverride;
@@ -3505,6 +3670,12 @@
       });
     });
 
+    document.getElementById('toCardStopBtn').addEventListener('click', () => {
+      if (!state || !state.live) return;
+      state.live.activeTimeout = null;
+      syncLiveToFirebase();
+      renderDynamicBanner();
+    });
     document.getElementById('undoBtn').addEventListener('click', undoLastAction);
     document.getElementById('rosterSheetBtn').addEventListener('click', openRosterSheet);
     document.getElementById('reportSheetBtn').addEventListener('click', () => openReportSheet(false));
