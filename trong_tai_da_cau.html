@@ -131,6 +131,8 @@
     }
     .sc-icon-lg { width: 28px; height: 28px; }
     .sc-icon-sm { width: 15px; height: 15px; }
+    .whistle-icon-lg { width: 30px; height: 30px; }
+    .whistle-icon-sm { width: 16px; height: 16px; }
     .setup-sub {
       font-size: 11.5px;
       color: #94a3b8;
@@ -298,7 +300,9 @@
       text-align: left;
     }
     .auth-gate-field-lbl {
-      display: block;
+      display: flex;
+      align-items: center;
+      gap: 5px;
       text-align: left;
       font-size: 11px;
       font-weight: 800;
@@ -344,19 +348,30 @@
       box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
     }
     .court-pick-ref {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       font-size: 11px;
       font-weight: 800;
       color: #67e8f9;
       background: rgba(6, 182, 212, 0.16);
       border: 1px solid rgba(34, 211, 238, 0.4);
-      padding: 1px 7px;
+      padding: 2px 7px;
       border-radius: 99px;
-      max-width: 55%;
+      max-width: 72%;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .court-pick-ref > span {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      min-width: 0;
     }
     .ref-name-top-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       font-size: 11.5px;
       font-weight: 800;
       color: #67e8f9;
@@ -366,9 +381,13 @@
       border-radius: 8px;
       min-width: 0;
       overflow: hidden;
+      flex: 0 1 auto;
+    }
+    .ref-name-top-pill > span {
+      overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      flex: 0 1 auto;
+      min-width: 0;
     }
 
     /* ================= SCREEN 2: TRỌNG TÀI BẤM ĐIỂM ================= */
@@ -479,6 +498,8 @@
     .mini-icon-btn:active { transform: scale(0.95); }
     .mini-icon-btn.accent { border-color: #38bdf8; color: #7dd3fc; }
     .mini-icon-btn.danger { border-color: rgba(244, 63, 94, 0.5); color: #fda4af; }
+    .mini-icon-btn.vib-only { border-color: #f59e0b; background: rgba(245, 158, 11, 0.18); color: #fde68a; }
+    .mini-icon-btn.muted-all { border-color: #475569; background: #0f172a; color: #64748b; }
 
 
 
@@ -693,40 +714,62 @@
     }
 
     .side-head {
-      padding: 6px 7px 6px;
-      text-align: center;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 5px 104px;
       background: rgba(6, 14, 26, 0.24);
       border-bottom: 1px solid rgba(255, 255, 255, 0.2);
       flex-shrink: 0;
     }
-    .side-tag-row {
+    .side-head-info {
+      width: 100%;
+      min-width: 0;
+      text-align: center;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      margin-bottom: 4px;
     }
 
     .serve-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      font-size: 10.5px;
+      font-size: clamp(10px, 2.5vw, 11.5px);
       font-weight: 900;
-      padding: 2px 9px;
+      padding: 4px 9px;
       border-radius: 99px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      background: rgba(6, 14, 26, 0.35);
-      color: #f1f5f9;
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      background: rgba(9, 19, 34, 0.72);
+      color: #ffffff;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      transition: transform 0.08s, background 0.12s;
+    }
+    #leftCol .side-head .serve-btn {
+      right: 7px;
+    }
+    #rightCol .side-head .serve-btn {
+      left: 7px;
+    }
+    .serve-btn:active {
+      transform: translateY(-50%) scale(0.94);
     }
     .serve-btn.active {
       background: #facc15;
-      border-color: #fef08a;
+      border-color: #ffffff;
       color: #091322;
-      box-shadow: 0 0 12px rgba(250, 204, 21, 0.75);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.78);
     }
 
     .side-name {
@@ -787,6 +830,274 @@
     .score-big-num.is-two-digit {
       font-size: clamp(92px, 31vw, 215px);
       letter-spacing: -0.055em;
+    }
+
+    /* ================= CHẾ ĐỘ NỘI DUNG ĐÔI (CHIA 3 PHẦN: 40% ĐIỂM + 30% Ô TRÊN + 30% Ô DƯỚI) ================= */
+    #scoringView.is-doubles-mode .side-head {
+      min-height: 38px;
+      padding: 4px 104px;
+    }
+    @media (max-width: 619px) {
+      .side-head,
+      #scoringView.is-doubles-mode .side-head {
+        flex-direction: column;
+        gap: 3px;
+        min-height: 0;
+        padding: 4px 6px;
+      }
+      .side-head .serve-btn {
+        position: static;
+        transform: none;
+        order: -1;
+      }
+      #leftCol .side-head .serve-btn {
+        align-self: flex-end;
+      }
+      #rightCol .side-head .serve-btn {
+        align-self: flex-start;
+      }
+      .serve-btn:active {
+        transform: scale(0.94);
+      }
+    }
+    #scoringView.is-doubles-mode .side-name {
+      font-size: clamp(11px, 3.1vw, 15px);
+      -webkit-line-clamp: 1;
+    }
+    #scoringView.is-doubles-mode .side-unit {
+      font-size: clamp(9.5px, 2.4vw, 11.5px);
+      margin-top: 1px;
+    }
+    #scoringView.is-doubles-mode .score-tap-zone {
+      flex: 1 1 40%;
+      padding: 2px 4px;
+    }
+    #scoringView.is-doubles-mode .score-big-num {
+      font-size: clamp(64px, 21vw, 138px);
+      line-height: 0.9;
+    }
+    #scoringView.is-doubles-mode .score-big-num.is-two-digit {
+      font-size: clamp(56px, 18.5vw, 124px);
+    }
+    .doubles-court-zone {
+      flex: 1.5 1 60%;
+      min-height: 0;
+      position: relative;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 5px;
+      padding: 5px;
+      background: #081222;
+      border-top: 2px solid rgba(255, 255, 255, 0.32);
+    }
+    .dbl-slot-card {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
+      position: relative;
+      border-radius: 11px;
+      border: 1.5px solid rgba(148, 163, 184, 0.32);
+      background: #102038;
+      color: #e2e8f0;
+      padding: 18px 8px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      cursor: default;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+      overflow: hidden;
+    }
+    /* Ô nghỉ (chờ lượt): màu tối sạch theo tông từng đội, dịu mắt, chữ trắng rõ nét */
+    .side-col.is-blue .dbl-slot-card {
+      background: #0c2240;
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .side-col.is-red .dbl-slot-card {
+      background: #36101d;
+      border-color: rgba(251, 113, 133, 0.35);
+    }
+    /* Ô ĐANG PHÁT CẦU: nền kem sáng tinh khiết + chữ đen đậm + viền vàng nổi bật tuyệt đối */
+    .side-col .dbl-slot-card.is-active-server {
+      background: linear-gradient(180deg, #fffdf0 0%, #fef3c7 100%);
+      border: 3px solid #facc15;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 16px rgba(250, 204, 21, 0.55);
+    }
+    /* Ô ĐỠ CHÉO: màu tươi sáng theo đúng màu đội + viền trắng nét đứt sắc nét */
+    .side-col.is-blue .dbl-slot-card.is-active-receiver {
+      background: linear-gradient(180deg, #0284c7 0%, #1d4ed8 100%);
+      border: 2px dashed #ffffff;
+      box-shadow: inset 0 0 0 1px rgba(186, 230, 253, 0.4);
+    }
+    .side-col.is-red .dbl-slot-card.is-active-receiver {
+      background: linear-gradient(180deg, #e11d48 0%, #b91c1c 100%);
+      border: 2px dashed #ffffff;
+      box-shadow: inset 0 0 0 1px rgba(254, 205, 211, 0.4);
+    }
+    .dbl-parity-tag {
+      position: absolute;
+      top: 5px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.35px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(6, 14, 26, 0.85);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    /* Chữ Ô Lẻ / Ô Chẵn nằm đối xứng ở 2 góc ngoài màn hình */
+    #leftDoublesZone .dbl-parity-tag {
+      left: 6px;
+    }
+    #rightDoublesZone .dbl-parity-tag {
+      right: 6px;
+    }
+    .side-col .dbl-slot-card.is-active-server .dbl-parity-tag {
+      background: #0f172a;
+      color: #facc15;
+      border-color: #facc15;
+    }
+    .dbl-player-name {
+      font-size: clamp(20px, 5.4vw, 32px);
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.12;
+      text-align: center;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.42);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+      max-width: 100%;
+    }
+    .side-col .dbl-slot-card.is-active-server .dbl-player-name {
+      color: #091322;
+      text-shadow: none;
+    }
+    .dbl-role-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 27px;
+      padding: 0 11px;
+      font-size: clamp(11px, 2.7vw, 13px);
+      font-weight: 900;
+      border-radius: 99px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .dbl-role-badge.is-srv {
+      background: #0f172a;
+      color: #facc15;
+      border: 1.5px solid #f59e0b;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.35);
+    }
+
+    /* Nút ĐỔI Ô hình chữ nhật màu vàng viền trắng, 2 mũi tên lên-xuống, đặt ở góc trong giữa 2 ô trên/dưới */
+    .dbl-swap-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 27px;
+      padding: 0 10px;
+      border-radius: 6px;
+      background: #facc15;
+      color: #091322;
+      border: 2px solid #ffffff;
+      font-size: clamp(11px, 2.7vw, 13px);
+      font-weight: 900;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.55);
+      transition: transform 0.08s, filter 0.12s;
+    }
+    .dbl-swap-btn.is-left-side {
+      right: 7px;
+    }
+    .dbl-swap-btn.is-right-side {
+      left: 7px;
+    }
+    .dbl-swap-btn:active {
+      transform: translateY(-50%) scale(0.94);
+    }
+    .dbl-swap-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .dbl-swap-icon {
+      width: 14px;
+      height: 14px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    /* Nút ĐỔI SÂN màu vàng viền trắng nằm chính giữa ranh giới 2 bên sân */
+    .court-swap-center-btn {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      transform: translate(-50%, -50%);
+      z-index: 15;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 6px;
+      background: #facc15;
+      color: #091322;
+      border: 2px solid #ffffff;
+      font-size: clamp(11px, 2.7vw, 13px);
+      font-weight: 900;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 3px 14px rgba(0, 0, 0, 0.58);
+      transition: transform 0.08s, opacity 0.15s;
+    }
+    .court-swap-center-btn:active {
+      transform: translate(-50%, -50%) scale(0.94);
+    }
+    .court-swap-center-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    #scoringView.has-timeout .court-swap-center-btn {
+      display: none;
+    }
+    @media (max-width: 559px) {
+      #scoringView.is-doubles-mode.has-timeout .score-tap-zone {
+        justify-content: center;
+        padding-top: 2px;
+        padding-bottom: 2px;
+      }
+      #scoringView.is-doubles-mode.has-timeout .score-big-num {
+        font-size: clamp(54px, 18vw, 92px);
+      }
+      #scoringView.is-doubles-mode.has-timeout .doubles-court-zone {
+        opacity: 0.25;
+        pointer-events: none;
+      }
+    }
+    @media (min-width: 560px) {
+      #scoringView.is-doubles-mode.has-timeout .score-big-num {
+        font-size: clamp(56px, 12vw, 118px);
+      }
     }
 
 
@@ -1250,6 +1561,7 @@
 </head>
 <body>
   <div id="toastBox"></div>
+  <label id="iosHapticLabel" aria-hidden="true" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;"><input id="iosHapticSwitch" type="checkbox" switch tabindex="-1" /></label>
 
   <!-- ================= OVERLAY XÁC THỰC MẬT KHẨU TRỌNG TÀI ================= -->
   <div id="refAuthGateOverlay" class="hidden">
@@ -1262,7 +1574,7 @@
 
       <div id="authGateKickAlert" class="auth-gate-alert hidden"></div>
 
-      <label for="authGateNameInput" class="auth-gate-field-lbl">👤 Họ và tên Trọng tài (Bắt buộc)</label>
+      <label for="authGateNameInput" class="auth-gate-field-lbl"><svg class="sc-icon whistle-icon-sm" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 20 C12 24 6 35 10 47 C14 57 29 59 38 52 C45 46 42 36 30 33 C22 31 19 25 24 20 Z" stroke="#991b1b" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 20 C12 24 6 35 10 47 C14 57 29 59 38 52 C45 46 42 36 30 33 C22 31 19 25 24 20 Z" stroke="#ef4444" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 33 C9 40 11 49 19 53" stroke="#fca5a5" stroke-width="1.2" stroke-linecap="round"/><g transform="translate(20.5,22) rotate(-25)"><rect x="-4.2" y="-2.6" width="8.4" height="5.2" rx="1.8" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/><line x1="-2" y1="-0.8" x2="2" y2="-0.8" stroke="#ffffff" stroke-width="1" stroke-linecap="round"/></g><circle cx="27.5" cy="17.5" r="3.2" fill="none" stroke="#cbd5e1" stroke-width="2"/><circle cx="27.5" cy="17.5" r="3.2" fill="none" stroke="#475569" stroke-width="0.6"/><path d="M30 14 C34 9 43 9 47 15 L59 32 C60.5 34.5 59.5 37.5 56.5 39.2 L53.5 40.5 C51.5 41.2 49.5 40.2 48 38.4 L41 29.5 C38 33 31 33 27.5 28.5 C24.5 24.5 25.5 17.8 30 14 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.5" stroke-linejoin="round"/><path d="M32 13 C36 10 42 10.5 45.5 15.5 L57.2 32.5 C58 33.8 57.5 35.4 55.8 36.4 L52.5 37.8 L41.5 23.5 C39 18 35.5 14.8 32 13 Z" fill="#f8fafc"/><path d="M40.5 20.5 L47.2 15.5 L51.4 21.4 L44.7 26.2 Z" fill="#0f172a"/><ellipse cx="34" cy="23.8" rx="6.6" ry="8.2" transform="rotate(-28 34 23.8)" fill="#cbd5e1" stroke="#475569" stroke-width="1.2"/><ellipse cx="33.2" cy="22.8" rx="4.4" ry="5.6" transform="rotate(-28 33.2 22.8)" fill="#f1f5f9"/><path d="M51.8 34.8 Q54.5 35.8 56.4 33.8" stroke="#334155" stroke-width="1.4" stroke-linecap="round"/><line x1="36" y1="13" x2="43" y2="12.5" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/></svg><span>Họ và tên Trọng tài (Bắt buộc)</span></label>
       <input id="authGateNameInput" type="text" autocomplete="name" class="auth-gate-name-input" placeholder="VD: Nguyễn Văn A" />
 
       <label for="authGatePinInput" class="auth-gate-field-lbl">🔐 Mật khẩu sân</label>
@@ -1294,7 +1606,7 @@
   <ellipse cx="32" cy="56" rx="14" ry="4" fill="#0f172a" stroke="#475569" stroke-width="1"/>
   <ellipse cx="32" cy="53" rx="13" ry="3.6" fill="#f8fafc" stroke="#94a3b8" stroke-width="0.9"/>
   <ellipse cx="32" cy="50" rx="11.5" ry="3.2" fill="#ef4444" stroke="#b91c1c" stroke-width="0.9"/>
-</svg><span class="setup-title-text">Trọng Tài</span></h1>
+</svg><span class="setup-title-text">Trọng Tài</span><svg class="sc-icon whistle-icon-lg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 20 C12 24 6 35 10 47 C14 57 29 59 38 52 C45 46 42 36 30 33 C22 31 19 25 24 20 Z" stroke="#991b1b" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 20 C12 24 6 35 10 47 C14 57 29 59 38 52 C45 46 42 36 30 33 C22 31 19 25 24 20 Z" stroke="#ef4444" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 33 C9 40 11 49 19 53" stroke="#fca5a5" stroke-width="1.2" stroke-linecap="round"/><g transform="translate(20.5,22) rotate(-25)"><rect x="-4.2" y="-2.6" width="8.4" height="5.2" rx="1.8" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/><line x1="-2" y1="-0.8" x2="2" y2="-0.8" stroke="#ffffff" stroke-width="1" stroke-linecap="round"/></g><circle cx="27.5" cy="17.5" r="3.2" fill="none" stroke="#cbd5e1" stroke-width="2"/><circle cx="27.5" cy="17.5" r="3.2" fill="none" stroke="#475569" stroke-width="0.6"/><path d="M30 14 C34 9 43 9 47 15 L59 32 C60.5 34.5 59.5 37.5 56.5 39.2 L53.5 40.5 C51.5 41.2 49.5 40.2 48 38.4 L41 29.5 C38 33 31 33 27.5 28.5 C24.5 24.5 25.5 17.8 30 14 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.5" stroke-linejoin="round"/><path d="M32 13 C36 10 42 10.5 45.5 15.5 L57.2 32.5 C58 33.8 57.5 35.4 55.8 36.4 L52.5 37.8 L41.5 23.5 C39 18 35.5 14.8 32 13 Z" fill="#f8fafc"/><path d="M40.5 20.5 L47.2 15.5 L51.4 21.4 L44.7 26.2 Z" fill="#0f172a"/><ellipse cx="34" cy="23.8" rx="6.6" ry="8.2" transform="rotate(-28 34 23.8)" fill="#cbd5e1" stroke="#475569" stroke-width="1.2"/><ellipse cx="33.2" cy="22.8" rx="4.4" ry="5.6" transform="rotate(-28 33.2 22.8)" fill="#f1f5f9"/><path d="M51.8 34.8 Q54.5 35.8 56.4 33.8" stroke="#334155" stroke-width="1.4" stroke-linecap="round"/><line x1="36" y1="13" x2="43" y2="12.5" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/></svg></h1>
         <div class="setup-sub">Bảo mật mật khẩu từng sân • Lưu liên tục chống mất mạng &amp; tự gửi kết quả lên Schema</div>
       </div>
 
@@ -1336,8 +1648,7 @@
       <div class="ref-topbar-row2">
         <span id="refMatchBrief" class="match-brief-txt">Đang chờ trận đấu...</span>
         <div class="ref-topbar-right">
-          <button id="swapSidesTopBtn" type="button" class="mini-icon-btn" title="Đổi bên hiển thị Trái/Phải khớp vị trí trên sân">⇄ Đổi</button>
-          <button id="soundToggleBtn" type="button" class="mini-icon-btn" title="Bật/Tắt tiếng bíp">🔊</button>
+          <button id="soundToggleBtn" type="button" class="mini-icon-btn" title="Âm thanh + Rung (Nhấn để đổi chế độ)">🔊📳</button>
           <button id="openSettingsBtn" type="button" class="mini-icon-btn" title="Cài đặt luật điểm &amp; bảng điểm">⚙️</button>
           <button id="lockLogoutTopBtn" type="button" class="mini-icon-btn danger" title="Khóa / Đăng xuất khỏi sân">🔒</button>
         </div>
@@ -1381,7 +1692,7 @@
   <ellipse cx="32" cy="50" rx="11.5" ry="3.2" fill="#ef4444" stroke="#b91c1c" stroke-width="0.9"/>
 </svg>
         <div id="waitCourtTitle" style="font-size:17px; font-weight:900; color:#38bdf8; text-transform:uppercase;">SÂN 1 — SẴN SÀNG</div>
-        <div id="waitRefereeNameBadge" class="hidden" style="font-size:13px; font-weight:800; color:#67e8f9; margin-top:6px;"></div>
+        <div id="waitRefereeNameBadge" class="hidden" style="display:inline-flex; align-items:center; justify-content:center; gap:5px; font-size:13px; font-weight:800; color:#67e8f9; margin-top:6px;"></div>
         <div style="height:16px;"></div>
         <div style="display:flex; flex-direction:column; gap:8px;">
           <button id="startPracticeMatchBtn" type="button" class="btn-secondary" style="width:100%;">
@@ -1431,6 +1742,26 @@
           <button id="pmSwapOrderBtn" type="button" class="mini-icon-btn accent">⇄ Đảo</button>
         </div>
 
+        <div id="pmDoublesPosBox" class="hidden" style="margin-bottom:14px; background:#091322; border:1px solid #1e314f; border-radius:10px; padding:8px 10px;">
+          <div style="font-size:11px; font-weight:800; color:#fbbf24; margin-bottom:6px; text-align:center;">
+            3. Vị trí xuất phát ĐÔI (Ô Chẵn phát trước ở 0–0):
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div style="background:rgba(14,165,233,0.14); border:1px solid rgba(56,189,248,0.4); border-radius:9px; padding:6px 7px;">
+              <div style="font-size:10px; font-weight:800; color:#7dd3fc; margin-bottom:4px;">BÊN XANH</div>
+              <div style="font-size:11px; color:#fef08a; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Chẵn: <span id="pmDblAEven">VĐV 1</span></div>
+              <div style="font-size:10.5px; color:#cbd5e1; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">Lẻ: <span id="pmDblAOdd">VĐV 2</span></div>
+              <button id="pmSwapDblABtn" type="button" class="mini-icon-btn accent" style="width:100%; height:24px; margin-top:5px; font-size:10px;">⇄ Đổi cặp Xanh</button>
+            </div>
+            <div style="background:rgba(244,63,94,0.14); border:1px solid rgba(251,113,133,0.4); border-radius:9px; padding:6px 7px;">
+              <div style="font-size:10px; font-weight:800; color:#fda4af; margin-bottom:4px;">BÊN ĐỎ</div>
+              <div style="font-size:11px; color:#fef08a; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Chẵn: <span id="pmDblBEven">VĐV 1</span></div>
+              <div style="font-size:10.5px; color:#cbd5e1; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">Lẻ: <span id="pmDblBOdd">VĐV 2</span></div>
+              <button id="pmSwapDblBBtn" type="button" class="mini-icon-btn danger" style="width:100%; height:24px; margin-top:5px; font-size:10px;">⇄ Đổi cặp Đỏ</button>
+            </div>
+          </div>
+        </div>
+
         <button id="pmStartMatchBtn" type="button" class="btn-primary" style="width:100%; height:46px; font-size:14.5px; text-transform:uppercase;">
           ▶ BẮT ĐẦU TRẬN ĐẤU
         </button>
@@ -1441,14 +1772,27 @@
     <main id="scoringView" class="hidden">
       <div id="leftCol" class="side-col is-blue">
         <div class="side-head">
-          <div class="side-tag-row">
-            <button id="leftServeBtn" type="button" class="serve-btn">Phát cầu</button>
+          <div class="side-head-info">
+            <div id="leftName" class="side-name">---</div>
+            <div id="leftUnit" class="side-unit">---</div>
           </div>
-          <div id="leftName" class="side-name">---</div>
-          <div id="leftUnit" class="side-unit">---</div>
+          <button id="leftServeBtn" type="button" class="serve-btn">Phát cầu</button>
         </div>
         <div id="leftTapZone" class="score-tap-zone">
           <div id="leftScoreNum" class="score-big-num">0</div>
+        </div>
+        <div id="leftDoublesZone" class="doubles-court-zone hidden">
+          <div id="leftTopSlotCard" class="dbl-slot-card">
+            <span id="leftTopParity" class="dbl-parity-tag">Ô LẺ</span>
+            <div id="leftTopPlayer" class="dbl-player-name">VĐV 2</div>
+            <span id="leftTopRole" class="dbl-role-badge hidden"></span>
+          </div>
+          <div id="leftBotSlotCard" class="dbl-slot-card">
+            <span id="leftBotParity" class="dbl-parity-tag">Ô CHẴN</span>
+            <div id="leftBotPlayer" class="dbl-player-name">VĐV 1</div>
+            <span id="leftBotRole" class="dbl-role-badge hidden"></span>
+          </div>
+          <button id="leftDoublesSwapBtn" type="button" class="dbl-swap-btn is-left-side" title="Đổi ô vị trí 2 VĐV bên trái"><svg class="dbl-swap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 19V5"/><path d="M4.5 8.5L8 5l3.5 3.5"/><path d="M16 5v14"/><path d="M12.5 15.5L16 19l3.5-3.5"/></svg><span>ĐỔI Ô</span></button>
         </div>
         <div class="side-controls">
           <button id="leftMinusBtn" type="button" class="sub-ctrl-btn btn-minus">−1</button>
@@ -1456,6 +1800,9 @@
           <button id="leftCardBtn" type="button" class="sub-ctrl-btn btn-card">🟨 0</button>
         </div>
       </div>
+
+      <!-- Nút ĐỔI SÂN màu vàng viền trắng nằm ở giữa 2 bên sân -->
+      <button id="swapSidesTopBtn" type="button" class="court-swap-center-btn" title="Đổi bên hiển thị Trái/Phải khớp vị trí trên sân"><svg class="dbl-swap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14"/><path d="M15.5 4.5L19 8l-3.5 3.5"/><path d="M19 16H5"/><path d="M8.5 12.5L5 16l3.5 3.5"/></svg><span>ĐỔI SÂN</span></button>
 
       <!-- Khung Hội Ý Đếm Ngược nằm giữa màn hình điểm số 2 VĐV (3 hàng: Hội ý / Tên VĐV / Đồng hồ nền vàng chữ đen) -->
       <div id="refTimeoutCenterCard" class="hidden" role="status" aria-live="polite">
@@ -1467,14 +1814,27 @@
 
       <div id="rightCol" class="side-col is-red">
         <div class="side-head">
-          <div class="side-tag-row">
-            <button id="rightServeBtn" type="button" class="serve-btn">Phát cầu</button>
+          <button id="rightServeBtn" type="button" class="serve-btn">Phát cầu</button>
+          <div class="side-head-info">
+            <div id="rightName" class="side-name">---</div>
+            <div id="rightUnit" class="side-unit">---</div>
           </div>
-          <div id="rightName" class="side-name">---</div>
-          <div id="rightUnit" class="side-unit">---</div>
         </div>
         <div id="rightTapZone" class="score-tap-zone">
           <div id="rightScoreNum" class="score-big-num">0</div>
+        </div>
+        <div id="rightDoublesZone" class="doubles-court-zone hidden">
+          <div id="rightTopSlotCard" class="dbl-slot-card">
+            <span id="rightTopParity" class="dbl-parity-tag">Ô CHẴN</span>
+            <div id="rightTopPlayer" class="dbl-player-name">VĐV 1</div>
+            <span id="rightTopRole" class="dbl-role-badge hidden"></span>
+          </div>
+          <div id="rightBotSlotCard" class="dbl-slot-card">
+            <span id="rightBotParity" class="dbl-parity-tag">Ô LẺ</span>
+            <div id="rightBotPlayer" class="dbl-player-name">VĐV 2</div>
+            <span id="rightBotRole" class="dbl-role-badge hidden"></span>
+          </div>
+          <button id="rightDoublesSwapBtn" type="button" class="dbl-swap-btn is-right-side" title="Đổi ô vị trí 2 VĐV bên phải"><svg class="dbl-swap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 19V5"/><path d="M4.5 8.5L8 5l3.5 3.5"/><path d="M16 5v14"/><path d="M12.5 15.5L16 19l3.5-3.5"/></svg><span>ĐỔI Ô</span></button>
         </div>
         <div class="side-controls">
           <button id="rightMinusBtn" type="button" class="sub-ctrl-btn btn-minus">−1</button>
@@ -1647,6 +2007,24 @@
         <button type="button" class="sheet-close" data-close-sheet="settingsSheet">✕</button>
       </div>
       <div class="sheet-body">
+        <div id="cfgServeEditSection" class="sheet-section hidden">
+          <h4>0. Chỉnh Quyền Phát Cầu (Khi quên hoặc chọn nhầm lúc đầu)</h4>
+          <div style="margin-bottom:8px;">
+            <div style="font-size:11px; color:#cbd5e1; font-weight:700; margin-bottom:5px;">Bên ĐANG PHÁT CẦU hiện tại:</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <button id="cfgCurServeABtn" type="button" class="btn-blue" style="padding:8px 10px; font-size:11.5px;">Xanh đang phát</button>
+              <button id="cfgCurServeBBtn" type="button" class="btn-secondary" style="padding:8px 10px; font-size:11.5px;">Đỏ đang phát</button>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:11px; color:#cbd5e1; font-weight:700; margin-bottom:5px;">Bên PHÁT CẦU TRƯỚC Hiệp 1 (Ghi biên bản &amp; tự chia H2–H3):</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <button id="cfgFirstServeABtn" type="button" class="btn-blue" style="padding:8px 10px; font-size:11.5px;">Xanh phát trước H1</button>
+              <button id="cfgFirstServeBBtn" type="button" class="btn-secondary" style="padding:8px 10px; font-size:11.5px;">Đỏ phát trước H1</button>
+            </div>
+          </div>
+        </div>
+
         <div class="sheet-section">
           <h4>1. Chọn nhanh Luật điểm Đá Cầu</h4>
           <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
@@ -1720,12 +2098,27 @@
         <div class="sheet-section">
           <div style="display:grid; gap:8px;">
             <div>
-              <label style="display:block; font-size:11px; color:#60a5fa; font-weight:800; margin-bottom:3px;">Tên Đội / VĐV Xanh</label>
-              <input id="pracNameA" type="text" class="form-input" value="Đội Xanh" />
+              <label style="display:block; font-size:11px; color:#fbbf24; font-weight:800; margin-bottom:3px;">Thể thức thi đấu</label>
+              <select id="pracFormatSelect" class="form-input">
+                <option value="single" selected>Đơn (1 vs 1)</option>
+                <option value="double">Đôi (2 vs 2 — Phát cầu chéo sân)</option>
+              </select>
             </div>
             <div>
-              <label style="display:block; font-size:11px; color:#fb7185; font-weight:800; margin-bottom:3px;">Tên Đội / VĐV Đỏ</label>
-              <input id="pracNameB" type="text" class="form-input" value="Đội Đỏ" />
+              <label id="pracNameALbl" style="display:block; font-size:11px; color:#60a5fa; font-weight:800; margin-bottom:3px;">Tên VĐV Xanh</label>
+              <input id="pracNameA" type="text" class="form-input" value="VĐV Xanh" />
+            </div>
+            <div id="pracNameA2Wrap" class="hidden">
+              <label style="display:block; font-size:11px; color:#60a5fa; font-weight:800; margin-bottom:3px;">Tên VĐV Xanh 2 (Ô Lẻ)</label>
+              <input id="pracNameA2" type="text" class="form-input" value="VĐV Xanh 2" />
+            </div>
+            <div>
+              <label id="pracNameBLbl" style="display:block; font-size:11px; color:#fb7185; font-weight:800; margin-bottom:3px;">Tên VĐV Đỏ</label>
+              <input id="pracNameB" type="text" class="form-input" value="VĐV Đỏ" />
+            </div>
+            <div id="pracNameB2Wrap" class="hidden">
+              <label style="display:block; font-size:11px; color:#fb7185; font-weight:800; margin-bottom:3px;">Tên VĐV Đỏ 2 (Ô Lẻ)</label>
+              <input id="pracNameB2" type="text" class="form-input" value="VĐV Đỏ 2" />
             </div>
             <div>
               <label style="display:block; font-size:11px; color:#94a3b8; font-weight:800; margin-bottom:3px;">Nội dung</label>
@@ -1759,6 +2152,7 @@
 
     const TOTAL_COURTS = 10;
     const SHUTTLECOCK_SVG_SM = '<svg class="sc-icon sc-icon-sm" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M31 44 C20 33 12 20 15 10 C20 6 27 19 30 31 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.4"/><path d="M33 44 C44 33 52 20 49 10 C44 6 37 19 34 31 Z" fill="#fb923c" stroke="#ea580c" stroke-width="1.4"/><path d="M31.5 44 C24 31 21 15 26 5 C31 3 33 18 32 36 Z" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/><path d="M32.5 44 C40 31 43 15 38 5 C33 3 31 18 32 36 Z" fill="#f8fafc" stroke="#f97316" stroke-width="1.4"/><rect x="28.5" y="42" width="7" height="7" rx="1.5" fill="#facc15" stroke="#b45309" stroke-width="1.2"/><ellipse cx="32" cy="56" rx="14" ry="4" fill="#0f172a"/><ellipse cx="32" cy="53" rx="13" ry="3.6" fill="#f8fafc"/><ellipse cx="32" cy="50" rx="11.5" ry="3.2" fill="#ef4444"/></svg>';
+    const WHISTLE_SVG_SM = '<svg class="sc-icon whistle-icon-sm" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 20 C12 24 6 35 10 47 C14 57 29 59 38 52 C45 46 42 36 30 33 C22 31 19 25 24 20 Z" stroke="#991b1b" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 20 C12 24 6 35 10 47 C14 57 29 59 38 52 C45 46 42 36 30 33 C22 31 19 25 24 20 Z" stroke="#ef4444" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 33 C9 40 11 49 19 53" stroke="#fca5a5" stroke-width="1.2" stroke-linecap="round"/><g transform="translate(20.5,22) rotate(-25)"><rect x="-4.2" y="-2.6" width="8.4" height="5.2" rx="1.8" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/><line x1="-2" y1="-0.8" x2="2" y2="-0.8" stroke="#ffffff" stroke-width="1" stroke-linecap="round"/></g><circle cx="27.5" cy="17.5" r="3.2" fill="none" stroke="#cbd5e1" stroke-width="2"/><circle cx="27.5" cy="17.5" r="3.2" fill="none" stroke="#475569" stroke-width="0.6"/><path d="M30 14 C34 9 43 9 47 15 L59 32 C60.5 34.5 59.5 37.5 56.5 39.2 L53.5 40.5 C51.5 41.2 49.5 40.2 48 38.4 L41 29.5 C38 33 31 33 27.5 28.5 C24.5 24.5 25.5 17.8 30 14 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.5" stroke-linejoin="round"/><path d="M32 13 C36 10 42 10.5 45.5 15.5 L57.2 32.5 C58 33.8 57.5 35.4 55.8 36.4 L52.5 37.8 L41.5 23.5 C39 18 35.5 14.8 32 13 Z" fill="#f8fafc"/><path d="M40.5 20.5 L47.2 15.5 L51.4 21.4 L44.7 26.2 Z" fill="#0f172a"/><ellipse cx="34" cy="23.8" rx="6.6" ry="8.2" transform="rotate(-28 34 23.8)" fill="#cbd5e1" stroke="#475569" stroke-width="1.2"/><ellipse cx="33.2" cy="22.8" rx="4.4" ry="5.6" transform="rotate(-28 33.2 22.8)" fill="#f1f5f9"/><path d="M51.8 34.8 Q54.5 35.8 56.4 33.8" stroke="#334155" stroke-width="1.4" stroke-linecap="round"/><line x1="36" y1="13" x2="43" y2="12.5" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/></svg>';
     const RULE_PRESETS = {
       hcm_30:     { label: 'TP.HCM (3H: 21/30)', setsCount: 3, winPtsMain: 21, maxPtsMain: 30, swapPtsMain: 0,  winPtsDecider: 21, maxPtsDecider: 30, swapPtsDecider: 11 },
       standard_3: { label: 'Chuẩn Luật (21/25 • 15/17)', setsCount: 3, winPtsMain: 21, maxPtsMain: 25, swapPtsMain: 0, winPtsDecider: 15, maxPtsDecider: 17, swapPtsDecider: 8 },
@@ -1776,7 +2170,12 @@
     let appMode = 'ref'; // 'ref' | 'board'
     let currentOwner = 'admin';
     let currentCourtNo = 0; // 1..10
-    let soundEnabled = localStorage.getItem('nmq_ref_sound') !== '0';
+    // Chế độ phản hồi: 0 = Âm thanh + Rung (mặc định), 1 = Tắt âm thanh (Chỉ rung), 2 = Tắt cả âm thanh và rung
+    let feedbackMode = (() => {
+      const savedMode = localStorage.getItem('nmq_ref_feedback_mode');
+      if (savedMode === '0' || savedMode === '1' || savedMode === '2') return Number(savedMode);
+      return localStorage.getItem('nmq_ref_sound') === '0' ? 1 : 0;
+    })();
     let tvSwappedOverride = false;
     let courtsOverviewRef = null;
     let courtsSessionsOverviewRef = null;
@@ -1832,10 +2231,48 @@
       setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 260); }, 3000);
     }
 
+    function isSoundOn() { return feedbackMode === 0; }
+    function isVibrateOn() { return feedbackMode === 0 || feedbackMode === 1; }
+
+    function triggerHaptic(pattern = 50) {
+      if (!isVibrateOn()) return;
+      try {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(pattern);
+          return;
+        }
+      } catch (e) {}
+      // Dự phòng Taptic Engine trên iOS Safari 17.4+ (chỉ chạy khi không đang gõ trong ô nhập)
+      try {
+        const ae = document.activeElement;
+        if (!ae || (ae.tagName !== 'INPUT' && ae.tagName !== 'TEXTAREA' && ae.tagName !== 'SELECT')) {
+          document.getElementById('iosHapticLabel')?.click();
+        }
+      } catch (e) {}
+    }
+
+    function updateSoundToggleBtnUI() {
+      const btn = document.getElementById('soundToggleBtn');
+      if (!btn) return;
+      btn.classList.remove('vib-only', 'muted-all');
+      if (feedbackMode === 0) {
+        btn.textContent = '🔊📳';
+        btn.title = 'Đang bật: Âm thanh + Rung (Nhấn để tắt âm thanh, giữ rung)';
+      } else if (feedbackMode === 1) {
+        btn.textContent = '📳';
+        btn.classList.add('vib-only');
+        btn.title = 'Đang bật: Chỉ Rung, đã tắt âm thanh (Nhấn để tắt rung)';
+      } else {
+        btn.textContent = '🔇';
+        btn.classList.add('muted-all');
+        btn.title = 'Đã tắt cả Âm thanh và Rung (Nhấn để bật lại cả hai)';
+      }
+    }
+
     let audioCtx = null;
-    function playBeep(freq = 720, dur = 0.06, vol = 0.14) {
-      if (navigator.vibrate) { try { navigator.vibrate(22); } catch (e) {} }
-      if (!soundEnabled) return;
+    function playBeep(freq = 720, dur = 0.06, vol = 0.14, vibPattern = 50) {
+      if (vibPattern) triggerHaptic(vibPattern);
+      if (!isSoundOn()) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -1852,9 +2289,10 @@
     }
 
     function playKickAlertSound() {
-      playBeep(440, 0.12, 0.2);
-      setTimeout(() => playBeep(330, 0.15, 0.2), 160);
-      setTimeout(() => playBeep(260, 0.22, 0.22), 340);
+      triggerHaptic([120, 60, 120, 60, 180]);
+      playBeep(440, 0.12, 0.2, 0);
+      setTimeout(() => playBeep(330, 0.15, 0.2, 0), 160);
+      setTimeout(() => playBeep(260, 0.22, 0.22, 0), 340);
     }
 
     // ================= 2. KHÓA LOCALSTORAGE & LƯU LIÊN TỤC CHỐNG MẤT MẠNG =================
@@ -1898,8 +2336,8 @@
       const cleanName = (currentRefereeName || '').trim();
       if (topBadge) {
         if (cleanName) {
-          topBadge.textContent = `👤 ${cleanName}`;
-          topBadge.title = `Trọng tài: ${cleanName}`;
+          topBadge.innerHTML = `${WHISTLE_SVG_SM}<span>Trọng Tài: ${escapeHtml(cleanName)}</span>`;
+          topBadge.title = `Trọng Tài: ${cleanName}`;
           topBadge.classList.remove('hidden');
         } else {
           topBadge.classList.add('hidden');
@@ -1907,7 +2345,7 @@
       }
       if (waitBadge) {
         if (cleanName) {
-          waitBadge.textContent = `👤 Trọng tài: ${cleanName}`;
+          waitBadge.innerHTML = `${WHISTLE_SVG_SM}<span>Trọng Tài: ${escapeHtml(cleanName)}</span>`;
           waitBadge.classList.remove('hidden');
         } else {
           waitBadge.classList.add('hidden');
@@ -2259,6 +2697,73 @@
     }
 
     // ================= 4. CẤU TRÚC TRẬN ĐẤU & LUẬT ĐIỂM =================
+    function isDoubleMatch(matchObj) {
+      if (!matchObj) return false;
+      if (matchObj.isSingle === true || matchObj.isTeam3 === true) return false;
+      if (matchObj.isDouble === true) return true;
+      const ct = String(matchObj.compType || '').toLowerCase();
+      if (ct.startsWith('double_') || ct === 'team2' || ct === 'team_mix') return true;
+      if (matchObj.isSingle === false && matchObj.isTeam3 === false) return true;
+      const lbl = String(matchObj.compLabel || '').toLowerCase();
+      return lbl.includes('đôi') && !lbl.includes('đội');
+    }
+
+    function getDoublesPlayersForSide(matchObj, liveObj, sideKey) {
+      const sideInfo = sideKey === 'A' ? matchObj?.sideA : matchObj?.sideB;
+      const rosterArr = Array.isArray(liveObj?.roster?.[sideKey]) ? liveObj.roster[sideKey] : [];
+      const fromRoster = rosterArr
+        .slice(0, 2)
+        .map((r, idx) => {
+          const nm = String(r?.name || '').trim();
+          const jr = String(r?.jersey || '').trim();
+          return { name: nm, jersey: jr, idx };
+        });
+
+      let fallbackNames = Array.isArray(sideInfo?.players)
+        ? sideInfo.players.map(s => String(s || '').trim()).filter(Boolean)
+        : [];
+      if (fallbackNames.length < 2 && sideInfo?.name) {
+        const split = String(sideInfo.name).split(/\s*[-–,/]+\s*/).map(s => s.trim()).filter(Boolean);
+        if (split.length >= 2) fallbackNames = split;
+      }
+
+      return [0, 1].map(i => {
+        const rName = fromRoster[i]?.name || '';
+        const fName = fallbackNames[i] || '';
+        const finalName = rName || fName || (sideKey === 'A' ? `VĐV Xanh ${i + 1}` : `VĐV Đỏ ${i + 1}`);
+        const jersey = fromRoster[i]?.jersey || '';
+        return { name: finalName, jersey };
+      });
+    }
+
+    function ensureDoublesPos(liveObj) {
+      if (!liveObj.doublesPos || typeof liveObj.doublesPos !== 'object') {
+        liveObj.doublesPos = {
+          A: { even: 0, odd: 1 },
+          B: { even: 0, odd: 1 }
+        };
+      }
+      ['A', 'B'].forEach(k => {
+        const p = liveObj.doublesPos[k];
+        const ev = (p && (p.even === 0 || p.even === 1)) ? p.even : 0;
+        const od = (p && (p.odd === 0 || p.odd === 1) && p.odd !== ev) ? p.odd : (ev === 0 ? 1 : 0);
+        liveObj.doublesPos[k] = { even: ev, odd: od };
+      });
+      return liveObj.doublesPos;
+    }
+
+    function swapDoublesPairOnSide(sideKey, silent = false) {
+      if (!state || !state.live) return;
+      const pos = ensureDoublesPos(state.live);
+      const cur = pos[sideKey];
+      pos[sideKey] = { even: cur.odd, odd: cur.even };
+      if (!silent) {
+        playBeep(560, 0.045, 0.11);
+        syncLiveToFirebase(state.status === 'assigned' ? 'assigned' : 'playing');
+        renderRefereeUI();
+      }
+    }
+
     function buildDefaultLiveFromMatch(matchObj, rulesObj) {
       const makeRoster = (side) => {
         const list = Array.isArray(side?.players) && side.players.length ? side.players : [side?.name || ''];
@@ -2287,6 +2792,10 @@
           s3: { A: [], B: [] }
         },
         swappedSides: false,
+        doublesPos: {
+          A: { even: 0, odd: 1 },
+          B: { even: 0, odd: 1 }
+        },
         startTime: '',
         endTime: '',
         setScores: {
@@ -2345,6 +2854,7 @@
           B: Array.isArray(live.roster.B) ? live.roster.B : base.roster.B
         };
       }
+      ensureDoublesPos(out);
       return out;
     }
 
@@ -2663,7 +3173,7 @@
             <div class="court-pick-top">
               <div style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">
                 <span class="court-pick-num" style="flex-shrink:0;">Sân ${i}</span>
-                ${refName ? `<span class="court-pick-ref" title="Trọng tài: ${escapeHtml(refName)}">👤 ${escapeHtml(refName)}</span>` : ''}
+                ${refName ? `<span class="court-pick-ref" title="Trọng Tài: ${escapeHtml(refName)}">${WHISTLE_SVG_SM}<span>Trọng Tài: ${escapeHtml(refName)}</span></span>` : ''}
               </div>
               <span class="court-pick-status ${stCls}">${escapeHtml(stLabel)}</span>
             </div>
@@ -2924,12 +3434,29 @@
         pmServeBBtn.className = !serveA ? 'btn-red' : 'btn-secondary';
         pmServeBBtn.innerHTML = !serveA ? `${SHUTTLECOCK_SVG_SM}<span>Đỏ phát cầu</span>` : '<span>Đỏ phát cầu</span>';
         document.getElementById('pmSideOrderTxt').textContent = lv.swappedSides ? 'Đỏ Trái • Xanh Phải' : 'Xanh Trái • Đỏ Phải';
+
+        const pmDblBox = document.getElementById('pmDoublesPosBox');
+        if (pmDblBox) {
+          if (isDoubleMatch(m)) {
+            const dPos = ensureDoublesPos(lv);
+            const pA = getDoublesPlayersForSide(m, lv, 'A');
+            const pB = getDoublesPlayersForSide(m, lv, 'B');
+            document.getElementById('pmDblAEven').textContent = pA[dPos.A.even]?.name || 'VĐV 1';
+            document.getElementById('pmDblAOdd').textContent = pA[dPos.A.odd]?.name || 'VĐV 2';
+            document.getElementById('pmDblBEven').textContent = pB[dPos.B.even]?.name || 'VĐV 1';
+            document.getElementById('pmDblBOdd').textContent = pB[dPos.B.odd]?.name || 'VĐV 2';
+            pmDblBox.classList.remove('hidden');
+          } else {
+            pmDblBox.classList.add('hidden');
+          }
+        }
         return;
       }
 
       waitEl.classList.add('hidden');
       preEl.classList.add('hidden');
       scoreEl.classList.remove('hidden');
+      scoreEl.classList.toggle('is-doubles-mode', isDoubleMatch(m));
       setStrip.classList.remove('hidden');
       dock.classList.remove('hidden');
 
@@ -2965,9 +3492,34 @@
       renderSideColumn('right', rightKey);
       renderDynamicBanner();
 
+      const swapCourtBtn = document.getElementById('swapSidesTopBtn');
+      if (swapCourtBtn) swapCourtBtn.disabled = isTimeoutActive();
+      requestAnimationFrame(positionCenterSwapCourtBtn);
+
       const undoBtn = document.getElementById('undoBtn');
       undoBtn.style.opacity = undoStack.length ? '1' : '0.45';
     }
+
+    function positionCenterSwapCourtBtn() {
+      const view = document.getElementById('scoringView');
+      const btn = document.getElementById('swapSidesTopBtn');
+      const tapZone = document.getElementById('leftTapZone');
+      if (!view || !btn || !tapZone || view.classList.contains('hidden')) return;
+      const vRect = view.getBoundingClientRect();
+      const tRect = tapZone.getBoundingClientRect();
+      if (vRect.height <= 0 || tRect.height <= 0) return;
+      const seamY = tRect.bottom - vRect.top;
+      if (view.classList.contains('is-doubles-mode')) {
+        // Nội dung Đôi: đặt ngay ranh giới đáy khung điểm / đỉnh khung 2 ô VĐV
+        btn.style.top = `${Math.round(seamY)}px`;
+      } else {
+        // Nội dung Đơn / Đội 3: đặt ở giữa đáy khung điểm (trên thanh nút −1 / Hội ý / Thẻ), không che số điểm to
+        btn.style.top = `${Math.round(seamY - 20)}px`;
+      }
+    }
+    window.addEventListener('resize', () => {
+      if (state && state.status !== 'assigned') requestAnimationFrame(positionCenterSwapCourtBtn);
+    });
 
     function renderSideColumn(pos, sideKey) {
       const m = state.match;
@@ -2987,11 +3539,25 @@
 
       const serveBtn = document.getElementById(`${pos}ServeBtn`);
       serveBtn.className = `serve-btn ${isServing ? 'active' : ''}`;
-      serveBtn.innerHTML = isServing ? `${SHUTTLECOCK_SVG_SM}<span>PHÁT CẦU</span>` : '<span>Đỡ cầu</span>';
+      serveBtn.innerHTML = isServing
+        ? `${SHUTTLECOCK_SVG_SM}<span>PHÁT CẦU</span>`
+        : '<span>⇄ Đổi phát</span>';
+      serveBtn.title = isServing ? 'Bên này đang phát cầu' : 'Chạm để chuyển quyền phát cầu sang bên này';
       serveBtn.dataset.side = sideKey;
 
-      document.getElementById(`${pos}Name`).textContent = sideInfo?.name || sideInfo?.unit || (isBlue ? 'Đội Xanh' : 'Đội Đỏ');
-      document.getElementById(`${pos}Unit`).textContent = sideInfo?.unit || '---';
+      const dispName = String(sideInfo?.name || sideInfo?.unit || (isBlue ? 'Đội Xanh' : 'Đội Đỏ')).trim();
+      const dispUnit = String(sideInfo?.unit || '').trim();
+      document.getElementById(`${pos}Name`).textContent = dispName;
+      const unitEl = document.getElementById(`${pos}Unit`);
+      if (unitEl) {
+        if (!dispUnit || dispUnit.toLowerCase() === dispName.toLowerCase()) {
+          unitEl.textContent = '';
+          unitEl.classList.add('hidden');
+        } else {
+          unitEl.textContent = dispUnit;
+          unitEl.classList.remove('hidden');
+        }
+      }
       const scoreEl = document.getElementById(`${pos}ScoreNum`);
       scoreEl.textContent = score;
       scoreEl.classList.toggle('is-two-digit', Number(score) >= 10);
@@ -3014,6 +3580,66 @@
       const cardBtn = document.getElementById(`${pos}CardBtn`);
       cardBtn.dataset.side = sideKey;
       cardBtn.textContent = `🟨 ${cardsCount}`;
+
+      // Chế độ ĐÔI: hiển thị 2 ô sân (Chẵn/Lẻ) đại diện 2 VĐV & chỉ rõ người Phát cầu chéo sân
+      const dblZone = document.getElementById(`${pos}DoublesZone`);
+      if (dblZone) {
+        if (isDoubleMatch(m)) {
+          dblZone.classList.remove('hidden');
+          const dPos = ensureDoublesPos(lv);
+          const pairPlayers = getDoublesPlayersForSide(m, lv, sideKey);
+          const srvSide = lv.serving === 'B' ? 'B' : 'A';
+          const srvScore = srvSide === 'A' ? (lv.scoreA || 0) : (lv.scoreB || 0);
+          const activeParity = (srvScore % 2 === 0) ? 'even' : 'odd';
+
+          // Quy ước hình học sân nhìn từ ghế trọng tài (trái hướng sang phải, phải hướng sang trái):
+          // - Cột TRÁI: Ô trên = Ô LẺ (đánh chéo ↘), Ô dưới = Ô CHẴN (đánh chéo ↗)
+          // - Cột PHẢI: Ô trên = Ô CHẴN (đánh chéo ↙), Ô dưới = Ô LẺ (đánh chéo ↖)
+          const topParity = pos === 'left' ? 'odd' : 'even';
+          const botParity = pos === 'left' ? 'even' : 'odd';
+
+          const swapBtn = document.getElementById(`${pos}DoublesSwapBtn`);
+          if (swapBtn) {
+            swapBtn.dataset.side = sideKey;
+            swapBtn.disabled = toLocked;
+          }
+
+          const fillSlot = (slotTag, parity) => {
+            const card = document.getElementById(`${pos}${slotTag}SlotCard`);
+            const parEl = document.getElementById(`${pos}${slotTag}Parity`);
+            const roleEl = document.getElementById(`${pos}${slotTag}Role`);
+            const nameEl = document.getElementById(`${pos}${slotTag}Player`);
+            if (!card) return;
+
+            const pIdx = dPos[sideKey][parity];
+            const pObj = pairPlayers[pIdx] || { name: `VĐV ${pIdx + 1}`, jersey: '' };
+            const isSlotServing = (srvSide === sideKey && activeParity === parity);
+            const isSlotReceiving = (srvSide !== sideKey && activeParity === parity);
+
+            card.classList.toggle('is-active-server', isSlotServing);
+            card.classList.toggle('is-active-receiver', isSlotReceiving);
+
+            if (parEl) parEl.textContent = parity === 'even' ? 'Ô CHẴN' : 'Ô LẺ';
+            if (nameEl) {
+              nameEl.textContent = pObj.jersey ? `#${pObj.jersey} ${pObj.name}` : pObj.name;
+            }
+            if (roleEl) {
+              if (isSlotServing) {
+                roleEl.className = 'dbl-role-badge is-srv';
+                roleEl.innerHTML = `${SHUTTLECOCK_SVG_SM}<span>PHÁT CẦU</span>`;
+              } else {
+                roleEl.className = 'dbl-role-badge hidden';
+                roleEl.innerHTML = '';
+              }
+            }
+          };
+
+          fillSlot('Top', topParity);
+          fillSlot('Bot', botParity);
+        } else {
+          dblZone.classList.add('hidden');
+        }
+      }
     }
 
     function renderDynamicBanner() {
@@ -3175,10 +3801,17 @@
       lv.setScores[curS].winner = null;
 
       if (delta > 0) {
+        // Nội dung ĐÔI: nếu đội ĐANG PHÁT CẦU tiếp tục ghi điểm -> tự động hoán đổi Ô Chẵn / Ô Lẻ để cùng VĐV đó sang ô kia phát chéo tiếp
+        // Nếu đội ĐỠ CẦU ghi điểm -> giữ nguyên vị trí 2 ô, chỉ chuyển quyền phát cầu sang đúng VĐV đứng ở ô Chẵn/Lẻ tương ứng điểm số của họ
+        if (isDoubleMatch(state.match) && wasServingBefore) {
+          const dPos = ensureDoublesPos(lv);
+          const curPair = dPos[sideKey];
+          dPos[sideKey] = { even: curPair.odd, odd: curPair.even };
+        }
         lv.serving = sideKey;
-        playBeep(sideKey === 'A' ? 780 : 620, 0.055, 0.14);
+        playBeep(sideKey === 'A' ? 780 : 620, 0.055, 0.14, 55);
       } else {
-        playBeep(420, 0.05, 0.1);
+        playBeep(420, 0.05, 0.1, [35, 40, 35]);
       }
 
       if (state.status === 'submitted') state.status = 'playing';
@@ -3226,6 +3859,9 @@
         : baseSrv1;
       if (!lv.firstServerBySet) lv.firstServerBySet = { s1: baseSrv1, s2: (baseSrv1 === 'A' ? 'B' : 'A'), s3: baseSrv1 };
       lv.firstServerBySet[`s${lv.currentSet}`] = lv.serving;
+      if (isDoubleMatch(state.match)) {
+        lv.doublesPos = { A: { even: 0, odd: 1 }, B: { even: 0, odd: 1 } };
+      }
       lv.activeTimeout = null;
       playBeep(920, 0.1, 0.16);
       syncLiveToFirebase('playing');
@@ -3271,7 +3907,7 @@
       if (state.status === 'submitted') state.status = 'playing';
       pendingSchemaSubmission = false;
       recalcSetsWon(state.live, state.rules);
-      playBeep(400, 0.06, 0.12);
+      playBeep(400, 0.06, 0.12, [35, 40, 35]);
       syncLiveToFirebase('playing');
       renderRefereeUI();
       showToast('↩ Đã lùi lại 1 thao tác!');
@@ -3297,7 +3933,7 @@
         endsAt: Date.now() + 60000,
         beeped: false
       };
-      playBeep(840, 0.12, 0.16);
+      playBeep(840, 0.12, 0.16, [85, 50, 85]);
       syncLiveToFirebase('playing');
       renderRefereeUI();
       const tName = sideKey === 'A' ? (state.match.sideA?.name || 'Xanh') : (state.match.sideB?.name || 'Đỏ');
@@ -3902,17 +4538,27 @@
     document.getElementById('tvBackSetupBtn').addEventListener('click', openSetupScreen);
 
     document.getElementById('soundToggleBtn').addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      localStorage.setItem('nmq_ref_sound', soundEnabled ? '1' : '0');
-      document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
-      if (soundEnabled) playBeep(740, 0.06);
+      feedbackMode = (feedbackMode + 1) % 3;
+      localStorage.setItem('nmq_ref_feedback_mode', String(feedbackMode));
+      localStorage.setItem('nmq_ref_sound', feedbackMode === 0 ? '1' : '0');
+      updateSoundToggleBtnUI();
+      if (feedbackMode === 0) {
+        playBeep(780, 0.07, 0.15, 60);
+        showToast('🔊📳 Đã bật Âm thanh + Rung', 'ok');
+      } else if (feedbackMode === 1) {
+        triggerHaptic([55, 45, 55]);
+        showToast('📳 Đã tắt âm thanh — Chỉ giữ chế độ Rung', 'warn');
+      } else {
+        showToast('🔇 Đã tắt cả Âm thanh và Rung');
+      }
     });
-    document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
+    updateSoundToggleBtnUI();
 
-    document.getElementById('swapSidesTopBtn').addEventListener('click', () => {
-      if (!isCourtAuthorized || !state || !state.live) return;
+    document.getElementById('swapSidesTopBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!isCourtAuthorized || !state || !state.live || isTimeoutActive()) return;
       state.live.swappedSides = !state.live.swappedSides;
-      playBeep(600, 0.06);
+      playBeep(600, 0.06, 0.14, 45);
       syncLiveToFirebase();
       renderRefereeUI();
       showToast('⇄ Đã đổi bên sân trên màn hình!');
@@ -3951,6 +4597,14 @@
       saveStateToLocalCache(false);
       renderRefereeUI();
     });
+    document.getElementById('pmSwapDblABtn').addEventListener('click', () => {
+      if (!isCourtAuthorized || !state) return;
+      swapDoublesPairOnSide('A', false);
+    });
+    document.getElementById('pmSwapDblBBtn').addEventListener('click', () => {
+      if (!isCourtAuthorized || !state) return;
+      swapDoublesPairOnSide('B', false);
+    });
     document.getElementById('pmStartMatchBtn').addEventListener('click', () => {
       if (!isCourtAuthorized || !state) return;
       const srv1 = state.live.serving === 'B' ? 'B' : 'A';
@@ -3978,26 +4632,33 @@
         const s = e.currentTarget.dataset.side;
         if (isCourtAuthorized && s && state?.live) {
           const lv = state.live;
-          lv.serving = s;
-          // Nếu đang ở điểm 0-0 của hiệp hiện tại -> ghi nhận đây là bên phát cầu trước của hiệp đó
+          // Nếu bấm vào nút của bên ĐANG phát -> đảo sang bên kia luôn cho tiện; bấm vào bên Đỡ cầu -> chuyển phát sang bên đó
+          const targetSide = (lv.serving === s) ? (s === 'A' ? 'B' : 'A') : s;
+          pushUndoSnapshot();
+          lv.serving = targetSide;
+          // Nếu đang ở điểm 0-0 của hiệp hiện tại -> tự cập nhật bên phát cầu trước của hiệp đó (và cả H1–H3 nếu đang H1)
           if ((lv.scoreA || 0) === 0 && (lv.scoreB || 0) === 0) {
             const curS = lv.currentSet || 1;
-            const base1 = lv.firstServerSet1 || s;
+            const base1 = lv.firstServerSet1 || targetSide;
             if (!lv.firstServerBySet) lv.firstServerBySet = { s1: base1, s2: base1 === 'A' ? 'B' : 'A', s3: base1 };
-            lv.firstServerBySet[`s${curS}`] = s;
+            lv.firstServerBySet[`s${curS}`] = targetSide;
             if (curS === 1) {
-              lv.firstServerSet1 = s;
+              lv.firstServerSet1 = targetSide;
               if ((lv.setScores?.[2]?.a || 0) === 0 && (lv.setScores?.[2]?.b || 0) === 0) {
-                lv.firstServerBySet.s2 = s === 'A' ? 'B' : 'A';
+                lv.firstServerBySet.s2 = targetSide === 'A' ? 'B' : 'A';
               }
               if ((lv.setScores?.[3]?.a || 0) === 0 && (lv.setScores?.[3]?.b || 0) === 0) {
-                lv.firstServerBySet.s3 = s;
+                lv.firstServerBySet.s3 = targetSide;
               }
             }
           }
-          playBeep(540, 0.04, 0.1);
+          playBeep(540, 0.045, 0.11, 40);
           syncLiveToFirebase('playing');
           renderRefereeUI();
+          const tLabel = targetSide === 'A'
+            ? (state.match?.sideA?.name || 'Bên Xanh')
+            : (state.match?.sideB?.name || 'Bên Đỏ');
+          showToast(`🏸 Đã chuyển quyền phát cầu sang ${tLabel}`, 'ok');
         }
       });
       document.getElementById(`${pos}TimeoutBtn`).addEventListener('click', (e) => {
@@ -4007,6 +4668,15 @@
       document.getElementById(`${pos}CardBtn`).addEventListener('click', (e) => {
         const s = e.currentTarget.dataset.side;
         if (s) openCardSheet(s);
+      });
+      document.getElementById(`${pos}DoublesSwapBtn`).addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!isCourtAuthorized || !state || !isDoubleMatch(state.match) || isTimeoutActive()) return;
+        const s = e.currentTarget.dataset.side;
+        if (!s) return;
+        pushUndoSnapshot();
+        swapDoublesPairOnSide(s, false);
+        showToast(`⇅ Đã đổi ô vị trí cặp ${s === 'A' ? 'Xanh' : 'Đỏ'}!`);
       });
     });
 
@@ -4040,6 +4710,86 @@
       showToast('↺ Đã đặt lại tỉ số 0-0!');
     });
 
+    function refreshSettingsServeUI() {
+      const sec = document.getElementById('cfgServeEditSection');
+      if (!sec) return;
+      if (!state || !state.live || !state.match) {
+        sec.classList.add('hidden');
+        return;
+      }
+      sec.classList.remove('hidden');
+      const lv = state.live;
+      const nameA = state.match.sideA?.name || state.match.sideA?.unit || 'Xanh';
+      const nameB = state.match.sideB?.name || state.match.sideB?.unit || 'Đỏ';
+      const curA = lv.serving !== 'B';
+      const first1A = (lv.firstServerBySet?.s1 || lv.firstServerSet1 || 'A') !== 'B';
+
+      const curABtn = document.getElementById('cfgCurServeABtn');
+      const curBBtn = document.getElementById('cfgCurServeBBtn');
+      const f1ABtn = document.getElementById('cfgFirstServeABtn');
+      const f1BBtn = document.getElementById('cfgFirstServeBBtn');
+
+      if (curABtn) {
+        curABtn.className = curA ? 'btn-blue' : 'btn-secondary';
+        curABtn.innerHTML = curA ? `${SHUTTLECOCK_SVG_SM} <span>${escapeHtml(nameA)}</span>` : escapeHtml(nameA);
+      }
+      if (curBBtn) {
+        curBBtn.className = !curA ? 'btn-red' : 'btn-secondary';
+        curBBtn.innerHTML = !curA ? `${SHUTTLECOCK_SVG_SM} <span>${escapeHtml(nameB)}</span>` : escapeHtml(nameB);
+      }
+      if (f1ABtn) {
+        f1ABtn.className = first1A ? 'btn-blue' : 'btn-secondary';
+        f1ABtn.innerHTML = first1A ? `✔ ${escapeHtml(nameA)} (H1)` : `${escapeHtml(nameA)} (H1)`;
+      }
+      if (f1BBtn) {
+        f1BBtn.className = !first1A ? 'btn-red' : 'btn-secondary';
+        f1BBtn.innerHTML = !first1A ? `✔ ${escapeHtml(nameB)} (H1)` : `${escapeHtml(nameB)} (H1)`;
+      }
+    }
+
+    function setCurrentServerFromSettings(sideKey) {
+      if (!isCourtAuthorized || !state?.live) return;
+      pushUndoSnapshot();
+      state.live.serving = sideKey;
+      if ((state.live.scoreA || 0) === 0 && (state.live.scoreB || 0) === 0) {
+        const curS = state.live.currentSet || 1;
+        if (!state.live.firstServerBySet) state.live.firstServerBySet = { s1: sideKey, s2: sideKey === 'A' ? 'B' : 'A', s3: sideKey };
+        state.live.firstServerBySet[`s${curS}`] = sideKey;
+        if (curS === 1) {
+          state.live.firstServerSet1 = sideKey;
+          state.live.firstServerBySet.s2 = sideKey === 'A' ? 'B' : 'A';
+          state.live.firstServerBySet.s3 = sideKey;
+        }
+      }
+      playBeep(540, 0.045, 0.11, 40);
+      syncLiveToFirebase(state.status === 'assigned' ? 'assigned' : 'playing');
+      refreshSettingsServeUI();
+      renderRefereeUI();
+    }
+
+    function setFirstServerH1FromSettings(sideKey) {
+      if (!isCourtAuthorized || !state?.live) return;
+      const lv = state.live;
+      pushUndoSnapshot();
+      const other = sideKey === 'A' ? 'B' : 'A';
+      lv.firstServerSet1 = sideKey;
+      lv.firstServerBySet = { s1: sideKey, s2: other, s3: sideKey };
+      if ((lv.scoreA || 0) === 0 && (lv.scoreB || 0) === 0) {
+        const curS = lv.currentSet || 1;
+        lv.serving = lv.firstServerBySet[`s${curS}`] || sideKey;
+      }
+      playBeep(620, 0.05, 0.12, 40);
+      syncLiveToFirebase(state.status === 'assigned' ? 'assigned' : 'playing');
+      refreshSettingsServeUI();
+      renderRefereeUI();
+      showToast(`✔ Đã cập nhật bên phát cầu trước H1!`, 'ok');
+    }
+
+    document.getElementById('cfgCurServeABtn')?.addEventListener('click', () => setCurrentServerFromSettings('A'));
+    document.getElementById('cfgCurServeBBtn')?.addEventListener('click', () => setCurrentServerFromSettings('B'));
+    document.getElementById('cfgFirstServeABtn')?.addEventListener('click', () => setFirstServerH1FromSettings('A'));
+    document.getElementById('cfgFirstServeBBtn')?.addEventListener('click', () => setFirstServerH1FromSettings('B'));
+
     document.getElementById('openSettingsBtn').addEventListener('click', () => {
       if (!isCourtAuthorized) return;
       const r = state?.rules || RULE_PRESETS.hcm_30;
@@ -4053,6 +4803,7 @@
       const tvUrl = `${window.location.origin}${window.location.pathname}?mode=board&owner=${encodeURIComponent(currentOwner)}&court=${currentCourtNo}`;
       document.getElementById('cfgTvLinkInput').value = tvUrl;
       document.getElementById('cfgExternalBoardUrl').value = localStorage.getItem(getExternalBoardStorageKey()) || '';
+      refreshSettingsServeUI();
       document.getElementById('settingsSheet').classList.remove('hidden');
     });
 
@@ -4109,11 +4860,33 @@
       if (!isCourtAuthorized) return;
       document.getElementById('practiceSheet').classList.remove('hidden');
     });
+    document.getElementById('pracFormatSelect')?.addEventListener('change', (e) => {
+      const isDbl = e.target.value === 'double';
+      document.getElementById('pracNameA2Wrap')?.classList.toggle('hidden', !isDbl);
+      document.getElementById('pracNameB2Wrap')?.classList.toggle('hidden', !isDbl);
+      const lblA = document.getElementById('pracNameALbl');
+      const lblB = document.getElementById('pracNameBLbl');
+      if (lblA) lblA.textContent = isDbl ? 'Tên VĐV Xanh 1 (Ô Chẵn)' : 'Tên VĐV Xanh';
+      if (lblB) lblB.textContent = isDbl ? 'Tên VĐV Đỏ 1 (Ô Chẵn)' : 'Tên VĐV Đỏ';
+      const inpA = document.getElementById('pracNameA');
+      const inpB = document.getElementById('pracNameB');
+      if (isDbl) {
+        if (inpA && inpA.value === 'VĐV Xanh') inpA.value = 'VĐV Xanh 1';
+        if (inpB && inpB.value === 'VĐV Đỏ') inpB.value = 'VĐV Đỏ 1';
+      } else {
+        if (inpA && inpA.value === 'VĐV Xanh 1') inpA.value = 'VĐV Xanh';
+        if (inpB && inpB.value === 'VĐV Đỏ 1') inpB.value = 'VĐV Đỏ';
+      }
+    });
+
     document.getElementById('confirmPracticeBtn').addEventListener('click', () => {
       if (!isCourtAuthorized) return;
-      const nA = document.getElementById('pracNameA').value.trim() || 'Đội Xanh';
-      const nB = document.getElementById('pracNameB').value.trim() || 'Đội Đỏ';
-      const comp = document.getElementById('pracComp').value.trim() || 'Đá cầu tự do';
+      const isDbl = document.getElementById('pracFormatSelect')?.value === 'double';
+      const nA = document.getElementById('pracNameA').value.trim() || (isDbl ? 'VĐV Xanh 1' : 'VĐV Xanh');
+      const nA2 = document.getElementById('pracNameA2')?.value.trim() || 'VĐV Xanh 2';
+      const nB = document.getElementById('pracNameB').value.trim() || (isDbl ? 'VĐV Đỏ 1' : 'VĐV Đỏ');
+      const nB2 = document.getElementById('pracNameB2')?.value.trim() || 'VĐV Đỏ 2';
+      const comp = document.getElementById('pracComp').value.trim() || (isDbl ? 'Đôi giao hữu Đá cầu' : 'Đấu giao hữu Đá cầu');
       isFreePractice = true;
       undoStack = [];
       forcedWinnerChoice = null;
@@ -4124,14 +4897,16 @@
         matchId: 'practice',
         tournamentName: 'BẤM ĐIỂM TỰ DO',
         ageGroup: '',
+        compType: isDbl ? 'double_men' : 'single_men',
         compLabel: comp,
-        isSingle: true,
+        isSingle: !isDbl,
+        isDouble: isDbl,
         isTeam3: false,
         roundName: 'Giao hữu',
         matchNo: '',
         allowDraw: false,
-        sideA: { name: nA, unit: 'Bên Xanh', players: [nA] },
-        sideB: { name: nB, unit: 'Bên Đỏ', players: [nB] }
+        sideA: { name: isDbl ? `${nA} - ${nA2}` : nA, unit: 'Bên Xanh', players: isDbl ? [nA, nA2] : [nA] },
+        sideB: { name: isDbl ? `${nB} - ${nB2}` : nB, unit: 'Bên Đỏ', players: isDbl ? [nB, nB2] : [nB] }
       };
       state = {
         assignmentId: `prac_${Date.now()}`,
