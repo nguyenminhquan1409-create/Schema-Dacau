@@ -517,90 +517,90 @@
   </div>
 
   <!-- ================= MODAL 2: CHI TIẾT TRẬN ĐẤU (VĐV XANH VS VĐV ĐỎ + CHIA 4 Ô ẢNH ĐỒNG ĐỘI) ================= -->
-  <div id="matchDetailModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[90] flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-[96vw] xl:max-w-[1380px] w-full text-white shadow-2xl overflow-hidden my-auto max-h-[95vh] flex flex-col">
+  <div id="matchDetailModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[90] flex items-center justify-center p-2 sm:p-3 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-[98vw] 2xl:max-w-[1660px] w-full text-white shadow-2xl overflow-hidden my-auto max-h-[95vh] flex flex-col">
       
       <div class="bg-slate-950 px-4 sm:px-6 py-3.5 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2.5 flex-wrap">
-          <span id="mdMatchNumBadge" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-black text-xs uppercase tracking-wider">TRẬN --</span>
-          <h3 id="mdRoundAndCategoryTitle" class="text-sm sm:text-base font-black uppercase tracking-wide text-white">Chi Tiết Trận Đấu</h3>
+          <span id="mdMatchNumBadge" class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider">TRẬN --</span>
+          <h3 id="mdRoundAndCategoryTitle" class="text-base sm:text-lg font-black uppercase tracking-wide text-white">Chi Tiết Trận Đấu</h3>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button id="mdPrintSingleSlipBtn" type="button" class="py-1.5 px-3 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-white font-extrabold text-xs border border-emerald-400/50 shadow flex items-center gap-1.5 cursor-pointer transition-all" title="In nhanh phiếu thi đấu viết tay cho trận đấu này">
+          <button id="mdPrintSingleSlipBtn" type="button" class="py-1.5 px-3.5 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm border border-emerald-400/50 shadow flex items-center gap-1.5 cursor-pointer transition-all" title="In nhanh phiếu thi đấu viết tay cho trận đấu này">
             <span>📄 In Phiếu</span>
           </button>
           <button id="closeMatchDetailBtn" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 cursor-pointer text-lg font-bold">✕</button>
         </div>
       </div>
 
-      <div class="p-4 sm:p-6 overflow-y-auto custom-scrollbar space-y-5 flex-1">
+      <div class="p-3.5 sm:p-5 overflow-y-auto custom-scrollbar space-y-4 flex-1">
         
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_138px_minmax(0,1fr)] gap-3 items-stretch">
           
           <!-- VẬN ĐỘNG VIÊN XANH (VĐV 1) -->
-          <div id="mdBlueCard" class="lg:col-span-5 rounded-2xl bg-gradient-to-b from-blue-950/90 via-blue-900/40 to-slate-900 border-2 border-blue-500/80 p-4 sm:p-5 flex flex-col justify-between relative shadow-lg">
+          <div id="mdBlueCard" class="rounded-2xl bg-gradient-to-b from-blue-950/90 via-blue-900/40 to-slate-900 border-2 border-blue-500/80 p-3.5 sm:p-4 flex flex-col justify-between relative shadow-lg min-w-0">
             <div>
               <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-blue-500/30">
-                <span class="px-2.5 py-0.5 rounded bg-blue-600 text-white font-black text-[11px] uppercase tracking-wider">VẬN ĐỘNG VIÊN XANH</span>
-                <span id="mdBlueWinnerBadge" class="hidden px-2.5 py-0.5 rounded bg-yellow-400 text-slate-950 font-black text-[11px] uppercase">🏆 CHIẾN THẮNG</span>
+                <span class="px-2.5 py-0.5 rounded bg-blue-600 text-white font-black text-xs uppercase tracking-wider">VẬN ĐỘNG VIÊN XANH</span>
+                <span id="mdBlueWinnerBadge" class="hidden px-2.5 py-0.5 rounded bg-yellow-400 text-slate-950 font-black text-xs uppercase">🏆 CHIẾN THẮNG</span>
               </div>
 
-              <div class="flex flex-col sm:flex-row items-center sm:items-stretch gap-4">
-                <div id="mdBlueAvatarZone" class="w-32 sm:w-36 min-h-[165px] shrink-0 flex items-stretch justify-center self-center sm:self-stretch"></div>
+              <div class="flex flex-col sm:flex-row items-center sm:items-stretch gap-3">
+                <div id="mdBlueAvatarZone" class="w-28 sm:w-[126px] min-h-[168px] shrink-0 flex items-stretch justify-center self-center sm:self-stretch"></div>
 
                 <div class="flex-1 flex flex-col justify-center text-center sm:text-left min-w-0 w-full py-0.5">
                   <div class="flex items-center justify-center sm:justify-start gap-2">
-                    <span id="mdBlueSeed" class="px-2 py-0.5 rounded bg-blue-600 text-white font-black text-xs shrink-0">#1</span>
-                    <h4 id="mdBlueName" class="text-base sm:text-lg font-black text-white break-words leading-snug">Tên VĐV Xanh</h4>
+                    <span id="mdBlueSeed" class="px-2 py-0.5 rounded bg-blue-600 text-white font-black text-sm shrink-0">#1</span>
+                    <h4 id="mdBlueName" class="text-lg sm:text-xl font-black text-white break-words leading-snug">Tên VĐV Xanh</h4>
                   </div>
 
-                  <div id="mdBlueInfoBlock" class="mt-2.5 space-y-1 text-xs text-blue-100/90"></div>
+                  <div id="mdBlueInfoBlock" class="mt-2 space-y-1 text-[13px] sm:text-sm text-blue-100/95"></div>
                 </div>
               </div>
             </div>
 
-            <div class="mt-4 pt-3 border-t border-blue-500/30">
-              <div class="text-[11px] font-black uppercase tracking-wider text-blue-300 mb-1.5">Hành trình các trận đã thắng trước đó:</div>
-              <div id="mdBlueHistoryList" class="space-y-1 text-xs text-slate-200"></div>
+            <div class="mt-3.5 pt-2.5 border-t border-blue-500/30">
+              <div class="text-xs font-black uppercase tracking-wider text-blue-300 mb-1.5">Hành trình các trận đã thắng trước đó:</div>
+              <div id="mdBlueHistoryList" class="space-y-1 text-[13px] text-slate-200"></div>
             </div>
           </div>
 
           <!-- CỘT GIỮA: HIỆP THẮNG CĂN GIỮA & ĐIỂM SỐ XANH - ĐỎ NẰM NGANG -->
-          <div class="lg:col-span-2 flex flex-col items-center justify-center py-2 text-center">
-            <div class="text-xs font-black uppercase text-amber-400 tracking-widest mb-2 text-center w-full">HIỆP THẮNG</div>
-            <div class="px-4 py-3 rounded-2xl bg-slate-950 border-2 border-slate-700 flex flex-row items-center justify-center gap-3 shadow-inner min-w-[130px]">
+          <div class="flex flex-col items-center justify-center py-2 text-center shrink-0">
+            <div class="text-sm font-black uppercase text-amber-400 tracking-widest mb-2 text-center w-full">HIỆP THẮNG</div>
+            <div class="px-3.5 py-3 rounded-2xl bg-slate-950 border-2 border-slate-700 flex flex-row items-center justify-center gap-2.5 shadow-inner min-w-[122px]">
               <span id="mdBlueRoundsWon" class="text-3xl sm:text-4xl font-black text-blue-400 leading-none">0</span>
-              <span class="text-sm font-black text-slate-500 leading-none">-</span>
+              <span class="text-base font-black text-slate-500 leading-none">-</span>
               <span id="mdRedRoundsWon" class="text-3xl sm:text-4xl font-black text-red-400 leading-none">0</span>
             </div>
-            <div class="text-[10px] font-bold text-slate-400 uppercase mt-2">3 Hiệp Thắng 2</div>
+            <div class="text-xs font-bold text-slate-300 uppercase mt-2">3 Hiệp Thắng 2</div>
           </div>
 
           <!-- VẬN ĐỘNG VIÊN ĐỎ (VĐV 2) -->
-          <div id="mdRedCard" class="lg:col-span-5 rounded-2xl bg-gradient-to-b from-red-950/90 via-red-900/40 to-slate-900 border-2 border-red-500/80 p-4 sm:p-5 flex flex-col justify-between relative shadow-lg">
+          <div id="mdRedCard" class="rounded-2xl bg-gradient-to-b from-red-950/90 via-red-900/40 to-slate-900 border-2 border-red-500/80 p-3.5 sm:p-4 flex flex-col justify-between relative shadow-lg min-w-0">
             <div>
               <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-red-500/30">
-                <span class="px-2.5 py-0.5 rounded bg-red-600 text-white font-black text-[11px] uppercase tracking-wider">VẬN ĐỘNG VIÊN ĐỎ</span>
-                <span id="mdRedWinnerBadge" class="hidden px-2.5 py-0.5 rounded bg-yellow-400 text-slate-950 font-black text-[11px] uppercase">🏆 CHIẾN THẮNG</span>
+                <span class="px-2.5 py-0.5 rounded bg-red-600 text-white font-black text-xs uppercase tracking-wider">VẬN ĐỘNG VIÊN ĐỎ</span>
+                <span id="mdRedWinnerBadge" class="hidden px-2.5 py-0.5 rounded bg-yellow-400 text-slate-950 font-black text-xs uppercase">🏆 CHIẾN THẮNG</span>
               </div>
 
-              <div class="flex flex-col sm:flex-row items-center sm:items-stretch gap-4">
-                <div id="mdRedAvatarZone" class="w-32 sm:w-36 min-h-[165px] shrink-0 flex items-stretch justify-center self-center sm:self-stretch"></div>
+              <div class="flex flex-col sm:flex-row items-center sm:items-stretch gap-3">
+                <div id="mdRedAvatarZone" class="w-28 sm:w-[126px] min-h-[168px] shrink-0 flex items-stretch justify-center self-center sm:self-stretch"></div>
 
                 <div class="flex-1 flex flex-col justify-center text-center sm:text-left min-w-0 w-full py-0.5">
                   <div class="flex items-center justify-center sm:justify-start gap-2">
-                    <span id="mdRedSeed" class="px-2 py-0.5 rounded bg-red-600 text-white font-black text-xs shrink-0">#2</span>
-                    <h4 id="mdRedName" class="text-base sm:text-lg font-black text-white break-words leading-snug">Tên VĐV Đỏ</h4>
+                    <span id="mdRedSeed" class="px-2 py-0.5 rounded bg-red-600 text-white font-black text-sm shrink-0">#2</span>
+                    <h4 id="mdRedName" class="text-lg sm:text-xl font-black text-white break-words leading-snug">Tên VĐV Đỏ</h4>
                   </div>
 
-                  <div id="mdRedInfoBlock" class="mt-2.5 space-y-1 text-xs text-red-100/90"></div>
+                  <div id="mdRedInfoBlock" class="mt-2 space-y-1 text-[13px] sm:text-sm text-red-100/95"></div>
                 </div>
               </div>
             </div>
 
-            <div class="mt-4 pt-3 border-t border-red-500/30">
-              <div class="text-[11px] font-black uppercase tracking-wider text-red-300 mb-1.5">Hành trình các trận đã thắng trước đó:</div>
-              <div id="mdRedHistoryList" class="space-y-1 text-xs text-slate-200"></div>
+            <div class="mt-3.5 pt-2.5 border-t border-red-500/30">
+              <div class="text-xs font-black uppercase tracking-wider text-red-300 mb-1.5">Hành trình các trận đã thắng trước đó:</div>
+              <div id="mdRedHistoryList" class="space-y-1 text-[13px] text-slate-200"></div>
             </div>
           </div>
 
@@ -608,12 +608,12 @@
 
         <!-- BẢNG TỈ SỐ 3 HIỆP ĐẤU -->
         <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
             <div>
-              <h4 class="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-400">Bảng Điểm Các Hiệp Đấu (Thể Thức 3 Hiệp Thắng 2)</h4>
-              <p class="text-[11px] text-slate-400">Nếu hòa điểm trong hiệp, trọng tài/thư ký có thể bấm chọn VĐV thắng ưu thế ngay bên dưới hiệp đó.</p>
+              <h4 class="text-sm sm:text-base font-black uppercase tracking-wider text-amber-400">Bảng Điểm Các Hiệp Đấu (Thể Thức 3 Hiệp Thắng 2)</h4>
+              <p class="text-xs text-slate-300/90 mt-0.5">Nếu hòa điểm trong hiệp, trọng tài/thư ký có thể bấm chọn VĐV thắng ưu thế ngay bên dưới hiệp đó.</p>
             </div>
-            <div id="mdAutoRuleStatus" class="text-xs font-extrabold text-emerald-400 bg-emerald-950/60 border border-emerald-700/50 px-3 py-1 rounded-lg">
+            <div id="mdAutoRuleStatus" class="text-xs sm:text-[13px] font-extrabold text-emerald-400 bg-emerald-950/60 border border-emerald-700/50 px-3 py-1.5 rounded-lg">
               Chưa có kết quả hiệp đấu
             </div>
           </div>
@@ -621,19 +621,19 @@
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-center flex flex-col justify-between">
               <div>
-                <div class="text-xs font-black uppercase text-slate-300 mb-2">HIỆP 1 (ROUND 1)</div>
+                <div class="text-sm font-black uppercase text-slate-200 mb-2">HIỆP 1 (ROUND 1)</div>
                 <div class="flex items-center justify-center gap-2">
                   <input id="r1BlueInput" type="number" min="0" placeholder="Xanh" class="score-round-input w-20 h-10 rounded-lg bg-blue-950/80 border border-blue-500/60 text-center font-black text-base text-blue-200 focus:outline-none focus:border-blue-400" />
                   <span class="font-black text-slate-500">-</span>
                   <input id="r1RedInput" type="number" min="0" placeholder="Đỏ" class="score-round-input w-20 h-10 rounded-lg bg-red-950/80 border border-red-500/60 text-center font-black text-base text-red-200 focus:outline-none focus:border-red-400" />
                 </div>
-                <div id="r1ResultText" class="text-[11px] font-bold text-slate-400 mt-2">---</div>
+                <div id="r1ResultText" class="text-xs font-bold text-slate-400 mt-2">---</div>
               </div>
               <div id="r1TieBreakerBox" class="hidden mt-2 pt-2 border-t border-slate-800 flex items-center justify-center gap-1.5">
-                <button type="button" data-round="1" data-tb="1" class="tb-choice-btn flex-1 py-1 px-2 rounded bg-slate-800 hover:bg-blue-700 text-[10px] font-black text-blue-200 border border-blue-500/40 cursor-pointer">
+                <button type="button" data-round="1" data-tb="1" class="tb-choice-btn flex-1 py-1.5 px-2 rounded bg-slate-800 hover:bg-blue-700 text-xs font-black text-blue-200 border border-blue-500/40 cursor-pointer">
                   Xét Xanh thắng H1
                 </button>
-                <button type="button" data-round="1" data-tb="2" class="tb-choice-btn flex-1 py-1 px-2 rounded bg-slate-800 hover:bg-red-700 text-[10px] font-black text-red-200 border border-red-500/40 cursor-pointer">
+                <button type="button" data-round="1" data-tb="2" class="tb-choice-btn flex-1 py-1.5 px-2 rounded bg-slate-800 hover:bg-red-700 text-xs font-black text-red-200 border border-red-500/40 cursor-pointer">
                   Xét Đỏ thắng H1
                 </button>
               </div>
@@ -641,19 +641,19 @@
 
             <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-center flex flex-col justify-between">
               <div>
-                <div class="text-xs font-black uppercase text-slate-300 mb-2">HIỆP 2 (ROUND 2)</div>
+                <div class="text-sm font-black uppercase text-slate-200 mb-2">HIỆP 2 (ROUND 2)</div>
                 <div class="flex items-center justify-center gap-2">
                   <input id="r2BlueInput" type="number" min="0" placeholder="Xanh" class="score-round-input w-20 h-10 rounded-lg bg-blue-950/80 border border-blue-500/60 text-center font-black text-base text-blue-200 focus:outline-none focus:border-blue-400" />
                   <span class="font-black text-slate-500">-</span>
                   <input id="r2RedInput" type="number" min="0" placeholder="Đỏ" class="score-round-input w-20 h-10 rounded-lg bg-red-950/80 border border-red-500/60 text-center font-black text-base text-red-200 focus:outline-none focus:border-red-400" />
                 </div>
-                <div id="r2ResultText" class="text-[11px] font-bold text-slate-400 mt-2">---</div>
+                <div id="r2ResultText" class="text-xs font-bold text-slate-400 mt-2">---</div>
               </div>
               <div id="r2TieBreakerBox" class="hidden mt-2 pt-2 border-t border-slate-800 flex items-center justify-center gap-1.5">
-                <button type="button" data-round="2" data-tb="1" class="tb-choice-btn flex-1 py-1 px-2 rounded bg-slate-800 hover:bg-blue-700 text-[10px] font-black text-blue-200 border border-blue-500/40 cursor-pointer">
+                <button type="button" data-round="2" data-tb="1" class="tb-choice-btn flex-1 py-1.5 px-2 rounded bg-slate-800 hover:bg-blue-700 text-xs font-black text-blue-200 border border-blue-500/40 cursor-pointer">
                   Xét Xanh thắng H2
                 </button>
-                <button type="button" data-round="2" data-tb="2" class="tb-choice-btn flex-1 py-1 px-2 rounded bg-slate-800 hover:bg-red-700 text-[10px] font-black text-red-200 border border-red-500/40 cursor-pointer">
+                <button type="button" data-round="2" data-tb="2" class="tb-choice-btn flex-1 py-1.5 px-2 rounded bg-slate-800 hover:bg-red-700 text-xs font-black text-red-200 border border-red-500/40 cursor-pointer">
                   Xét Đỏ thắng H2
                 </button>
               </div>
@@ -661,19 +661,19 @@
 
             <div id="r3BoxContainer" class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-center flex flex-col justify-between transition-opacity">
               <div>
-                <div class="text-xs font-black uppercase text-slate-300 mb-2">HIỆP 3 (ROUND 3)</div>
+                <div class="text-sm font-black uppercase text-slate-200 mb-2">HIỆP 3 (ROUND 3)</div>
                 <div class="flex items-center justify-center gap-2">
                   <input id="r3BlueInput" type="number" min="0" placeholder="Xanh" class="score-round-input w-20 h-10 rounded-lg bg-blue-950/80 border border-blue-500/60 text-center font-black text-base text-blue-200 focus:outline-none focus:border-blue-400" />
                   <span class="font-black text-slate-500">-</span>
                   <input id="r3RedInput" type="number" min="0" placeholder="Đỏ" class="score-round-input w-20 h-10 rounded-lg bg-red-950/80 border border-red-500/60 text-center font-black text-base text-red-200 focus:outline-none focus:border-red-400" />
                 </div>
-                <div id="r3ResultText" class="text-[11px] font-bold text-slate-400 mt-2">---</div>
+                <div id="r3ResultText" class="text-xs font-bold text-slate-400 mt-2">---</div>
               </div>
               <div id="r3TieBreakerBox" class="hidden mt-2 pt-2 border-t border-slate-800 flex items-center justify-center gap-1.5">
-                <button type="button" data-round="3" data-tb="1" class="tb-choice-btn flex-1 py-1 px-2 rounded bg-slate-800 hover:bg-blue-700 text-[10px] font-black text-blue-200 border border-blue-500/40 cursor-pointer">
+                <button type="button" data-round="3" data-tb="1" class="tb-choice-btn flex-1 py-1.5 px-2 rounded bg-slate-800 hover:bg-blue-700 text-xs font-black text-blue-200 border border-blue-500/40 cursor-pointer">
                   Xét Xanh thắng H3
                 </button>
-                <button type="button" data-round="3" data-tb="2" class="tb-choice-btn flex-1 py-1 px-2 rounded bg-slate-800 hover:bg-red-700 text-[10px] font-black text-red-200 border border-red-500/40 cursor-pointer">
+                <button type="button" data-round="3" data-tb="2" class="tb-choice-btn flex-1 py-1.5 px-2 rounded bg-slate-800 hover:bg-red-700 text-xs font-black text-red-200 border border-red-500/40 cursor-pointer">
                   Xét Đỏ thắng H3
                 </button>
               </div>
@@ -682,23 +682,23 @@
 
           <div id="mdSecretaryActions" class="hidden mt-4 pt-4 border-t border-slate-800 flex-wrap lg:flex-nowrap items-center justify-between gap-2">
             <div class="flex flex-wrap lg:flex-nowrap items-center gap-1.5 sm:gap-2 min-w-0">
-              <span class="text-[11px] xl:text-xs font-bold text-slate-400 whitespace-nowrap">Chọn thắng (Bỏ cuộc / Xử thắng):</span>
-              <button id="mdForceBlueWinBtn" type="button" class="py-1.5 px-2.5 xl:px-3 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="text-xs sm:text-[13px] font-bold text-slate-300 whitespace-nowrap">Chọn thắng (Bỏ cuộc / Xử thắng):</span>
+              <button id="mdForceBlueWinBtn" type="button" class="py-2 px-3 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-xs sm:text-[13px] font-bold whitespace-nowrap shrink-0 cursor-pointer">
                 VĐV Xanh Thắng
               </button>
-              <button id="mdForceRedWinBtn" type="button" class="py-1.5 px-2.5 xl:px-3 rounded-lg bg-red-700 hover:bg-red-600 text-white text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer">
+              <button id="mdForceRedWinBtn" type="button" class="py-2 px-3 rounded-lg bg-red-700 hover:bg-red-600 text-white text-xs sm:text-[13px] font-bold whitespace-nowrap shrink-0 cursor-pointer">
                 VĐV Đỏ Thắng
               </button>
-              <button id="mdResetMatchBtn" type="button" class="py-1.5 px-2.5 xl:px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 whitespace-nowrap shrink-0 cursor-pointer">
+              <button id="mdResetMatchBtn" type="button" class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-[13px] font-bold border border-slate-700 whitespace-nowrap shrink-0 cursor-pointer">
                 Xóa Tỉ Số &amp; Kết Quả
               </button>
             </div>
 
             <div class="flex flex-wrap lg:flex-nowrap items-center gap-1.5 sm:gap-2 shrink-0">
-              <button id="mdCompletedSlipBtn" type="button" class="hidden py-1.5 px-3 xl:px-4 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs uppercase shadow-lg items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer" title="Xem &amp; In Phiếu Biên Bản Giấy đã tự động điền đầy đủ kết quả từ Trọng tài">
+              <button id="mdCompletedSlipBtn" type="button" class="hidden py-2 px-3.5 xl:px-4 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-[13px] uppercase shadow-lg items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer" title="Xem &amp; In Phiếu Biên Bản Giấy đã tự động điền đầy đủ kết quả từ Trọng tài">
                 <span>📋 Phiếu Biên Bản</span>
               </button>
-              <button id="mdSaveMatchScoreBtn" type="button" class="py-1.5 px-3.5 xl:px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-xs uppercase shadow-lg whitespace-nowrap shrink-0 cursor-pointer">
+              <button id="mdSaveMatchScoreBtn" type="button" class="py-2 px-4 xl:px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-xs sm:text-[13px] uppercase shadow-lg whitespace-nowrap shrink-0 cursor-pointer">
                 Lưu Kết Quả Trận Đấu
               </button>
             </div>
@@ -1583,9 +1583,17 @@
       double_men:   { label: "Đôi nam",         badge: "ĐÔI NAM",         count: 2, slots: ["VĐV Nam 1", "VĐV Nam 2"] },
       double_women: { label: "Đôi nữ",          badge: "ĐÔI NỮ",          count: 2, slots: ["VĐV Nữ 1", "VĐV Nữ 2"] },
       double_mixed: { label: "Đôi nam nữ",      badge: "ĐÔI NAM NỮ",      count: 2, slots: ["VĐV Nam", "VĐV Nữ"] },
-      team_3_men:   { label: "Đội tuyển 3 nam", badge: "ĐỘI TUYỂN 3 NAM", count: 3, slots: ["VĐV Nam 1", "VĐV Nam 2", "VĐV Nam 3"] },
-      team_3_women: { label: "Đội tuyển 3 nữ",  badge: "ĐỘI TUYỂN 3 NỮ",  count: 3, slots: ["VĐV Nữ 1", "VĐV Nữ 2", "VĐV Nữ 3"] }
+      team_3_men:   { label: "Đội tuyển 3 nam", badge: "ĐỘI TUYỂN 3 NAM", count: 3, reserveCount: 3, slots: ["VĐV Nam 1", "VĐV Nam 2", "VĐV Nam 3", "Dự bị 1", "Dự bị 2", "Dự bị 3"] },
+      team_3_women: { label: "Đội tuyển 3 nữ",  badge: "ĐỘI TUYỂN 3 NỮ",  count: 3, reserveCount: 3, slots: ["VĐV Nữ 1", "VĐV Nữ 2", "VĐV Nữ 3", "Dự bị 1", "Dự bị 2", "Dự bị 3"] }
     };
+
+    function buildTeamDisplayNameFromMembers(members, cfg) {
+      const arr = Array.isArray(members) ? members : [];
+      const primaryCount = cfg?.count || arr.length;
+      const primaryNames = arr.slice(0, primaryCount).map(m => String(m?.name || '').trim()).filter(Boolean);
+      if (primaryNames.length > 0) return primaryNames.join(' - ');
+      return arr.map(m => String(m?.name || '').trim()).filter(Boolean).join(' - ');
+    }
 
     function normalizeCompTypeKey(rawType) {
       if (COMP_TYPE_CONFIG[rawType]) return rawType;
@@ -3204,8 +3212,7 @@
             hasAvatar: Boolean(p.members[sIdx]?.hasAvatar),
             photoUrl: p.members[sIdx]?.photoUrl || ""
           }));
-          const filledNames = p.members.map(m => m.name.trim()).filter(Boolean);
-          p.name = filledNames.join(" - ");
+          p.name = buildTeamDisplayNameFromMembers(p.members, cfg);
         } else {
           if (!p.name && Array.isArray(p.members) && p.members.length) {
             p.name = p.members.map(m => (m?.name || '').trim()).filter(Boolean).join(" - ");
@@ -3409,16 +3416,22 @@
 
         teamMembersInputsList.innerHTML = cfg.slots.map((slotLabel, sIdx) => {
           const m = existingMembers[sIdx] || {};
-          const badgeColor = slotLabel.includes('Nữ')
-            ? 'text-pink-300 border-pink-500/40 bg-pink-950/60'
-            : (slotLabel.includes('Nam') ? 'text-sky-300 border-sky-500/40 bg-sky-950/60' : 'text-emerald-300 border-emerald-500/40 bg-emerald-950/60');
+          const isRes = Boolean(cfg.reserveCount && sIdx >= cfg.count);
+          const badgeColor = isRes
+            ? 'text-amber-300 border-amber-500/50 bg-amber-950/60'
+            : (slotLabel.includes('Nữ')
+                ? 'text-pink-300 border-pink-500/40 bg-pink-950/60'
+                : (slotLabel.includes('Nam') ? 'text-sky-300 border-sky-500/40 bg-sky-950/60' : 'text-emerald-300 border-emerald-500/40 bg-emerald-950/60'));
+          const dividerHtml = (isRes && sIdx === cfg.count)
+            ? '<div class="pt-1 pb-0.5 flex items-center gap-2"><div class="h-px flex-1 bg-amber-500/35"></div><span class="text-[10.5px] font-black uppercase tracking-wider text-amber-300">Danh sách 3 VĐV Dự bị (Không bắt buộc)</span><div class="h-px flex-1 bg-amber-500/35"></div></div>'
+            : '';
 
-          return `
-            <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700 flex flex-col sm:flex-row gap-3.5 items-center sm:items-stretch">
+          return `${dividerHtml}
+            <div class="p-3.5 rounded-xl bg-slate-800/80 border ${isRes ? 'border-amber-500/40' : 'border-slate-700'} flex flex-col sm:flex-row gap-3.5 items-center sm:items-stretch">
               <div class="flex flex-col items-center gap-1.5 shrink-0">
                 <div data-tm-avatar-wrap="${sIdx}" class="w-20 h-24 rounded-xl bg-slate-950 border-2 border-slate-600 hover:border-orange-500 overflow-hidden flex items-center justify-center cursor-pointer relative">
                   <img id="tmAvatarImg_${sIdx}" src="" alt="VĐV ${sIdx + 1}" class="hidden w-full h-full object-cover object-center" />
-                  <div id="tmAvatarFallback_${sIdx}" class="text-slate-500 font-black text-xl">${sIdx + 1}</div>
+                  <div id="tmAvatarFallback_${sIdx}" class="text-slate-500 font-black text-xl">${isRes ? `DB${sIdx - cfg.count + 1}` : (sIdx + 1)}</div>
                   <input type="file" data-tm-file="${sIdx}" accept="image/*" class="tm-file-input hidden" />
                 </div>
                 <div class="flex gap-1">
@@ -3429,11 +3442,12 @@
 
               <div class="flex-1 w-full space-y-2">
                 <div class="flex items-center justify-between">
-                  <span class="px-2 py-0.5 rounded border text-[11px] font-black uppercase ${badgeColor}">Ô số ${sIdx + 1}: ${escapeHtml(slotLabel)}</span>
+                  <span class="px-2 py-0.5 rounded border text-[11px] font-black uppercase ${badgeColor}">${isRes ? escapeHtml(slotLabel) : `Ô số ${sIdx + 1}: ${escapeHtml(slotLabel)}`}</span>
+                  ${isRes ? '<span class="text-[10px] font-bold text-amber-300/80 italic">Thay người vào sân</span>' : (cfg.reserveCount ? '<span class="text-[10px] font-bold text-emerald-300">Chính thức (CT)</span>' : '')}
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div class="sm:col-span-2">
-                    <input type="text" data-tm-idx="${sIdx}" data-tm-field="name" value="${escapeHtml(m.name || '')}" placeholder="Họ và tên ${escapeHtml(slotLabel)}..." class="team-member-input w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-orange-500" />
+                    <input type="text" data-tm-idx="${sIdx}" data-tm-field="name" value="${escapeHtml(m.name || '')}" placeholder="Họ và tên ${escapeHtml(slotLabel)}${isRes ? ' (tùy chọn)' : ''}..." class="team-member-input w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-orange-500" />
                   </div>
                   <div>
                     <input type="text" data-tm-idx="${sIdx}" data-tm-field="dob" value="${escapeHtml(m.dob || '')}" placeholder="Ngày sinh (VD: 12/05/2014)" class="team-member-input w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-orange-500" />
@@ -3626,7 +3640,7 @@
         });
 
         p.members = newMembers;
-        p.name = newMembers.map(m => m.name.trim()).filter(Boolean).join(' - ');
+        p.name = buildTeamDisplayNameFromMembers(newMembers, cfg);
       }
 
       try {
@@ -3722,6 +3736,90 @@
               </button>
             </div>
           `;
+        } else if (cfg.reserveCount) {
+          row.className = 'participant-row-grid is-team3-compact items-start bg-slate-950/60 p-2 rounded-xl border border-slate-800';
+
+          const renderCompactMemberRow = (slotLabel, sIdx, isRes) => {
+            const mVal = p.members?.[sIdx]?.name || "";
+            const shortTag = isRes ? `DB${sIdx - cfg.count + 1}` : `CT${sIdx + 1}`;
+            const tagColor = isRes
+              ? 'bg-sky-950/90 text-sky-300 border-sky-600/60'
+              : 'bg-emerald-950/90 text-emerald-300 border-emerald-600/60';
+            return `
+              <div class="flex items-center gap-1 min-w-0">
+                <span title="${escapeHtml(slotLabel)}" class="px-1 py-1 rounded border text-[9px] font-black uppercase shrink-0 w-9 text-center ${tagColor}">${escapeHtml(shortTag)}</span>
+                <input
+                  type="text"
+                  placeholder="${isRes ? `Dự bị ${sIdx - cfg.count + 1} (tùy chọn)...` : `Tên ${escapeHtml(slotLabel)}...`}"
+                  value="${escapeHtml(mVal)}"
+                  data-index="${index}"
+                  data-member-idx="${sIdx}"
+                  ${!editable ? 'disabled' : ''}
+                  class="team-slot-name-input w-full min-w-0 ${isRes ? 'bg-slate-900/90 border-sky-700/40 focus:border-sky-400' : 'bg-slate-800/95 border-emerald-700/45 focus:border-emerald-400'} border rounded-lg px-2 py-1 text-xs text-white focus:outline-none"
+                />
+              </div>
+            `;
+          };
+
+          const primaryRowsHtml = cfg.slots.slice(0, cfg.count).map((lbl, idx2) => renderCompactMemberRow(lbl, idx2, false)).join('');
+          const reserveRowsHtml = cfg.slots.slice(cfg.count).map((lbl, idx2) => renderCompactMemberRow(lbl, cfg.count + idx2, true)).join('');
+
+          row.innerHTML = `
+            <div class="flex flex-col items-center gap-1 pt-0.5">
+              <span class="text-[9px] font-bold text-slate-400 uppercase">Đội ${index + 1}</span>
+              <input
+                type="number"
+                inputmode="numeric"
+                min="1"
+                max="${size}"
+                placeholder="?"
+                value="${p.seed}"
+                data-index="${index}"
+                data-field="seed"
+                ${!editable ? 'disabled' : ''}
+                class="participant-input seed-number-input w-full h-9 text-center rounded-lg font-black text-sm border focus:outline-none ${seedClass}"
+              />
+            </div>
+            <div class="team3-compact-right">
+              <div class="team3-compact-top">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="px-1.5 py-1 rounded border text-[9px] font-black uppercase shrink-0 bg-amber-950/80 text-amber-300 border-amber-600/50">Đơn vị</span>
+                  <input
+                    type="text"
+                    placeholder="Tên Đơn vị / Trường / CLB..."
+                    value="${escapeHtml(p.unit)}"
+                    data-index="${index}"
+                    data-field="unit"
+                    ${!editable ? 'disabled' : ''}
+                    class="participant-input w-full h-8 bg-slate-800 border border-amber-500/45 rounded-lg px-2.5 text-xs font-bold text-amber-300 placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+                <button
+                  type="button"
+                  data-profile-idx="${index}"
+                  title="Nhập Ảnh VĐV & Hồ sơ đội"
+                  class="open-profile-btn w-full h-8 px-2 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${profileBtnClass}"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-[17px] h-[17px] shrink-0">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                </button>
+              </div>
+              <div class="team3-compact-members">
+                <div class="team3-compact-col is-primary-col">
+                  <div class="text-[9px] font-black uppercase tracking-wider text-emerald-300 px-0.5">🟢 Chính thức (3 VĐV)</div>
+                  ${primaryRowsHtml}
+                </div>
+                <div class="team3-compact-col is-reserve-col">
+                  <div class="text-[9px] font-black uppercase tracking-wider text-sky-300 px-0.5">🔵 Dự bị (3 VĐV)</div>
+                  ${reserveRowsHtml}
+                </div>
+              </div>
+            </div>
+          `;
         } else {
           row.className = 'participant-row-grid items-start bg-slate-950/60 p-2 rounded-xl border border-slate-800';
           const membersInputsHtml = cfg.slots.map((slotLabel, sIdx) => {
@@ -3815,7 +3913,7 @@
           const p = currentCat.participants[idx];
           const cfg = COMP_TYPE_CONFIG[normalizeCompTypeKey(currentCat.compType)] || COMP_TYPE_CONFIG.double_men;
 
-          if (!Array.isArray(p.members) || p.members.length < cfg.count) {
+          if (!Array.isArray(p.members) || p.members.length < cfg.slots.length) {
             p.members = cfg.slots.map((s, i) => ({
               role: s,
               name: p.members?.[i]?.name || "",
@@ -3828,7 +3926,7 @@
           }
 
           p.members[mIdx].name = e.target.value;
-          p.name = p.members.map(m => m.name.trim()).filter(Boolean).join(" - ");
+          p.name = buildTeamDisplayNameFromMembers(p.members, cfg);
 
           saveOneCategoryToFirebase(currentCat, false);
           if (currentCat.isBracketVisible) renderBracket();
@@ -4271,7 +4369,7 @@
 
         if (bVal === "" || rVal === "") {
           el.textContent = "Chưa nhập điểm";
-          el.className = "text-[11px] font-bold text-slate-500 mt-2";
+          el.className = "text-xs font-bold text-slate-400 mt-2";
           tbBox.classList.add('hidden');
           return;
         }
@@ -4279,23 +4377,23 @@
         const b = Number(bVal), r = Number(rVal);
         if (b > r) {
           el.textContent = "Vận Động Viên Xanh thắng hiệp này";
-          el.className = "text-[11px] font-black text-blue-400 mt-2";
+          el.className = "text-xs font-black text-blue-400 mt-2";
           tbBox.classList.add('hidden');
         } else if (r > b) {
           el.textContent = "Vận Động Viên Đỏ thắng hiệp này";
-          el.className = "text-[11px] font-black text-red-400 mt-2";
+          el.className = "text-xs font-black text-red-400 mt-2";
           tbBox.classList.add('hidden');
         } else {
           const tbWinner = currentTieBreakers[roundNo];
           if (tbWinner === 1) {
             el.textContent = "Hòa điểm → Trọng tài xét VĐV Xanh thắng";
-            el.className = "text-[11px] font-black text-blue-400 mt-2";
+            el.className = "text-xs font-black text-blue-400 mt-2";
           } else if (tbWinner === 2) {
             el.textContent = "Hòa điểm → Trọng tài xét VĐV Đỏ thắng";
-            el.className = "text-[11px] font-black text-red-400 mt-2";
+            el.className = "text-xs font-black text-red-400 mt-2";
           } else {
             el.textContent = "Hòa điểm (Hãy chọn VĐV thắng hiệp bên dưới)";
-            el.className = "text-[11px] font-bold text-amber-400 mt-2";
+            el.className = "text-xs font-bold text-amber-400 mt-2";
           }
 
           if (editable) {
@@ -4304,12 +4402,12 @@
               const btnTb = Number(btn.getAttribute('data-tb'));
               if (btnTb === tbWinner) {
                 btn.className = btnTb === 1
-                  ? "tb-choice-btn flex-1 py-1 px-2 rounded bg-blue-600 text-[10px] font-black text-white border border-blue-300 shadow cursor-pointer"
-                  : "tb-choice-btn flex-1 py-1 px-2 rounded bg-red-600 text-[10px] font-black text-white border border-red-300 shadow cursor-pointer";
+                  ? "tb-choice-btn flex-1 py-1.5 px-2 rounded bg-blue-600 text-xs font-black text-white border border-blue-300 shadow cursor-pointer"
+                  : "tb-choice-btn flex-1 py-1.5 px-2 rounded bg-red-600 text-xs font-black text-white border border-red-300 shadow cursor-pointer";
               } else {
                 btn.className = btnTb === 1
-                  ? "tb-choice-btn flex-1 py-1 px-2 rounded bg-slate-800 hover:bg-blue-700 text-[10px] font-black text-blue-200 border border-blue-500/40 cursor-pointer"
-                  : "tb-choice-btn flex-1 py-1 px-2 rounded bg-slate-800 hover:bg-red-700 text-[10px] font-black text-red-200 border border-red-500/40 cursor-pointer";
+                  ? "tb-choice-btn flex-1 py-1.5 px-2 rounded bg-slate-800 hover:bg-blue-700 text-xs font-black text-blue-200 border border-blue-500/40 cursor-pointer"
+                  : "tb-choice-btn flex-1 py-1.5 px-2 rounded bg-slate-800 hover:bg-red-700 text-xs font-black text-red-200 border border-red-500/40 cursor-pointer";
               }
             });
           } else {
@@ -4327,7 +4425,7 @@
         r3BlueInput.disabled = true;
         r3RedInput.disabled = true;
         document.getElementById('r3ResultText').textContent = "Không cần đấu Hiệp 3 (Đã thắng 2-0)";
-        document.getElementById('r3ResultText').className = "text-[11px] font-bold text-emerald-400 mt-2";
+        document.getElementById('r3ResultText').className = "text-xs font-bold text-emerald-400 mt-2";
         updateRoundUI(3, "", "", 'r3ResultText', 'r3TieBreakerBox', true);
       } else {
         r3Container.classList.remove('opacity-40');
@@ -5630,7 +5728,7 @@
                   hasAvatar: false
                 }));
                 builtParticipants.push({
-                  name: membersArr.map(m => m.name).filter(Boolean).join(" - "),
+                  name: buildTeamDisplayNameFromMembers(membersArr, cfg),
                   unit: arr[0].unit || "",
                   dob: "",
                   memberId: "",
@@ -5657,7 +5755,7 @@
                     hasAvatar: false
                   }));
                   builtParticipants.push({
-                    name: membersArr.map(m => m.name).filter(Boolean).join(" - "),
+                    name: buildTeamDisplayNameFromMembers(membersArr, cfg),
                     unit: r.unit,
                     dob: "",
                     memberId: "",
@@ -5671,7 +5769,7 @@
                   const uKey = (r.unit || `team_${builtParticipants.length}`).toLowerCase();
                   if (!pendingUnitBucket[uKey]) pendingUnitBucket[uKey] = [];
                   pendingUnitBucket[uKey].push(r);
-                  if (pendingUnitBucket[uKey].length === cfg.count) {
+                  if (pendingUnitBucket[uKey].length === cfg.slots.length) {
                     flushBucketTeam(uKey, r.seed);
                   }
                 }
@@ -8610,10 +8708,16 @@
       const m1 = maleNames[i % maleNames.length];
       const m2 = maleNames[(i + 1) % maleNames.length];
       const m3 = maleNames[(i + 2) % maleNames.length];
+      const d1 = maleNames[(i + 3) % maleNames.length];
+      const d2 = maleNames[(i + 4) % maleNames.length];
+      const d3 = maleNames[(i + 5) % maleNames.length];
       p.members = [
         { role: 'VĐV Nam 1', name: m1, dob: '', memberId: '', belt: '', hasAvatar: false, photoUrl: '' },
         { role: 'VĐV Nam 2', name: m2, dob: '', memberId: '', belt: '', hasAvatar: false, photoUrl: '' },
-        { role: 'VĐV Nam 3', name: m3, dob: '', memberId: '', belt: '', hasAvatar: false, photoUrl: '' }
+        { role: 'VĐV Nam 3', name: m3, dob: '', memberId: '', belt: '', hasAvatar: false, photoUrl: '' },
+        { role: 'Dự bị 1', name: d1, dob: '', memberId: '', belt: '', hasAvatar: false, photoUrl: '' },
+        { role: 'Dự bị 2', name: d2, dob: '', memberId: '', belt: '', hasAvatar: false, photoUrl: '' },
+        { role: 'Dự bị 3', name: d3, dob: '', memberId: '', belt: '', hasAvatar: false, photoUrl: '' }
       ];
       p.name = `${m1} - ${m2} - ${m3}`;
     });
@@ -14999,18 +15103,26 @@
         ? (player.unit ? `Đơn vị: ${player.unit}` : `Đội số ${player.seed}`)
         : 'Chưa xác định Đội';
 
-      const gridColsClass = cfg.count === 2 ? 'grid-cols-1 grid-rows-2' : 'grid-cols-2 grid-rows-2';
+      const isTeam6 = Boolean(cfg.reserveCount && cfg.slots.length > 4);
+      // Với Đồng đội 6 VĐV: lưới ảnh 2 cột x 3 hàng (Cột trái = CT1-CT3, Cột phải = DB1-DB3) giúp mỗi khung rộng gấp 1.5x và nhường bề ngang cho tên VĐV
+      const orderedAvatarIndices = isTeam6 ? [0, 3, 1, 4, 2, 5] : cfg.slots.map((_, i) => i);
+      const gridColsClass = cfg.count === 2 ? 'grid-cols-1 grid-rows-2' : (isTeam6 ? 'grid-cols-2 grid-rows-3' : 'grid-cols-2 grid-rows-2');
       avatarZone.innerHTML = `
         <div class="w-full h-full grid ${gridColsClass} gap-1.5">
-          ${cfg.slots.map((slotLabel, sIdx) => `
-            <div class="rounded-xl border ${borderColor} overflow-hidden flex flex-col items-center justify-center relative min-h-[76px] shadow-sm">
+          ${orderedAvatarIndices.map((sIdx) => {
+            const slotLabel = cfg.slots[sIdx] || `VĐV ${sIdx + 1}`;
+            const isRes = Boolean(cfg.reserveCount && sIdx >= cfg.count);
+            const shortLbl = isRes ? `DB ${sIdx - cfg.count + 1}` : (isTeam6 ? `CT ${sIdx + 1}` : slotLabel.replace('VĐV ', ''));
+            return `
+            <div class="rounded-xl border ${isRes ? 'border-emerald-400/55 bg-slate-900/90' : borderColor} overflow-hidden flex flex-col items-center justify-center relative ${isTeam6 ? 'min-h-[54px]' : 'min-h-[76px]'} shadow-sm">
               <img id="${sidePrefix}TeamImg_${sIdx}" src="" alt="VĐV ${sIdx + 1}" class="hidden w-full h-full object-cover object-center" />
               <div id="${sidePrefix}TeamFallback_${sIdx}" data-unit-side="${sideKey}" data-compact-unit="1" class="w-full h-full"></div>
-              <span class="absolute bottom-0 inset-x-0 bg-black/75 text-[9px] font-black text-white text-center py-0.5 truncate px-1">
-                ${escapeHtml(slotLabel.replace('VĐV ', ''))}
+              <span class="absolute bottom-0 inset-x-0 ${isRes ? 'bg-emerald-950/90 text-emerald-200' : 'bg-black/80 text-white'} text-[9.5px] font-black text-center py-0.5 truncate px-1">
+                ${escapeHtml(shortLbl)}
               </span>
             </div>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
       `;
 
@@ -15030,22 +15142,61 @@
         }
       });
 
-      const membersHtml = cfg.slots.map((slotLabel, idx) => {
-        const m = (hasP && player.members?.[idx]) ? player.members[idx] : {};
-        const rLabel = m.role || slotLabel || `VĐV ${idx + 1}`;
-        const dobDetail = m.dob ? `Ngày sinh: ${m.dob}` : '';
-        return `
-          <div class="bg-slate-950/60 border border-white/10 rounded-lg px-2.5 py-1.5">
-            <div class="font-bold text-white">${escapeHtml(rLabel)}: <span class="text-amber-300">${escapeHtml(m.name || '---')}</span></div>
-            ${dobDetail ? `<div class="text-[10px] text-slate-300 mt-0.5">${escapeHtml(dobDetail)}</div>` : ''}
+      let membersSectionHtml = '';
+      if (isTeam6) {
+        const renderTeam6Row = (idx, isRes) => {
+          const m = (hasP && player.members?.[idx]) ? player.members[idx] : {};
+          const tagTxt = isRes ? `DB${idx - cfg.count + 1}` : `CT${idx + 1}`;
+          const tagCls = isRes
+            ? 'bg-emerald-950 text-emerald-300 border-emerald-500/50'
+            : 'bg-amber-950/90 text-amber-300 border-amber-500/50';
+          const dobDetail = m.dob ? `NS: ${m.dob}` : '';
+          return `
+            <div class="bg-slate-950/75 border ${isRes ? 'border-emerald-500/35' : 'border-amber-400/35'} rounded-lg px-2 py-1.5">
+              <div class="flex items-start gap-1.5">
+                <span class="px-1.5 py-0.5 rounded border text-[10px] font-black uppercase shrink-0 leading-tight mt-0.5 ${tagCls}">${tagTxt}</span>
+                <div class="min-w-0 flex-1">
+                  <div class="font-extrabold ${isRes ? 'text-slate-100' : 'text-amber-300'} text-[13px] xl:text-[13.5px] leading-snug break-words">${escapeHtml(m.name || '---')}</div>
+                  ${dobDetail ? `<div class="text-[11px] font-semibold text-slate-300 mt-0.5 leading-tight">${escapeHtml(dobDetail)}</div>` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        };
+        const primaryColHtml = Array.from({ length: cfg.count }, (_, i) => renderTeam6Row(i, false)).join('');
+        const reserveColHtml = Array.from({ length: cfg.slots.length - cfg.count }, (_, i) => renderTeam6Row(cfg.count + i, true)).join('');
+
+        membersSectionHtml = `
+          <div class="pt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="rounded-xl bg-amber-500/5 border border-amber-400/30 p-1.5 space-y-1.5 min-w-0">
+              <div class="text-[11px] font-black uppercase tracking-wider text-amber-300 px-1">⭐ Chính thức (${cfg.count})</div>
+              ${primaryColHtml}
+            </div>
+            <div class="rounded-xl bg-emerald-500/5 border border-emerald-400/30 p-1.5 space-y-1.5 min-w-0">
+              <div class="text-[11px] font-black uppercase tracking-wider text-emerald-300 px-1">🔄 Dự bị (${cfg.slots.length - cfg.count})</div>
+              ${reserveColHtml}
+            </div>
           </div>
         `;
-      }).join('');
+      } else {
+        const membersHtml = cfg.slots.map((slotLabel, idx) => {
+          const m = (hasP && player.members?.[idx]) ? player.members[idx] : {};
+          const rLabel = m.role || slotLabel || `VĐV ${idx + 1}`;
+          const dobDetail = m.dob ? `Ngày sinh: ${m.dob}` : '';
+          return `
+            <div class="bg-slate-950/65 border border-white/15 rounded-lg px-2.5 py-1.5">
+              <div class="font-bold text-white text-[13.5px] leading-snug break-words">${escapeHtml(rLabel)}: <span class="text-amber-300">${escapeHtml(m.name || '---')}</span></div>
+              ${dobDetail ? `<div class="text-xs text-slate-300 mt-0.5">${escapeHtml(dobDetail)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+        membersSectionHtml = `<div class="pt-1.5 space-y-1.5">${membersHtml}</div>`;
+      }
 
       infoBlock.innerHTML = `
-        <div><span class="${labelColor} font-semibold">Nội dung:</span> <strong class="text-amber-300">${escapeHtml(cat.title || '---')} (${escapeHtml(cfg.label)})</strong></div>
-        <div><span class="${labelColor} font-semibold">Đơn vị:</span> <strong class="text-white">${escapeHtml(hasP && player.unit ? player.unit : '---')}</strong></div>
-        <div class="pt-1 space-y-1">${membersHtml}</div>
+        <div class="leading-snug"><span class="${labelColor} font-semibold">Nội dung:</span> <strong class="text-amber-300">${escapeHtml(cat.title || '---')} (${escapeHtml(cfg.label)})</strong></div>
+        <div class="leading-snug"><span class="${labelColor} font-semibold">Đơn vị:</span> <strong class="text-white">${escapeHtml(hasP && player.unit ? player.unit : '---')}</strong></div>
+        ${membersSectionHtml}
       `;
     }
   };
@@ -15600,6 +15751,74 @@
       .participant-row-grid {
         grid-template-columns: 66px minmax(0, 1.35fr) minmax(0, 1fr) 64px !important;
         gap: 0.375rem !important;
+      }
+    }
+    /* Bố cục gọn cho Đồng đội (Đội tuyển 3): Đơn vị + Hồ sơ trên 1 hàng, bên dưới chia 2 cột 3 Chính thức | 3 Dự bị */
+    .participant-row-grid.is-team3-compact {
+      grid-template-columns: 84px minmax(0, 1fr) !important;
+      gap: 0.5rem !important;
+      align-items: stretch !important;
+    }
+    .participant-row-grid.is-team3-header {
+      grid-template-columns: 84px minmax(0, 1fr) 76px !important;
+      gap: 0.5rem !important;
+    }
+    .participant-row-grid.is-team3-header > :nth-child(3) {
+      display: none !important;
+    }
+    .team3-compact-right {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+    .team3-compact-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 76px;
+      gap: 0.45rem;
+      align-items: center;
+    }
+    .team3-compact-members {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.45rem;
+      min-width: 0;
+    }
+    .team3-compact-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      min-width: 0;
+      padding: 0.375rem;
+      border-radius: 0.625rem;
+      border: 1px solid rgba(51, 65, 85, 0.7);
+    }
+    .team3-compact-col.is-primary-col {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .team3-compact-col.is-reserve-col {
+      background: rgba(14, 165, 233, 0.08);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    @media (max-width: 540px) {
+      .participant-row-grid.is-team3-compact {
+        grid-template-columns: 62px minmax(0, 1fr) !important;
+        gap: 0.375rem !important;
+      }
+      .participant-row-grid.is-team3-header {
+        grid-template-columns: 62px minmax(0, 1fr) 56px !important;
+        gap: 0.375rem !important;
+      }
+      .team3-compact-top {
+        grid-template-columns: minmax(0, 1fr) 56px;
+        gap: 0.375rem;
+      }
+    }
+    @media (max-width: 480px) {
+      .team3-compact-members {
+        grid-template-columns: 1fr;
+        gap: 0.375rem;
       }
     }
 
@@ -17236,7 +17455,7 @@
     }
     const excelStep2Sub = document.querySelector('#excelModal .text-emerald-400 + .text-\\[11px\\]');
     if (excelStep2Sub) {
-      excelStep2Sub.textContent = 'Hệ thống tự gom VĐV theo từng Lứa tuổi & Nội dung thi đấu, tự ghép cặp cho nội dung Đôi và nhóm 3 VĐV cho Đội tuyển 3 nam / 3 nữ.';
+      excelStep2Sub.textContent = 'Hệ thống tự gom VĐV theo từng Lứa tuổi & Nội dung thi đấu, tự ghép cặp cho nội dung Đôi và nhóm tối đa 6 VĐV (3 chính thức + 3 dự bị) cho Đội tuyển 3 nam / 3 nữ.';
     }
     const catSearchInp = document.getElementById('categorySearchInput');
     if (catSearchInp) {
@@ -17325,11 +17544,18 @@
       bracketCompTypeBadge.textContent = cfg.badge;
     }
 
+    const isTeam3Compact = Boolean(cfg.reserveCount);
     const nameHeaderEl = document.getElementById('sidebarNameColHeader');
     if (nameHeaderEl) {
-      nameHeaderEl.textContent = cfg.count === 1 ? `Họ Tên VĐV (${cfg.label})` : `Các VĐV (${cfg.label})`;
+      nameHeaderEl.textContent = isTeam3Compact
+        ? `Đơn vị • 3 Chính thức / 3 Dự bị (${cfg.label})`
+        : (cfg.count === 1 ? `Họ Tên VĐV (${cfg.label})` : `Các VĐV (${cfg.label})`);
     }
+    const primaryHdr = document.querySelector('#participantsDualHeaderBar > div:first-child');
     const mirror = document.querySelector('#participantsDualHeaderBar [data-mirror-header="1"]');
+    [primaryHdr, mirror].forEach(hdr => {
+      if (hdr) hdr.classList.toggle('is-team3-header', isTeam3Compact);
+    });
     if (mirror && mirror.children[1] && nameHeaderEl) {
       mirror.children[1].textContent = nameHeaderEl.textContent;
     }
@@ -17925,7 +18151,7 @@
         p.members = [];
       } else {
         p.members = cfg.slots.map((slotLabel, sIdx) => {
-          const isFemale = slotLabel.includes('Nữ');
+          const isFemale = slotLabel.includes('Nữ') || compType === 'team_3_women';
           const pool = isFemale ? femaleNames : maleNames;
           return {
             role: slotLabel,
@@ -17937,7 +18163,7 @@
             photoUrl: ''
           };
         });
-        p.name = p.members.map(m => m.name).join(' - ');
+        p.name = buildTeamDisplayNameFromMembers(p.members, cfg);
       }
     });
 
@@ -18131,8 +18357,8 @@
         { 'STT': 4, 'Lứa tuổi': 'Trung học cơ sở Khối 6-7', 'Nội dung thi đấu': 'Đôi nam', 'Đơn vị': 'Trường THCS Phước Long', 'Tên VĐV': 'Nguyễn Văn A - Hoàng Tuấn Kiệt', 'Ngày sinh': '2013', 'Link ảnh': '', 'Số thăm': '' },
         { 'STT': 5, 'Lứa tuổi': 'Trung học cơ sở Khối 6-7', 'Nội dung thi đấu': 'Đôi nữ', 'Đơn vị': 'Trường THCS Hoa Lư', 'Tên VĐV': 'Lê Ngọc Hân - Trần Bảo Ngọc', 'Ngày sinh': '2013', 'Link ảnh': '', 'Số thăm': '' },
         { 'STT': 6, 'Lứa tuổi': 'Trung học cơ sở Khối 8-9', 'Nội dung thi đấu': 'Đôi nam nữ', 'Đơn vị': 'Trường THCS Phước Long', 'Tên VĐV': 'Hoàng Tuấn Kiệt - Nguyễn Minh Thư', 'Ngày sinh': '2011', 'Link ảnh': '', 'Số thăm': '' },
-        { 'STT': 7, 'Lứa tuổi': 'Trung học phổ thông', 'Nội dung thi đấu': 'Đội tuyển 3 nam', 'Đơn vị': 'Trường THPT Thủ Đức', 'Tên VĐV': 'Nguyễn Văn A - Trần Quốc Bảo - Lê Hoàng Cường', 'Ngày sinh': '2009', 'Link ảnh': '', 'Số thăm': '' },
-        { 'STT': 8, 'Lứa tuổi': 'Trung học phổ thông', 'Nội dung thi đấu': 'Đội tuyển 3 nữ', 'Đơn vị': 'Trường THPT Nguyễn Hữu Huân', 'Tên VĐV': 'Lê Ngọc Hân - Trần Bảo Ngọc - Nguyễn Minh Thư', 'Ngày sinh': '2009', 'Link ảnh': '', 'Số thăm': '' }
+        { 'STT': 7, 'Lứa tuổi': 'Trung học phổ thông', 'Nội dung thi đấu': 'Đội tuyển 3 nam', 'Đơn vị': 'Trường THPT Thủ Đức', 'Tên VĐV': 'Nguyễn Văn A - Trần Quốc Bảo - Lê Hoàng Cường - Phạm Minh Đức - Hoàng Tuấn Kiệt - Vũ Gia Huy', 'Ngày sinh': '2009', 'Link ảnh': '', 'Số thăm': '' },
+        { 'STT': 8, 'Lứa tuổi': 'Trung học phổ thông', 'Nội dung thi đấu': 'Đội tuyển 3 nữ', 'Đơn vị': 'Trường THPT Nguyễn Hữu Huân', 'Tên VĐV': 'Lê Ngọc Hân - Trần Bảo Ngọc - Nguyễn Minh Thư - Phạm Yến Nhi - Võ Khánh Vy - Đỗ Quỳnh Anh', 'Ngày sinh': '2009', 'Link ảnh': '', 'Số thăm': '' }
       ];
       const ws = XLSX.utils.json_to_sheet(sampleMasterData);
       ws['!cols'] = [
@@ -22556,6 +22782,15 @@
     if (isSingle) {
       const nm = String(player.name || '').trim() || `VĐV #${player.seed || ''}`;
       players = [nm];
+    } else if (cfg.isTeam3) {
+      const members = Array.isArray(player.members) ? player.members : [];
+      const slotPlayers = Array.from({ length: 6 }, (_, idx) => String(members[idx]?.name || '').trim());
+      if (slotPlayers.some(Boolean)) {
+        players = slotPlayers;
+      } else {
+        const splitNames = String(player.name || '').split(/\s*-\s*|\s*,\s*/).map(s => s.trim()).filter(Boolean);
+        players = Array.from({ length: 6 }, (_, idx) => splitNames[idx] || (idx === 0 ? `Đội #${player.seed || ''}` : ''));
+      }
     } else {
       const members = Array.isArray(player.members) ? player.members : [];
       const filled = members.filter(m => String(m?.name || '').trim() !== '');
@@ -23015,7 +23250,7 @@
       tSub: '7.2pt', tMain: '11.0pt', mnVal: '9.0pt',
       mLbl: '4.9pt', mVal: '7.1pt', mTime: '6.0pt',
       vsFs: '7.0pt', vsChk: '5.3pt', vsBox: '1.95mm', vsGapFs: '5.8pt',
-      rTh: '5.5pt', rTd: '6.7pt', rH: '4.05mm', rThH: '3.05mm',
+      rTh: '5.5pt', rTd: '6.6pt', rH: '3.65mm', rThH: '3.0mm',
       setGap: '1.45mm', setPill: '6.5pt', setTm: '6.3pt', setP: '5.1pt',
       scTh: '5.5pt', scThH: '3.2mm', scTd: '6.6pt', scH: '3.24mm',
       noteH: '4.8pt', noteT: '5.0pt',
@@ -23251,7 +23486,7 @@
 
     // Số dòng danh sách VĐV (luôn giữ 2 dòng cho Đơn/Đôi trên A5 đứng để 2 phiếu song song cân đối tuyệt đối)
     const rosterRowsCount = matchItem.isTeam3
-      ? (layoutMode === 'a5_land_dual' ? 4 : 5)
+      ? 6
       : 2;
 
     const showSet23Sub = setsCount === 3;
@@ -23265,7 +23500,7 @@
       const txt = String(rawSub || '').trim();
       const midCls = isMidEnd ? ' class="dc-mid"' : '';
       if (!txt) return `<td class="dc-sub-ra"></td><td${midCls}></td>`;
-      const parts = txt.split(/[\/\-→]+/).map(s => s.trim()).filter(Boolean);
+      const parts = txt.split(/[\/→|]+/).map(s => s.trim()).filter(Boolean);
       const p1 = parts[0] || txt;
       const p2 = parts[1] || '';
       return `<td class="dc-sub-ra ${inkCls}" style="font-size:0.88em;">${escapeHtml(p1)}</td><td class="${isMidEnd ? 'dc-mid ' : ''}${inkCls}" style="font-size:0.88em;">${escapeHtml(p2)}</td>`;
@@ -24828,32 +25063,32 @@
     panel.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 flex-wrap">
-          <span class="text-xs sm:text-sm font-black uppercase tracking-wider text-sky-300">📡 Đẩy Trận Đấu Xuống Trọng Tài (10 Sân)</span>
-          <span id="mdDispatchLiveBadge" class="hidden px-2 py-0.5 rounded-md text-[10.5px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/50"></span>
+          <span class="text-sm sm:text-base font-black uppercase tracking-wider text-sky-300">📡 Đẩy Trận Đấu Xuống Trọng Tài (10 Sân)</span>
+          <span id="mdDispatchLiveBadge" class="hidden px-2.5 py-0.5 rounded-md text-xs font-black bg-amber-500/20 text-amber-300 border border-amber-400/50"></span>
         </div>
-        <div class="flex items-center gap-1.5">
-          <label class="text-[10.5px] font-bold text-slate-400 hidden sm:inline">Luật điểm:</label>
-          <select id="mdDispatchRuleSelect" class="h-7 bg-slate-800 border border-slate-600 text-amber-300 rounded-lg px-2 text-[11px] font-bold cursor-pointer focus:outline-none focus:border-sky-400">
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-bold text-slate-300 hidden sm:inline">Luật điểm:</label>
+          <select id="mdDispatchRuleSelect" class="h-8 bg-slate-800 border border-slate-600 text-amber-300 rounded-lg px-2.5 text-xs font-bold cursor-pointer focus:outline-none focus:border-sky-400">
             ${Object.entries(REF_RULE_PRESETS).map(([k, v]) => `<option value="${k}" ${k === savedRuleKey ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
           </select>
         </div>
       </div>
 
-      <div id="mdDispatchCourtsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5"></div>
+      <div id="mdDispatchCourtsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <div id="mdDispatchSelectedHint" class="text-[11px] font-semibold text-slate-300">
+        <div id="mdDispatchSelectedHint" class="text-xs font-semibold text-slate-200">
           Chọn Sân Trọng tài đang điều hành rồi bấm Xác nhận để đẩy thông tin VĐV xuống điện thoại trọng tài.
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
-          <span id="mdSelectedCourtPinBadge" class="px-2 py-1 rounded-lg bg-purple-950/80 border border-purple-500/50 text-purple-200 text-[11px] font-black">🔐 MK: 1111</span>
-          <button id="mdCopySelectedRefLinkBtn" type="button" class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40 text-[11px] font-bold cursor-pointer" title="Sao chép link gửi cho trọng tài sân đang chọn">
+          <span id="mdSelectedCourtPinBadge" class="px-2.5 py-1.5 rounded-lg bg-purple-950/80 border border-purple-500/50 text-purple-200 text-xs font-black">🔐 MK: 1111</span>
+          <button id="mdCopySelectedRefLinkBtn" type="button" class="py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40 text-xs font-bold cursor-pointer" title="Sao chép link gửi cho trọng tài sân đang chọn">
             📋 Copy Link Sân
           </button>
-          <button id="mdOpenSelectedRefBtn" type="button" class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 text-[11px] font-bold cursor-pointer" title="Mở màn hình bấm điểm trọng tài ở tab mới">
+          <button id="mdOpenSelectedRefBtn" type="button" class="py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 text-xs font-bold cursor-pointer" title="Mở màn hình bấm điểm trọng tài ở tab mới">
             📱 Mở Trọng Tài
           </button>
-          <button id="mdConfirmPushToCourtBtn" type="button" class="py-1.5 px-4 rounded-lg bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-400 hover:to-cyan-400 text-slate-950 font-black text-xs uppercase shadow cursor-pointer">
+          <button id="mdConfirmPushToCourtBtn" type="button" class="py-1.5 px-4 rounded-lg bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-400 hover:to-cyan-400 text-slate-950 font-black text-xs sm:text-[13px] uppercase shadow cursor-pointer">
             🚀 Xác Nhận Đẩy Xuống Sân 1
           </button>
         </div>
@@ -24956,13 +25191,13 @@
 
       const refName = getCourtRefereeName(i);
       html += `
-        <button type="button" data-pick-dispatch-court="${i}" class="v21-court-chip p-1.5 rounded-lg border text-left cursor-pointer min-w-0 ${cls}">
+        <button type="button" data-pick-dispatch-court="${i}" class="v21-court-chip p-2 rounded-lg border text-left cursor-pointer min-w-0 ${cls}">
           <div class="flex items-center justify-between gap-1 min-w-0">
-            <span class="text-[11px] font-black shrink-0">Sân ${i}</span>
-            ${refName ? `<span class="text-[10px] font-extrabold text-cyan-300 truncate flex-1 text-center px-1" title="Trọng tài: ${escapeHtml(refName)}">${escapeHtml(refName)}</span>` : '<span class="flex-1"></span>'}
-            <span class="text-[10px] shrink-0">${dot}</span>
+            <span class="text-xs font-black shrink-0">Sân ${i}</span>
+            ${refName ? `<span class="text-[11.5px] font-extrabold text-cyan-300 truncate flex-1 text-center px-1" title="Trọng tài: ${escapeHtml(refName)}">${escapeHtml(refName)}</span>` : '<span class="flex-1"></span>'}
+            <span class="text-xs shrink-0">${dot}</span>
           </div>
-          <div class="text-[9.5px] font-bold truncate opacity-85 mt-0.5">${escapeHtml(subTxt)}</div>
+          <div class="text-[11px] font-bold truncate opacity-90 mt-0.5">${escapeHtml(subTxt)}</div>
         </button>
       `;
     }
@@ -25046,11 +25281,13 @@
     const assignmentId = `assign_${now}_c${payloadMatch.catId}_${payloadMatch.matchId}`;
     const makeRoster = (side, isTeam3, isSingle) => {
       const list = Array.isArray(side?.players) && side.players.length ? side.players : [side?.name || ''];
-      const cnt = isTeam3 ? Math.max(5, list.length) : Math.max(list.length, isSingle ? 1 : 2);
+      const cnt = isTeam3 ? Math.max(6, list.length) : Math.max(list.length, isSingle ? 1 : 2);
+      const startCnt = isTeam3 ? 3 : (isSingle ? 1 : 2);
       return Array.from({ length: cnt }, (_, i) => ({
         name: list[i] || '',
         jersey: '',
-        ct: i < (isTeam3 ? 3 : (isSingle ? 1 : 2)),
+        ct: i < startCnt,
+        onCourt: i < startCnt,
         subH1: '', subH2: '', subH3: ''
       }));
     };

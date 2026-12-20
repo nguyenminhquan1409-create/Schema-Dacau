@@ -353,14 +353,27 @@
       gap: 4px;
       font-size: 11px;
       font-weight: 800;
-      color: #67e8f9;
-      background: rgba(6, 182, 212, 0.16);
-      border: 1px solid rgba(34, 211, 238, 0.4);
+      color: #ffffff;
+      background: rgba(6, 182, 212, 0.22);
+      border: 1px solid rgba(34, 211, 238, 0.45);
       padding: 2px 7px;
       border-radius: 99px;
       max-width: 72%;
       min-width: 0;
       overflow: hidden;
+    }
+    .court-pick-ref > span,
+    .ref-name-top-pill > span,
+    #waitRefereeNameBadge > span {
+      color: #ffffff;
+      -webkit-text-stroke: 0.45px #000000;
+      paint-order: stroke fill;
+      text-shadow:
+        -0.75px -0.75px 0 #000000,
+         0.75px -0.75px 0 #000000,
+        -0.75px  0.75px 0 #000000,
+         0.75px  0.75px 0 #000000,
+         0       1px    1px rgba(0, 0, 0, 0.9);
     }
     .court-pick-ref > span {
       overflow: hidden;
@@ -372,11 +385,11 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 800;
-      color: #67e8f9;
-      background: rgba(6, 182, 212, 0.16);
-      border: 1px solid rgba(34, 211, 238, 0.4);
+      color: #ffffff;
+      background: rgba(6, 182, 212, 0.22);
+      border: 1px solid rgba(34, 211, 238, 0.45);
       padding: 3px 9px;
       border-radius: 8px;
       min-width: 0;
@@ -669,6 +682,7 @@
       flex: 1;
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
       gap: 6px;
       padding: 6px;
       min-height: 0;
@@ -870,7 +884,7 @@
     }
     #scoringView.is-doubles-mode .score-tap-zone {
       flex: 1 1 40%;
-      padding: 2px 4px;
+      padding: 2px 4px 10px;
     }
     #scoringView.is-doubles-mode .score-big-num {
       font-size: clamp(64px, 21vw, 138px);
@@ -964,17 +978,23 @@
       border-color: #facc15;
     }
     .dbl-player-name {
-      font-size: clamp(20px, 5.4vw, 32px);
+      font-size: clamp(19px, 5.2vw, 32px);
       font-weight: 900;
       color: #ffffff;
-      line-height: 1.12;
+      line-height: 1.14;
       text-align: center;
       text-shadow: 0 2px 5px rgba(0, 0, 0, 0.42);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 100%;
       overflow: hidden;
-      word-break: break-word;
+    }
+    .dbl-name-line {
+      display: block;
+      white-space: nowrap;
       max-width: 100%;
     }
     .side-col .dbl-slot-card.is-active-server .dbl-player-name {
@@ -1045,13 +1065,15 @@
       display: inline-block;
       flex-shrink: 0;
     }
-    /* Nút ĐỔI SÂN màu vàng viền trắng nằm chính giữa ranh giới 2 bên sân */
+    /* Nút ĐỔI SÂN màu vàng viền trắng nằm hoàn toàn phía trên đường phân tách (trong khu vực điểm số), không lấn xuống khu vực VĐV */
     .court-swap-center-btn {
       position: absolute;
       left: 50%;
-      top: 42%;
-      transform: translate(-50%, -50%);
-      z-index: 15;
+      top: 40%;
+      bottom: auto;
+      margin: 0;
+      transform: translate(-50%, -100%);
+      z-index: 20;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1071,7 +1093,7 @@
       transition: transform 0.08s, opacity 0.15s;
     }
     .court-swap-center-btn:active {
-      transform: translate(-50%, -50%) scale(0.94);
+      transform: translate(-50%, -100%) scale(0.94);
     }
     .court-swap-center-btn:disabled {
       opacity: 0.45;
@@ -1098,6 +1120,476 @@
       #scoringView.is-doubles-mode.has-timeout .score-big-num {
         font-size: clamp(56px, 12vw, 118px);
       }
+    }
+
+    /* ================= CHẾ ĐỘ ĐỒNG ĐỘI 3 NGƯỜI (SƠ ĐỒ SÂN 1–2–3 GIỐNG NỘI DUNG ĐÔI) ================= */
+    #scoringView.is-team3-mode .side-head {
+      min-height: 36px;
+      padding: 4px 104px;
+    }
+    @media (max-width: 619px) {
+      #scoringView.is-team3-mode .side-head {
+        flex-direction: column;
+        gap: 3px;
+        min-height: 0;
+        padding: 4px 6px;
+      }
+    }
+    #scoringView.is-team3-mode .side-name {
+      font-size: clamp(11px, 3.1vw, 15px);
+      -webkit-line-clamp: 1;
+    }
+    #scoringView.is-team3-mode .side-unit {
+      font-size: clamp(9.5px, 2.4vw, 11.5px);
+      margin-top: 1px;
+    }
+    #scoringView.is-team3-mode .score-tap-zone {
+      flex: 0.92 1 38%;
+      padding: 2px 4px 14px;
+    }
+    #scoringView.is-team3-mode .score-big-num {
+      font-size: clamp(60px, 19.5vw, 134px);
+      line-height: 0.9;
+    }
+    #scoringView.is-team3-mode .score-big-num.is-two-digit {
+      font-size: clamp(52px, 17vw, 118px);
+    }
+    .team3-roster-zone {
+      flex: 1.55 1 62%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 5px;
+      background: #081222;
+      border-top: 2px solid rgba(255, 255, 255, 0.32);
+      overflow: hidden;
+    }
+    .t3-top-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .t3-mini-act-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1.5px solid #ffffff;
+      background: #facc15;
+      color: #091322;
+      font-size: clamp(10px, 2.5vw, 11.5px);
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+    .t3-mini-act-btn.is-arrange {
+      background: #0ea5e9;
+      color: #041322;
+      border-color: #e0f2fe;
+    }
+    .t3-mini-act-btn:active { transform: scale(0.94); }
+    .t3-mini-act-btn:disabled { opacity: 0.45; cursor: default; }
+    .t3-lock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #94a3b8;
+      font-size: clamp(9.5px, 2.3vw, 11px);
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .t3-slot-card.is-editable-pos {
+      cursor: pointer;
+    }
+    .t3-slot-card.is-editable-pos:active {
+      transform: scale(0.97);
+    }
+    .t3-slot-card.is-swap-selected {
+      border: 3px solid #38bdf8 !important;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 0 18px rgba(56, 189, 248, 0.65) !important;
+      animation: t3SwapPulse 0.9s infinite alternate;
+    }
+    @keyframes t3SwapPulse {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.14); }
+    }
+    .t3-swap-hint-chip {
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1.5px 5px;
+      border-radius: 5px;
+      background: rgba(14, 165, 233, 0.25);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      pointer-events: none;
+    }
+    #rightTeam3Zone .t3-swap-hint-chip {
+      right: auto;
+      left: 5px;
+    }
+    .side-col .t3-slot-card.is-active-server .t3-swap-hint-chip {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .t3-slot-card.is-swap-selected .t3-swap-hint-chip {
+      background: #38bdf8;
+      color: #061322;
+      border-color: #ffffff;
+    }
+    .pm-t3-row-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 4px 6px;
+      margin-bottom: 3px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(2, 6, 23, 0.55);
+      color: #f8fafc;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+    .pm-t3-row-btn.is-pm-selected {
+      border-color: #38bdf8;
+      background: rgba(14, 165, 233, 0.28);
+      box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.5);
+    }
+    .pm-t3-row-btn:active { transform: scale(0.97); }
+    .sub-tabs-row-3 {
+      display: grid;
+      grid-template-columns: 0.9fr 1.45fr 0.85fr;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .sub-tabs-row-3 .sub-tab-btn {
+      padding: 8px 5px;
+      font-size: clamp(10.5px, 2.7vw, 12px);
+    }
+
+    /* Lưới 3 ô vị trí 1-2-3 trên sân: Dọc điện thoại xếp 3 thẻ rộng hết cột; Ngang/Tablet mô phỏng sân tam giác nhìn từ trọng tài */
+    .t3-court-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: 4px;
+    }
+    @media (min-width: 640px) {
+      .t3-court-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 5px;
+      }
+      /* Sân TRÁI hướng sang lưới ở giữa: cột trái (ngoài) = Số 1 (phát cầu), cột phải (gần lưới) = trên Số 3 (Trái), dưới Số 2 (Phải) */
+      #leftTeam3Zone .t3-pos-1 { grid-column: 1; grid-row: 1 / span 2; }
+      #leftTeam3Zone .t3-pos-3 { grid-column: 2; grid-row: 1; }
+      #leftTeam3Zone .t3-pos-2 { grid-column: 2; grid-row: 2; }
+      /* Sân PHẢI hướng sang lưới ở giữa: cột trái (gần lưới) = trên Số 2 (Phải), dưới Số 3 (Trái), cột phải (ngoài) = Số 1 (phát cầu) */
+      #rightTeam3Zone .t3-pos-2 { grid-column: 1; grid-row: 1; }
+      #rightTeam3Zone .t3-pos-3 { grid-column: 1; grid-row: 2; }
+      #rightTeam3Zone .t3-pos-1 { grid-column: 2; grid-row: 1 / span 2; }
+    }
+    .t3-slot-card {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
+      position: relative;
+      border-radius: 10px;
+      border: 1.5px solid rgba(148, 163, 184, 0.34);
+      background: #102038;
+      color: #ffffff;
+      padding: 18px 6px 5px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      overflow: hidden;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .side-col.is-blue .t3-slot-card {
+      background: #0c2240;
+      border-color: rgba(56, 189, 248, 0.38);
+    }
+    .side-col.is-red .t3-slot-card {
+      background: #36101d;
+      border-color: rgba(251, 113, 133, 0.38);
+    }
+    /* Ô SỐ 1 ĐANG PHÁT CẦU: nền kem sáng + chữ đen đậm + viền vàng nổi bật giống nội dung Đôi */
+    .side-col .t3-slot-card.is-active-server {
+      background: linear-gradient(180deg, #fffdf0 0%, #fef3c7 100%);
+      border: 3px solid #facc15;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 14px rgba(250, 204, 21, 0.55);
+    }
+    /* Đội đang ĐỠ PHÁT CẦU: viền trắng nét đứt sắc nét theo màu đội để soi vị trí 1-2-3 */
+    .side-col.is-blue .t3-slot-card.is-active-receiver {
+      background: linear-gradient(180deg, #0c3362 0%, #102850 100%);
+      border: 1.5px dashed rgba(186, 230, 253, 0.78);
+    }
+    .side-col.is-red .t3-slot-card.is-active-receiver {
+      background: linear-gradient(180deg, #5c1328 0%, #430f1f 100%);
+      border: 1.5px dashed rgba(254, 205, 211, 0.78);
+    }
+    .t3-pos-tag {
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      padding: 1.5px 6px;
+      border-radius: 5px;
+      background: rgba(6, 14, 26, 0.85);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    #rightTeam3Zone .t3-pos-tag {
+      left: auto;
+      right: 5px;
+    }
+    .side-col .t3-slot-card.is-active-server .t3-pos-tag {
+      background: #0f172a;
+      color: #facc15;
+      border-color: #facc15;
+    }
+    .t3-card-name {
+      font-size: clamp(14px, 4.1vw, 22px);
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.12;
+      text-align: center;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.42);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+    }
+    .side-col .t3-slot-card.is-active-server .t3-card-name {
+      color: #091322;
+      text-shadow: none;
+    }
+    .t3-slot-card .dbl-role-badge {
+      height: 21px;
+      padding: 0 8px;
+      font-size: clamp(9.5px, 2.3vw, 11.5px);
+    }
+    .t3-slot-pill {
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 4px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      min-width: 24px;
+      text-align: center;
+      display: inline-block;
+    }
+    .t3-slot-pill.is-on {
+      background: #10b981;
+      color: #022c22;
+    }
+    .t3-slot-pill.is-res {
+      background: rgba(245, 158, 11, 0.25);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+    }
+    @media (max-width: 559px) {
+      #scoringView.is-team3-mode.has-timeout .score-tap-zone {
+        justify-content: center;
+        padding-top: 2px;
+        padding-bottom: 2px;
+      }
+      #scoringView.is-team3-mode.has-timeout .score-big-num {
+        font-size: clamp(50px, 16vw, 86px);
+      }
+      #scoringView.is-team3-mode.has-timeout .team3-roster-zone {
+        opacity: 0.22;
+        pointer-events: none;
+      }
+    }
+    @media (min-width: 560px) {
+      #scoringView.is-team3-mode.has-timeout .score-big-num {
+        font-size: clamp(52px, 11vw, 108px);
+      }
+    }
+
+    /* ================= GIAO DIỆN THAY NGƯỜI 3 CỘT CHECK (LẦN 1 • LẦN 2 • LẦN 3) ================= */
+    .sub-tabs-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .sub-tab-btn {
+      padding: 8px 8px;
+      border-radius: 10px;
+      border: 1.5px solid #2b4166;
+      background: #0b1629;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sub-tab-btn.active-blue {
+      background: linear-gradient(135deg, #0284c7, #1d4ed8);
+      border-color: #7dd3fc;
+      color: #ffffff;
+    }
+    .sub-tab-btn.active-red {
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      border-color: #fda4af;
+      color: #ffffff;
+    }
+    .sub-tab-btn.active-mode {
+      background: #16304f;
+      border-color: #38bdf8;
+      color: #7dd3fc;
+    }
+    .sub-set-pills-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .sub-set-pill {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1.5px solid #2b4166;
+      background: #0b1629;
+      color: #94a3b8;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .sub-set-pill.active {
+      background: #0284c7;
+      border-color: #7dd3fc;
+      color: #ffffff;
+    }
+    .sub-matrix-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .sub-matrix-tbl th,
+    .sub-matrix-tbl td {
+      border: 1px solid #263b5e;
+      padding: 6px 4px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .sub-matrix-tbl th {
+      background: #132440;
+      color: #93c5fd;
+      font-weight: 900;
+      font-size: 11px;
+    }
+    .sub-matrix-tbl tr.sub-group-sep td {
+      background: #0c192f;
+      color: #fcd34d;
+      font-size: 10.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      text-align: left;
+      padding: 5px 8px;
+    }
+    .sub-matrix-tbl tr.sub-group-sep.is-ct-sep td {
+      color: #6ee7b7;
+    }
+    .sub-matrix-chk-btn {
+      width: 44px;
+      height: 34px;
+      border-radius: 8px;
+      border: 2px solid #334155;
+      background: #081222;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 0.08s, background 0.12s, border-color 0.12s;
+    }
+    .sub-matrix-chk-btn:active { transform: scale(0.92); }
+    .sub-matrix-chk-btn.hint-out {
+      border-color: rgba(251, 113, 133, 0.35);
+      color: #64748b;
+    }
+    .sub-matrix-chk-btn.hint-in {
+      border-color: rgba(52, 211, 153, 0.35);
+      color: #64748b;
+    }
+    .sub-matrix-chk-btn.is-checked-out {
+      background: #e11d48;
+      border-color: #fecdd3;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(244, 63, 94, 0.45);
+    }
+    .sub-matrix-chk-btn.is-checked-in {
+      background: #10b981;
+      border-color: #a7f3d0;
+      color: #022c22;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.45);
+    }
+    .sub-slot-foot-pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .sub-slot-foot-pill.is-done {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+    }
+    .sub-slot-foot-pill.is-half {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+    }
+    .sub-slot-foot-pill.is-empty {
+      color: #64748b;
     }
 
 
@@ -1692,7 +2184,7 @@
   <ellipse cx="32" cy="50" rx="11.5" ry="3.2" fill="#ef4444" stroke="#b91c1c" stroke-width="0.9"/>
 </svg>
         <div id="waitCourtTitle" style="font-size:17px; font-weight:900; color:#38bdf8; text-transform:uppercase;">SÂN 1 — SẴN SÀNG</div>
-        <div id="waitRefereeNameBadge" class="hidden" style="display:inline-flex; align-items:center; justify-content:center; gap:5px; font-size:13px; font-weight:800; color:#67e8f9; margin-top:6px;"></div>
+        <div id="waitRefereeNameBadge" class="hidden" style="display:inline-flex; align-items:center; justify-content:center; gap:5px; font-size:13.5px; font-weight:800; color:#ffffff; margin-top:6px;"></div>
         <div style="height:16px;"></div>
         <div style="display:flex; flex-direction:column; gap:8px;">
           <button id="startPracticeMatchBtn" type="button" class="btn-secondary" style="width:100%;">
@@ -1762,6 +2254,23 @@
           </div>
         </div>
 
+        <div id="pmTeam3RosterBox" class="hidden" style="margin-bottom:14px; background:#091322; border:1px solid #1e314f; border-radius:10px; padding:8px 10px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px;">
+            <span style="font-size:11px; font-weight:800; color:#fbbf24;">3. Đội hình ĐỒNG ĐỘI (3 Chính thức + 3 Dự bị):</span>
+            <button id="pmEditTeam3RosterBtn" type="button" class="mini-icon-btn accent" style="height:24px; font-size:10px;">👥 Chỉnh CT / Số áo</button>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div style="background:rgba(14,165,233,0.14); border:1px solid rgba(56,189,248,0.4); border-radius:9px; padding:6px 7px;">
+              <div style="font-size:10px; font-weight:800; color:#7dd3fc; margin-bottom:3px;">BÊN XANH</div>
+              <div id="pmT3ListA" style="font-size:10.5px; line-height:1.45; color:#e2e8f0;"></div>
+            </div>
+            <div style="background:rgba(244,63,94,0.14); border:1px solid rgba(251,113,133,0.4); border-radius:9px; padding:6px 7px;">
+              <div style="font-size:10px; font-weight:800; color:#fda4af; margin-bottom:3px;">BÊN ĐỎ</div>
+              <div id="pmT3ListB" style="font-size:10.5px; line-height:1.45; color:#e2e8f0;"></div>
+            </div>
+          </div>
+        </div>
+
         <button id="pmStartMatchBtn" type="button" class="btn-primary" style="width:100%; height:46px; font-size:14.5px; text-transform:uppercase;">
           ▶ BẮT ĐẦU TRẬN ĐẤU
         </button>
@@ -1794,6 +2303,7 @@
           </div>
           <button id="leftDoublesSwapBtn" type="button" class="dbl-swap-btn is-left-side" title="Đổi ô vị trí 2 VĐV bên trái"><svg class="dbl-swap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 19V5"/><path d="M4.5 8.5L8 5l3.5 3.5"/><path d="M16 5v14"/><path d="M12.5 15.5L16 19l3.5-3.5"/></svg><span>ĐỔI Ô</span></button>
         </div>
+        <div id="leftTeam3Zone" class="team3-roster-zone hidden"></div>
         <div class="side-controls">
           <button id="leftMinusBtn" type="button" class="sub-ctrl-btn btn-minus">−1</button>
           <button id="leftTimeoutBtn" type="button" class="sub-ctrl-btn btn-to">⏱️ 0/2</button>
@@ -1836,6 +2346,7 @@
           </div>
           <button id="rightDoublesSwapBtn" type="button" class="dbl-swap-btn is-right-side" title="Đổi ô vị trí 2 VĐV bên phải"><svg class="dbl-swap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 19V5"/><path d="M4.5 8.5L8 5l3.5 3.5"/><path d="M16 5v14"/><path d="M12.5 15.5L16 19l3.5-3.5"/></svg><span>ĐỔI Ô</span></button>
         </div>
+        <div id="rightTeam3Zone" class="team3-roster-zone hidden"></div>
         <div class="side-controls">
           <button id="rightMinusBtn" type="button" class="sub-ctrl-btn btn-minus">−1</button>
           <button id="rightTimeoutBtn" type="button" class="sub-ctrl-btn btn-to">⏱️ 0/2</button>
@@ -1971,7 +2482,7 @@
   <div id="rosterSheet" class="sheet-backdrop hidden">
     <div class="sheet-box">
       <div class="sheet-head">
-        <span class="sheet-title">👥 Số Áo • CT • Thay Người (H1–H3)</span>
+        <span id="rosterSheetTitle" class="sheet-title">👥 Số Áo • CT • Thay Người (H1–H3)</span>
         <button type="button" class="sheet-close" data-close-sheet="rosterSheet">✕</button>
       </div>
       <div class="sheet-body" id="rosterSheetBody"></div>
@@ -2102,23 +2613,52 @@
               <select id="pracFormatSelect" class="form-input">
                 <option value="single" selected>Đơn (1 vs 1)</option>
                 <option value="double">Đôi (2 vs 2 — Phát cầu chéo sân)</option>
+                <option value="team3">Đồng đội (3 Chính thức + 3 Dự bị)</option>
               </select>
             </div>
-            <div>
-              <label id="pracNameALbl" style="display:block; font-size:11px; color:#60a5fa; font-weight:800; margin-bottom:3px;">Tên VĐV Xanh</label>
-              <input id="pracNameA" type="text" class="form-input" value="VĐV Xanh" />
+            <div id="pracSimpleWrap" style="display:grid; gap:8px;">
+              <div>
+                <label id="pracNameALbl" style="display:block; font-size:11px; color:#60a5fa; font-weight:800; margin-bottom:3px;">Tên VĐV Xanh</label>
+                <input id="pracNameA" type="text" class="form-input" value="VĐV Xanh" />
+              </div>
+              <div id="pracNameA2Wrap" class="hidden">
+                <label style="display:block; font-size:11px; color:#60a5fa; font-weight:800; margin-bottom:3px;">Tên VĐV Xanh 2 (Ô Lẻ)</label>
+                <input id="pracNameA2" type="text" class="form-input" value="VĐV Xanh 2" />
+              </div>
+              <div>
+                <label id="pracNameBLbl" style="display:block; font-size:11px; color:#fb7185; font-weight:800; margin-bottom:3px;">Tên VĐV Đỏ</label>
+                <input id="pracNameB" type="text" class="form-input" value="VĐV Đỏ" />
+              </div>
+              <div id="pracNameB2Wrap" class="hidden">
+                <label style="display:block; font-size:11px; color:#fb7185; font-weight:800; margin-bottom:3px;">Tên VĐV Đỏ 2 (Ô Lẻ)</label>
+                <input id="pracNameB2" type="text" class="form-input" value="VĐV Đỏ 2" />
+              </div>
             </div>
-            <div id="pracNameA2Wrap" class="hidden">
-              <label style="display:block; font-size:11px; color:#60a5fa; font-weight:800; margin-bottom:3px;">Tên VĐV Xanh 2 (Ô Lẻ)</label>
-              <input id="pracNameA2" type="text" class="form-input" value="VĐV Xanh 2" />
-            </div>
-            <div>
-              <label id="pracNameBLbl" style="display:block; font-size:11px; color:#fb7185; font-weight:800; margin-bottom:3px;">Tên VĐV Đỏ</label>
-              <input id="pracNameB" type="text" class="form-input" value="VĐV Đỏ" />
-            </div>
-            <div id="pracNameB2Wrap" class="hidden">
-              <label style="display:block; font-size:11px; color:#fb7185; font-weight:800; margin-bottom:3px;">Tên VĐV Đỏ 2 (Ô Lẻ)</label>
-              <input id="pracNameB2" type="text" class="form-input" value="VĐV Đỏ 2" />
+            <div id="pracTeam3Wrap" class="hidden" style="display:grid; gap:8px;">
+              <div style="background:rgba(14,165,233,0.1); border:1px solid rgba(56,189,248,0.35); border-radius:10px; padding:8px; display:grid; gap:5px;">
+                <div style="font-size:11px; font-weight:900; color:#7dd3fc;">🔵 ĐỘI XANH (3 CT + 3 DỰ BỊ)</div>
+                <input id="pracT3UnitA" type="text" class="form-input" value="THCS Phước Long" placeholder="Tên đơn vị Xanh" />
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;">
+                  <input id="pracT3A1" type="text" class="form-input" value="Nguyễn Văn An" placeholder="Chính thức 1" />
+                  <input id="pracT3A4" type="text" class="form-input" value="Phạm Minh Đức" placeholder="Dự bị 1" />
+                  <input id="pracT3A2" type="text" class="form-input" value="Trần Quốc Bảo" placeholder="Chính thức 2" />
+                  <input id="pracT3A5" type="text" class="form-input" value="Hoàng Tuấn Kiệt" placeholder="Dự bị 2" />
+                  <input id="pracT3A3" type="text" class="form-input" value="Lê Hoàng Cường" placeholder="Chính thức 3" />
+                  <input id="pracT3A6" type="text" class="form-input" value="Vũ Gia Huy" placeholder="Dự bị 3" />
+                </div>
+              </div>
+              <div style="background:rgba(244,63,94,0.1); border:1px solid rgba(251,113,133,0.35); border-radius:10px; padding:8px; display:grid; gap:5px;">
+                <div style="font-size:11px; font-weight:900; color:#fda4af;">🔴 ĐỘI ĐỎ (3 CT + 3 DỰ BỊ)</div>
+                <input id="pracT3UnitB" type="text" class="form-input" value="THCS Hoa Lư" placeholder="Tên đơn vị Đỏ" />
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;">
+                  <input id="pracT3B1" type="text" class="form-input" value="Đặng Đăng Khoa" placeholder="Chính thức 1" />
+                  <input id="pracT3B4" type="text" class="form-input" value="Trịnh Gia Bảo" placeholder="Dự bị 1" />
+                  <input id="pracT3B2" type="text" class="form-input" value="Bùi Nhật Minh" placeholder="Chính thức 2" />
+                  <input id="pracT3B5" type="text" class="form-input" value="Lý Quốc Huy" placeholder="Dự bị 2" />
+                  <input id="pracT3B3" type="text" class="form-input" value="Võ Thanh Tùng" placeholder="Chính thức 3" />
+                  <input id="pracT3B6" type="text" class="form-input" value="Đỗ Hoàng Nam" placeholder="Dự bị 3" />
+                </div>
+              </div>
             </div>
             <div>
               <label style="display:block; font-size:11px; color:#94a3b8; font-weight:800; margin-bottom:3px;">Nội dung</label>
@@ -2697,9 +3237,18 @@
     }
 
     // ================= 4. CẤU TRÚC TRẬN ĐẤU & LUẬT ĐIỂM =================
+    function isTeam3Match(matchObj) {
+      if (!matchObj) return false;
+      if (matchObj.isTeam3 === true) return true;
+      const ct = String(matchObj.compType || '').toLowerCase();
+      if (ct === 'team_3_men' || ct === 'team_3_women' || ct === 'team3' || ct === 'team') return true;
+      const lbl = String(matchObj.compLabel || '').toLowerCase();
+      return lbl.includes('đội tuyển') || lbl.includes('đồng đội') || lbl.includes('3 nam') || lbl.includes('3 nữ');
+    }
+
     function isDoubleMatch(matchObj) {
       if (!matchObj) return false;
-      if (matchObj.isSingle === true || matchObj.isTeam3 === true) return false;
+      if (matchObj.isSingle === true || isTeam3Match(matchObj)) return false;
       if (matchObj.isDouble === true) return true;
       const ct = String(matchObj.compType || '').toLowerCase();
       if (ct.startsWith('double_') || ct === 'team2' || ct === 'team_mix') return true;
@@ -2764,19 +3313,364 @@
       }
     }
 
+    function ensureRosterForMatch(liveObj, matchObj) {
+      const team3 = isTeam3Match(matchObj);
+      const minCount = team3 ? 6 : (matchObj?.isSingle ? 1 : 2);
+      const startCnt = team3 ? 3 : (matchObj?.isSingle ? 1 : 2);
+      if (!liveObj.roster || typeof liveObj.roster !== 'object') liveObj.roster = { A: [], B: [] };
+      if (!Array.isArray(liveObj.subHistory)) liveObj.subHistory = [];
+
+      ['A', 'B'].forEach(sideKey => {
+        const sideInfo = sideKey === 'A' ? matchObj?.sideA : matchObj?.sideB;
+        const sidePlayers = Array.isArray(sideInfo?.players) ? sideInfo.players : [];
+        const rawArr = Array.isArray(liveObj.roster[sideKey]) ? liveObj.roster[sideKey] : [];
+        const targetLen = Math.max(minCount, rawArr.length, sidePlayers.length);
+        const normalized = Array.from({ length: targetLen }, (_, i) => {
+          const item = rawArr[i] || {};
+          const fallbackNm = String(sidePlayers[i] || (i === 0 && !team3 ? (sideInfo?.name || '') : '')).trim();
+          const ctVal = item.ct !== undefined ? Boolean(item.ct) : (i < startCnt);
+          const onCourtVal = item.onCourt !== undefined ? Boolean(item.onCourt) : ctVal;
+          return {
+            name: String(item.name !== undefined ? item.name : fallbackNm).trim(),
+            jersey: String(item.jersey || '').trim(),
+            ct: ctVal,
+            onCourt: onCourtVal,
+            subH1: String(item.subH1 || '').trim(),
+            subH2: String(item.subH2 || '').trim(),
+            subH3: String(item.subH3 || '').trim()
+          };
+        });
+        liveObj.roster[sideKey] = normalized;
+      });
+      if (team3) {
+        ensureTeam3OrderAndSubs(liveObj, matchObj);
+      }
+      return liveObj.roster;
+    }
+
+    let pendingTeam3Swap = null; // { side: 'A'|'B', posIdx: 0|1|2 }
+
+    function canEditTeam3PositionsNow(liveObj) {
+      if (!liveObj || !state) return false;
+      if (state.status === 'assigned') return true;
+      if (state.status === 'submitted') return false;
+      const curS = Number(liveObj.currentSet) || 1;
+      if (liveObj.setScores?.[curS]?.done) return false;
+      return (Number(liveObj.scoreA) || 0) === 0 && (Number(liveObj.scoreB) || 0) === 0;
+    }
+
+    function canEditTeam3PositionsForSet(liveObj, setNo) {
+      if (!liveObj || !state) return false;
+      const sn = Number(setNo) || 1;
+      if (state.status === 'assigned') return sn === 1;
+      if (state.status === 'submitted') return false;
+      const curS = Number(liveObj.currentSet) || 1;
+      if (sn !== curS) return false;
+      const ss = liveObj.setScores?.[curS] || { a: 0, b: 0, done: false };
+      if (ss.done) return false;
+      return (Number(liveObj.scoreA) || 0) === 0 && (Number(liveObj.scoreB) || 0) === 0;
+    }
+
+    function getTeam3StartingIndices(rosterArr) {
+      const arr = Array.isArray(rosterArr) ? rosterArr : [];
+      const ctIndices = [];
+      arr.forEach((p, idx) => { if (p && p.ct) ctIndices.push(idx); });
+      for (let i = 0; i < arr.length && ctIndices.length < 3; i++) {
+        if (!ctIndices.includes(i)) ctIndices.push(i);
+      }
+      return ctIndices.slice(0, 3);
+    }
+
+    function normalize3OrderTuple(rawTuple, fallback3, len) {
+      const out = [];
+      const pushValid = (v) => {
+        const n = Number(v);
+        if (Number.isInteger(n) && n >= 0 && n < len && !out.includes(n)) out.push(n);
+      };
+      if (Array.isArray(rawTuple)) rawTuple.forEach(pushValid);
+      if (Array.isArray(fallback3)) fallback3.forEach(pushValid);
+      for (let i = 0; i < len && out.length < 3; i++) pushValid(i);
+      return out.slice(0, 3);
+    }
+
+    function ensureTeam3OrderAndSubs(liveObj, matchObj) {
+      if (!liveObj.team3Order || typeof liveObj.team3Order !== 'object') {
+        liveObj.team3Order = { A: [0, 1, 2], B: [0, 1, 2] };
+      }
+      if (!liveObj.team3StartOrderBySet || typeof liveObj.team3StartOrderBySet !== 'object') {
+        liveObj.team3StartOrderBySet = { A: {}, B: {} };
+      }
+      if (!liveObj.team3RotationsBySet || typeof liveObj.team3RotationsBySet !== 'object') {
+        liveObj.team3RotationsBySet = { A: { 1: 0, 2: 0, 3: 0 }, B: { 1: 0, 2: 0, 3: 0 } };
+      }
+      if (!liveObj.team3Subs || typeof liveObj.team3Subs !== 'object') {
+        liveObj.team3Subs = { A: {}, B: {} };
+      }
+      ['A', 'B'].forEach(sideKey => {
+        const list = liveObj.roster?.[sideKey] || [];
+        const len = list.length;
+        const default3 = getTeam3StartingIndices(list);
+
+        if (!liveObj.team3StartOrderBySet[sideKey] || typeof liveObj.team3StartOrderBySet[sideKey] !== 'object') {
+          liveObj.team3StartOrderBySet[sideKey] = {};
+        }
+        if (!liveObj.team3RotationsBySet[sideKey] || typeof liveObj.team3RotationsBySet[sideKey] !== 'object') {
+          liveObj.team3RotationsBySet[sideKey] = { 1: 0, 2: 0, 3: 0 };
+        }
+        if (!liveObj.team3Subs[sideKey] || typeof liveObj.team3Subs[sideKey] !== 'object') {
+          liveObj.team3Subs[sideKey] = {};
+        }
+
+        [1, 2, 3].forEach(sn => {
+          const fallbackForSet = sn === 1
+            ? (Array.isArray(liveObj.team3Order?.[sideKey]) ? liveObj.team3Order[sideKey] : default3)
+            : (Array.isArray(liveObj.team3StartOrderBySet[sideKey][1]) ? liveObj.team3StartOrderBySet[sideKey][1] : default3);
+          liveObj.team3StartOrderBySet[sideKey][sn] = normalize3OrderTuple(
+            liveObj.team3StartOrderBySet[sideKey][sn],
+            fallbackForSet,
+            len
+          );
+          const rotRaw = Number(liveObj.team3RotationsBySet[sideKey][sn]);
+          liveObj.team3RotationsBySet[sideKey][sn] = Number.isFinite(rotRaw) ? (((rotRaw % 3) + 3) % 3) : 0;
+
+          const rawSlots = Array.isArray(liveObj.team3Subs[sideKey][sn]) ? liveObj.team3Subs[sideKey][sn] : [];
+          liveObj.team3Subs[sideKey][sn] = [0, 1, 2].map(k => {
+            const s = rawSlots[k] || {};
+            const o = (s.outIdx !== null && s.outIdx !== undefined && s.outIdx !== '') ? Number(s.outIdx) : null;
+            const ni = (s.inIdx !== null && s.inIdx !== undefined && s.inIdx !== '') ? Number(s.inIdx) : null;
+            return {
+              outIdx: (Number.isInteger(o) && o >= 0 && o < len) ? o : null,
+              inIdx: (Number.isInteger(ni) && ni >= 0 && ni < len) ? ni : null,
+              score: String(s.score || '').trim(),
+              time: String(s.time || '').trim()
+            };
+          });
+        });
+
+        const curSet = Number(liveObj.currentSet) || 1;
+        recomputeTeam3OrderForSet(liveObj, sideKey, curSet);
+      });
+    }
+
+    // Tính chính xác vị trí [Số 1, Số 2, Số 3] đang đứng trên sân ở hiệp setNo:
+    // Bắt đầu từ đội hình xuất phát của hiệp -> thay người VÀO ĐÚNG VỊ TRÍ người ra -> xoay vòng đúng số lần giành quyền phát cầu
+    function recomputeTeam3OrderForSet(liveObj, sideKey, setNo) {
+      const list = liveObj.roster?.[sideKey] || [];
+      const len = list.length;
+      const sn = Number(setNo) || Number(liveObj.currentSet) || 1;
+      const start3 = normalize3OrderTuple(
+        liveObj.team3StartOrderBySet?.[sideKey]?.[sn],
+        getTeam3StartingIndices(list),
+        len
+      );
+      let ord = [...start3];
+      const slots = liveObj.team3Subs?.[sideKey]?.[sn] || [];
+      slots.forEach(s => {
+        if (s && s.outIdx !== null && s.inIdx !== null) {
+          const exactPos = ord.indexOf(s.outIdx);
+          if (exactPos >= 0) {
+            ord[exactPos] = s.inIdx;
+          }
+        }
+      });
+      const rot = (((Number(liveObj.team3RotationsBySet?.[sideKey]?.[sn]) || 0) % 3) + 3) % 3;
+      for (let r = 0; r < rot; r++) {
+        ord = [ord[1], ord[2], ord[0]];
+      }
+      liveObj.team3Order[sideKey] = ord;
+      list.forEach((p, idx) => { p.onCourt = ord.includes(idx); });
+      return ord;
+    }
+
+    function getTeam3OnCourtSetBeforeSlot(liveObj, sideKey, setNo, slotIdx) {
+      const list = liveObj.roster?.[sideKey] || [];
+      const start3 = normalize3OrderTuple(
+        liveObj.team3StartOrderBySet?.[sideKey]?.[setNo],
+        getTeam3StartingIndices(list),
+        list.length
+      );
+      const set = new Set(start3);
+      const slots = liveObj.team3Subs?.[sideKey]?.[setNo] || [];
+      for (let k = 0; k < slotIdx; k++) {
+        const s = slots[k];
+        if (s && s.outIdx !== null && s.inIdx !== null) {
+          set.delete(s.outIdx);
+          set.add(s.inIdx);
+        }
+      }
+      return set;
+    }
+
+    function swapTeam3PositionsBeforeSet(sideKey, posA, posB, setNoOverride = null) {
+      if (!isCourtAuthorized || !state || !state.live) return;
+      const lv = state.live;
+      const sn = Number(setNoOverride) || Number(lv.currentSet) || 1;
+      if (!canEditTeam3PositionsForSet(lv, sn)) {
+        showToast('🔒 Hiệp đang diễn ra — Không được đổi chỗ VĐV! Chỉ xoay vòng khi phát cầu.', 'warn');
+        return;
+      }
+      if (posA === posB || posA < 0 || posA > 2 || posB < 0 || posB > 2) return;
+      ensureTeam3OrderAndSubs(lv, state.match);
+      pushUndoSnapshot();
+
+      const startOrd = [...lv.team3StartOrderBySet[sideKey][sn]];
+      const tmp = startOrd[posA];
+      startOrd[posA] = startOrd[posB];
+      startOrd[posB] = tmp;
+      lv.team3StartOrderBySet[sideKey][sn] = startOrd;
+      lv.team3RotationsBySet[sideKey][sn] = 0;
+
+      recomputeTeam3OrderForSet(lv, sideKey, lv.currentSet || 1);
+      pendingTeam3Swap = null;
+      playBeep(660, 0.05, 0.12, 35);
+      syncLiveToFirebase(state.status === 'assigned' ? 'assigned' : 'playing');
+      renderRefereeUI();
+      if (!document.getElementById('rosterSheet')?.classList.contains('hidden')) {
+        renderRosterSheetContent();
+      }
+      showToast(`⇄ Đã đổi chỗ Số ${posA + 1} ↔ Số ${posB + 1} (${sideKey === 'A' ? 'Xanh' : 'Đỏ'} • H${sn})!`, 'ok');
+    }
+
+    function setTeam3StarterAtPosBeforeSet(sideKey, setNo, posIdx, newPlayerIdx) {
+      if (!isCourtAuthorized || !state || !state.live) return;
+      const lv = state.live;
+      const sn = Number(setNo) || Number(lv.currentSet) || 1;
+      if (!canEditTeam3PositionsForSet(lv, sn)) {
+        showToast('🔒 Hiệp đang diễn ra — Không được đổi đội hình xuất phát!', 'warn');
+        return;
+      }
+      ensureTeam3OrderAndSubs(lv, state.match);
+      const list = lv.roster?.[sideKey] || [];
+      const pIdx = Number(newPlayerIdx);
+      if (!Number.isInteger(pIdx) || pIdx < 0 || pIdx >= list.length) return;
+
+      pushUndoSnapshot();
+      const startOrd = [...lv.team3StartOrderBySet[sideKey][sn]];
+      const existingPos = startOrd.indexOf(pIdx);
+      if (existingPos >= 0) {
+        // Nếu VĐV đó đang ở vị trí khác trong 1-2-3 -> hoán đổi vị trí cho nhau
+        const tmp = startOrd[posIdx];
+        startOrd[posIdx] = pIdx;
+        startOrd[existingPos] = tmp;
+      } else {
+        startOrd[posIdx] = pIdx;
+      }
+      lv.team3StartOrderBySet[sideKey][sn] = startOrd;
+      lv.team3RotationsBySet[sideKey][sn] = 0;
+
+      // Nếu đang chỉnh Hiệp 1 trước khi bắt đầu -> cập nhật luôn cờ CT chính thức & mặc định cho H2/H3 chưa đấu
+      if (sn === 1) {
+        list.forEach((p, idx) => { p.ct = startOrd.includes(idx); });
+        [2, 3].forEach(futureS => {
+          const fs = lv.setScores?.[futureS];
+          if (!fs || ((fs.a || 0) === 0 && (fs.b || 0) === 0 && !fs.done)) {
+            lv.team3StartOrderBySet[sideKey][futureS] = [...startOrd];
+          }
+        });
+      }
+
+      // Kiểm tra lại các ô thay người (nếu có) của hiệp này để đảm bảo nhất quán
+      const slots = lv.team3Subs?.[sideKey]?.[sn] || [];
+      for (let k = 0; k < 3; k++) {
+        const s = slots[k];
+        if (!s) continue;
+        const onBefore = getTeam3OnCourtSetBeforeSlot(lv, sideKey, sn, k);
+        if (s.outIdx !== null && !onBefore.has(s.outIdx)) s.outIdx = null;
+        if (s.inIdx !== null && onBefore.has(s.inIdx)) s.inIdx = null;
+        if (s.outIdx === null && s.inIdx === null) { s.score = ''; s.time = ''; }
+      }
+
+      applyTeam3SubsToRosterAndOrder(lv, sideKey, sn);
+      playBeep(640, 0.045, 0.11, 30);
+      syncLiveToFirebase(state.status === 'assigned' ? 'assigned' : 'playing');
+      renderRefereeUI();
+      if (!document.getElementById('rosterSheet')?.classList.contains('hidden')) {
+        renderRosterSheetContent();
+      }
+    }
+
+    function rotateTeam3StartBeforeSet(sideKey, setNo) {
+      if (!isCourtAuthorized || !state || !state.live) return;
+      const lv = state.live;
+      const sn = Number(setNo) || Number(lv.currentSet) || 1;
+      if (!canEditTeam3PositionsForSet(lv, sn)) {
+        showToast('🔒 Hiệp đang diễn ra — Không được xoay tay!', 'warn');
+        return;
+      }
+      ensureTeam3OrderAndSubs(lv, state.match);
+      pushUndoSnapshot();
+      const ord = lv.team3StartOrderBySet[sideKey][sn];
+      lv.team3StartOrderBySet[sideKey][sn] = [ord[1], ord[2], ord[0]];
+      lv.team3RotationsBySet[sideKey][sn] = 0;
+      recomputeTeam3OrderForSet(lv, sideKey, lv.currentSet || 1);
+      playBeep(620, 0.05, 0.12, 35);
+      syncLiveToFirebase(state.status === 'assigned' ? 'assigned' : 'playing');
+      renderRefereeUI();
+      if (!document.getElementById('rosterSheet')?.classList.contains('hidden')) {
+        renderRosterSheetContent();
+      }
+    }
+
+    function applyTeam3SubsToRosterAndOrder(liveObj, sideKey, editedSetNo = null) {
+      if (!liveObj || !liveObj.roster) return;
+      const curSet = Number(liveObj.currentSet) || 1;
+      recomputeTeam3OrderForSet(liveObj, sideKey, curSet);
+
+      // Xây lại subHistory & cột subH1 / subH2 / subH3 cho Biên bản A4 từ cả 2 đội
+      const allHist = [];
+      ['A', 'B'].forEach(sk => {
+        const rList = liveObj.roster?.[sk] || [];
+        rList.forEach(p => { p.subH1 = ''; p.subH2 = ''; p.subH3 = ''; });
+        [1, 2, 3].forEach(sn => {
+          const slots = liveObj.team3Subs?.[sk]?.[sn] || [];
+          const field = sn === 2 ? 'subH2' : (sn === 3 ? 'subH3' : 'subH1');
+          slots.forEach((s, kIdx) => {
+            if (s && s.outIdx !== null && s.inIdx !== null) {
+              const scoreStr = String(s.score || '0:0').replace('-', ':');
+              const pOut = rList[s.outIdx];
+              const pIn = rList[s.inIdx];
+              if (pOut) {
+                pOut[field] = pOut[field] ? `${pOut[field]}, Ra/${scoreStr}` : `Ra / ${scoreStr}`;
+              }
+              if (pIn) {
+                pIn[field] = pIn[field] ? `${pIn[field]}, Vào/${scoreStr}` : `Vào / ${scoreStr}`;
+              }
+              allHist.push({
+                id: `${sk}_h${sn}_l${kIdx + 1}`,
+                side: sk,
+                setNo: sn,
+                turnNo: kIdx + 1,
+                outIdx: s.outIdx,
+                inIdx: s.inIdx,
+                outName: pOut?.name || `VĐV ${s.outIdx + 1}`,
+                inName: pIn?.name || `Dự bị ${Math.max(1, s.inIdx - 2)}`,
+                score: scoreStr,
+                time: s.time || ''
+              });
+            }
+          });
+        });
+      });
+      liveObj.subHistory = allHist;
+    }
+
     function buildDefaultLiveFromMatch(matchObj, rulesObj) {
+      const team3 = isTeam3Match(matchObj);
       const makeRoster = (side) => {
         const list = Array.isArray(side?.players) && side.players.length ? side.players : [side?.name || ''];
-        const count = matchObj?.isTeam3 ? Math.max(5, list.length) : Math.max(list.length, matchObj?.isSingle ? 1 : 2);
+        const count = team3 ? Math.max(6, list.length) : Math.max(list.length, matchObj?.isSingle ? 1 : 2);
+        const startCnt = team3 ? 3 : (matchObj?.isSingle ? 1 : 2);
         return Array.from({ length: count }, (_, i) => ({
           name: list[i] || '',
           jersey: '',
-          ct: i < (matchObj?.isTeam3 ? 3 : (matchObj?.isSingle ? 1 : 2)),
+          ct: i < startCnt,
+          onCourt: i < startCnt,
           subH1: '',
           subH2: '',
           subH3: ''
         }));
       };
+      const empty3Slots = () => [0, 1, 2].map(() => ({ outIdx: null, inIdx: null, score: '', time: '' }));
       return {
         currentSet: 1,
         scoreA: 0,
@@ -2796,6 +3690,22 @@
           A: { even: 0, odd: 1 },
           B: { even: 0, odd: 1 }
         },
+        team3Order: {
+          A: [0, 1, 2],
+          B: [0, 1, 2]
+        },
+        team3StartOrderBySet: {
+          A: { 1: [0, 1, 2], 2: [0, 1, 2], 3: [0, 1, 2] },
+          B: { 1: [0, 1, 2], 2: [0, 1, 2], 3: [0, 1, 2] }
+        },
+        team3RotationsBySet: {
+          A: { 1: 0, 2: 0, 3: 0 },
+          B: { 1: 0, 2: 0, 3: 0 }
+        },
+        team3Subs: {
+          A: { 1: empty3Slots(), 2: empty3Slots(), 3: empty3Slots() },
+          B: { 1: empty3Slots(), 2: empty3Slots(), 3: empty3Slots() }
+        },
         startTime: '',
         endTime: '',
         setScores: {
@@ -2810,6 +3720,7 @@
         },
         activeTimeout: null,
         cards: [],
+        subHistory: [],
         roster: {
           A: makeRoster(matchObj?.sideA),
           B: makeRoster(matchObj?.sideB)
@@ -2848,12 +3759,14 @@
         s3: { A: readSp(3, 'A'), B: readSp(3, 'B') }
       };
       out.cards = Array.isArray(live.cards) ? live.cards : [];
+      out.subHistory = Array.isArray(live.subHistory) ? live.subHistory : [];
       if (live.roster && (Array.isArray(live.roster.A) || Array.isArray(live.roster.B))) {
         out.roster = {
           A: Array.isArray(live.roster.A) ? live.roster.A : base.roster.A,
           B: Array.isArray(live.roster.B) ? live.roster.B : base.roster.B
         };
       }
+      ensureRosterForMatch(out, matchObj);
       ensureDoublesPos(out);
       return out;
     }
@@ -3450,6 +4363,56 @@
             pmDblBox.classList.add('hidden');
           }
         }
+
+        const pmT3Box = document.getElementById('pmTeam3RosterBox');
+        if (pmT3Box) {
+          if (isTeam3Match(m)) {
+            ensureRosterForMatch(lv, m);
+            const buildPmT3Html = (sideKey) => {
+              const arr = lv.roster?.[sideKey] || [];
+              const ord = lv.team3StartOrderBySet?.[sideKey]?.[1] || [0, 1, 2];
+              const labels = ['Số 1 (Phát)', 'Số 2 (Phải)', 'Số 3 (Trái)'];
+              return `<div style="font-size:9.5px; color:#94a3b8; margin-bottom:4px;">Chạm 2 VĐV để đổi chỗ:</div>`
+                + ord.map((rIdx, posIdx) => {
+                    const p = arr[rIdx] || {};
+                    const clr = posIdx === 0 ? '#facc15' : '#6ee7b7';
+                    const isSel = pendingTeam3Swap && pendingTeam3Swap.side === sideKey && pendingTeam3Swap.posIdx === posIdx;
+                    return `<button type="button" class="pm-t3-row-btn ${isSel ? 'is-pm-selected' : ''}" data-pm-swap-side="${sideKey}" data-pm-swap-pos="${posIdx}">
+                      <span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><span style="color:${clr}; font-weight:900;">${labels[posIdx]}:</span> ${escapeHtml(p.name || `VĐV ${posIdx + 1}`)}</span>
+                      <span style="color:${isSel ? '#38bdf8' : '#64748b'}; font-weight:900; flex-shrink:0;">${isSel ? 'Đổi với...' : '⇄'}</span>
+                    </button>`;
+                  }).join('')
+                + `<button type="button" data-pm-lineup-side="${sideKey}" class="mini-icon-btn ${sideKey === 'A' ? 'accent' : 'danger'}" style="width:100%; height:24px; margin-top:4px; font-size:10px;">⚙ Chọn từ 6 VĐV</button>`;
+            };
+            document.getElementById('pmT3ListA').innerHTML = buildPmT3Html('A');
+            document.getElementById('pmT3ListB').innerHTML = buildPmT3Html('B');
+            pmT3Box.querySelectorAll('[data-pm-swap-side]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const sKey = btn.getAttribute('data-pm-swap-side');
+                const pPos = Number(btn.getAttribute('data-pm-swap-pos'));
+                if (!pendingTeam3Swap || pendingTeam3Swap.side !== sKey) {
+                  pendingTeam3Swap = { side: sKey, posIdx: pPos };
+                  playBeep(600, 0.035, 0.09, 20);
+                  renderRefereeUI();
+                } else if (pendingTeam3Swap.posIdx === pPos) {
+                  pendingTeam3Swap = null;
+                  renderRefereeUI();
+                } else {
+                  swapTeam3PositionsBeforeSet(sKey, pendingTeam3Swap.posIdx, pPos, 1);
+                }
+              });
+            });
+            pmT3Box.querySelectorAll('[data-pm-lineup-side]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                pendingTeam3Swap = null;
+                openRosterSheet(btn.getAttribute('data-pm-lineup-side'), 'lineup', true);
+              });
+            });
+            pmT3Box.classList.remove('hidden');
+          } else {
+            pmT3Box.classList.add('hidden');
+          }
+        }
         return;
       }
 
@@ -3457,6 +4420,7 @@
       preEl.classList.add('hidden');
       scoreEl.classList.remove('hidden');
       scoreEl.classList.toggle('is-doubles-mode', isDoubleMatch(m));
+      scoreEl.classList.toggle('is-team3-mode', isTeam3Match(m));
       setStrip.classList.remove('hidden');
       dock.classList.remove('hidden');
 
@@ -3494,32 +4458,132 @@
 
       const swapCourtBtn = document.getElementById('swapSidesTopBtn');
       if (swapCourtBtn) swapCourtBtn.disabled = isTimeoutActive();
-      requestAnimationFrame(positionCenterSwapCourtBtn);
+      scheduleScoringLayoutSync();
 
       const undoBtn = document.getElementById('undoBtn');
       undoBtn.style.opacity = undoStack.length ? '1' : '0.45';
     }
 
+    function formatDoublesPlayerNameHtml(fullName, jersey = '') {
+      const clean = String(fullName || '').trim().replace(/\s+/g, ' ');
+      const prefix = jersey ? `#${String(jersey).trim()} ` : '';
+      if (!clean) return `<span class="dbl-name-line">${escapeHtml(prefix.trim() || '---')}</span>`;
+      const words = clean.split(' ');
+      if (words.length <= 2) {
+        return `<span class="dbl-name-line">${escapeHtml(prefix + clean)}</span>`;
+      }
+      // Quy tắc chia hàng cố định: 3 chữ -> 1 trên / 2 dưới; 4 chữ -> 2 trên / 2 dưới; >=5 chữ -> giữ 2 chữ cuối ở hàng dưới
+      let splitIdx = 1;
+      if (words.length === 3) splitIdx = 1;
+      else if (words.length === 4) splitIdx = 2;
+      else splitIdx = words.length - 2;
+      const line1 = prefix + words.slice(0, splitIdx).join(' ');
+      const line2 = words.slice(splitIdx).join(' ');
+      return `<span class="dbl-name-line">${escapeHtml(line1)}</span><span class="dbl-name-line">${escapeHtml(line2)}</span>`;
+    }
+
+    function fitDoublesPlayerNames() {
+      const view = document.getElementById('scoringView');
+      if (!view || view.classList.contains('hidden')) return;
+      const nodes = [];
+      if (view.classList.contains('is-doubles-mode')) {
+        ['leftTopPlayer', 'leftBotPlayer', 'rightTopPlayer', 'rightBotPlayer'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) nodes.push(el);
+        });
+      }
+      if (view.classList.contains('is-team3-mode')) {
+        view.querySelectorAll('.t3-card-name').forEach(el => nodes.push(el));
+      }
+      nodes.forEach(el => {
+        el.style.fontSize = '';
+        const availW = el.clientWidth;
+        if (availW <= 0) return;
+        const lines = el.querySelectorAll('.dbl-name-line');
+        let maxW = 0;
+        lines.forEach(sp => { if (sp.scrollWidth > maxW) maxW = sp.scrollWidth; });
+        if (maxW > availW) {
+          const basePx = parseFloat(window.getComputedStyle(el).fontSize) || 18;
+          const fitted = Math.max(11, Math.floor(basePx * (availW / maxW) * 0.95));
+          el.style.fontSize = `${fitted}px`;
+        }
+      });
+    }
+
     function positionCenterSwapCourtBtn() {
       const view = document.getElementById('scoringView');
       const btn = document.getElementById('swapSidesTopBtn');
+      const leftCol = document.getElementById('leftCol');
       const tapZone = document.getElementById('leftTapZone');
-      if (!view || !btn || !tapZone || view.classList.contains('hidden')) return;
-      const vRect = view.getBoundingClientRect();
-      const tRect = tapZone.getBoundingClientRect();
-      if (vRect.height <= 0 || tRect.height <= 0) return;
-      const seamY = tRect.bottom - vRect.top;
-      if (view.classList.contains('is-doubles-mode')) {
-        // Nội dung Đôi: đặt ngay ranh giới đáy khung điểm / đỉnh khung 2 ô VĐV
+      const dblZone = document.getElementById('leftDoublesZone');
+      const t3Zone = document.getElementById('leftTeam3Zone');
+      if (!view || !btn || !leftCol || !tapZone || view.classList.contains('hidden')) return;
+
+      const colTop = leftCol.offsetTop + (leftCol.clientTop || 0);
+      const isDoublesVisible = view.classList.contains('is-doubles-mode')
+        && dblZone
+        && !dblZone.classList.contains('hidden')
+        && dblZone.offsetHeight > 0;
+      const isTeam3Visible = view.classList.contains('is-team3-mode')
+        && t3Zone
+        && !t3Zone.classList.contains('hidden')
+        && t3Zone.offsetHeight > 0;
+
+      const minSafeTop = colTop + tapZone.offsetTop + 34;
+      if (isDoublesVisible) {
+        // Đặt đáy nút ĐỔI SÂN cao hơn đường ranh giới 6px -> hoàn toàn trong vùng điểm số, không lấn xuống ô VĐV
+        const seamY = Math.max(minSafeTop, colTop + dblZone.offsetTop - 6);
         btn.style.top = `${Math.round(seamY)}px`;
-      } else {
-        // Nội dung Đơn / Đội 3: đặt ở giữa đáy khung điểm (trên thanh nút −1 / Hội ý / Thẻ), không che số điểm to
-        btn.style.top = `${Math.round(seamY - 20)}px`;
+        btn.style.bottom = 'auto';
+      } else if (isTeam3Visible) {
+        // Đặt đáy nút ĐỔI SÂN cao hơn đường ranh giới 6px -> không đè nút Thay người hay khu vực VĐV
+        const seamY = Math.max(minSafeTop, colTop + t3Zone.offsetTop - 6);
+        btn.style.top = `${Math.round(seamY)}px`;
+        btn.style.bottom = 'auto';
+      } else if (tapZone.offsetHeight > 0) {
+        // Nội dung Đơn: đặt đáy nút ĐỔI SÂN cao hơn thanh nút (−1 / Hội ý / Thẻ) 6px
+        const seamY = Math.max(minSafeTop, colTop + tapZone.offsetTop + tapZone.offsetHeight - 6);
+        btn.style.top = `${Math.round(seamY)}px`;
+        btn.style.bottom = 'auto';
       }
     }
-    window.addEventListener('resize', () => {
-      if (state && state.status !== 'assigned') requestAnimationFrame(positionCenterSwapCourtBtn);
-    });
+
+    function scheduleScoringLayoutSync() {
+      positionCenterSwapCourtBtn();
+      fitDoublesPlayerNames();
+      requestAnimationFrame(() => {
+        positionCenterSwapCourtBtn();
+        fitDoublesPlayerNames();
+      });
+      setTimeout(() => {
+        positionCenterSwapCourtBtn();
+        fitDoublesPlayerNames();
+      }, 90);
+    }
+
+    (function bindScoringLayoutObservers() {
+      const trigger = () => {
+        if (state && state.status !== 'assigned') {
+          positionCenterSwapCourtBtn();
+          fitDoublesPlayerNames();
+        }
+      };
+      window.addEventListener('resize', () => requestAnimationFrame(trigger));
+      window.addEventListener('orientationchange', () => setTimeout(trigger, 120));
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => requestAnimationFrame(trigger));
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(trigger).catch(() => {});
+      }
+      if (typeof ResizeObserver === 'function') {
+        const ro = new ResizeObserver(() => requestAnimationFrame(trigger));
+        ['scoringView', 'leftCol', 'leftTapZone', 'leftDoublesZone', 'leftTeam3Zone'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) ro.observe(el);
+        });
+      }
+    })();
 
     function renderSideColumn(pos, sideKey) {
       const m = state.match;
@@ -3621,7 +4685,7 @@
 
             if (parEl) parEl.textContent = parity === 'even' ? 'Ô CHẴN' : 'Ô LẺ';
             if (nameEl) {
-              nameEl.textContent = pObj.jersey ? `#${pObj.jersey} ${pObj.name}` : pObj.name;
+              nameEl.innerHTML = formatDoublesPlayerNameHtml(pObj.name, pObj.jersey);
             }
             if (roleEl) {
               if (isSlotServing) {
@@ -3638,6 +4702,90 @@
           fillSlot('Bot', botParity);
         } else {
           dblZone.classList.add('hidden');
+        }
+      }
+
+      // Chế độ ĐỒNG ĐỘI 3 NGƯỜI:
+      // - Khi điểm hiệp đang là 0–0 (chưa bắt đầu Hiệp 1, Hiệp 2, Hiệp 3): cho phép chạm 2 ô bất kỳ để đổi chỗ hoặc bấm XẾP 1-2-3
+      // - Khi hiệp đã diễn ra (có điểm > 0): KHÓA đổi chỗ, chỉ tự xoay vòng khi giành quyền phát cầu & thay người vào đúng vị trí người ra
+      const t3Zone = document.getElementById(`${pos}Team3Zone`);
+      if (t3Zone) {
+        if (isTeam3Match(m)) {
+          ensureRosterForMatch(lv, m);
+          const arr = lv.roster?.[sideKey] || [];
+          const ord = lv.team3Order?.[sideKey] || [0, 1, 2];
+          const srvSide = lv.serving === 'B' ? 'B' : 'A';
+          const isThisSideServing = (srvSide === sideKey);
+          const canEditPos = canEditTeam3PositionsNow(lv) && !toLocked;
+          if (!canEditPos && pendingTeam3Swap && pendingTeam3Swap.side === sideKey) {
+            pendingTeam3Swap = null;
+          }
+
+          const buildPosCard = (courtPosNo) => {
+            const posIdx = courtPosNo - 1;
+            const rIdx = ord[posIdx];
+            const pObj = arr[rIdx] || { name: `VĐV ${courtPosNo}`, jersey: '' };
+            const isSlotServing = isThisSideServing && courtPosNo === 1;
+            const isSlotReceiving = !isThisSideServing;
+            const isSwapSel = Boolean(canEditPos && pendingTeam3Swap && pendingTeam3Swap.side === sideKey && pendingTeam3Swap.posIdx === posIdx);
+            const posLabel = courtPosNo === 1 ? 'SỐ 1 • SAU' : (courtPosNo === 2 ? 'SỐ 2 • PHẢI' : 'SỐ 3 • TRÁI');
+            const cardCls = `t3-slot-card t3-pos-${courtPosNo} ${isSlotServing ? 'is-active-server' : (isSlotReceiving ? 'is-active-receiver' : '')} ${canEditPos ? 'is-editable-pos' : ''} ${isSwapSel ? 'is-swap-selected' : ''}`;
+            const swapHint = canEditPos
+              ? `<span class="t3-swap-hint-chip">${isSwapSel ? 'Đổi với...' : '⇄ Đổi'}</span>`
+              : '';
+            return `
+              <div class="${cardCls}" ${canEditPos ? `data-t3-tap-pos="${posIdx}" title="Chạm 2 ô để đổi vị trí Số 1–2–3 trước khi hiệp bắt đầu"` : ''}>
+                <span class="t3-pos-tag">${posLabel}</span>
+                ${swapHint}
+                <div class="t3-card-name">${formatDoublesPlayerNameHtml(pObj.name || `VĐV ${courtPosNo}`, pObj.jersey)}</div>
+                ${isSlotServing ? `<span class="dbl-role-badge is-srv">${SHUTTLECOCK_SVG_SM}<span>PHÁT CẦU</span></span>` : ''}
+              </div>
+            `;
+          };
+
+          const topActionsHtml = canEditPos
+            ? `<div class="t3-top-actions">
+                 <button type="button" class="t3-mini-act-btn is-arrange" data-t3-arrange-side="${sideKey}" title="Chủ động sắp xếp lại vị trí Số 1, 2, 3 trước khi hiệp bắt đầu">⚙ Sắp xếp vị trí 1-2-3</button>
+               </div>`
+            : '';
+
+          t3Zone.innerHTML = `
+            ${topActionsHtml}
+            <div class="t3-court-grid">
+              ${buildPosCard(1)}
+              ${buildPosCard(2)}
+              ${buildPosCard(3)}
+            </div>
+          `;
+          if (canEditPos) {
+            t3Zone.querySelectorAll('[data-t3-tap-pos]').forEach(cardEl => {
+              cardEl.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                if (isTimeoutActive() || !canEditTeam3PositionsNow(state.live)) return;
+                const tappedPos = Number(cardEl.getAttribute('data-t3-tap-pos'));
+                if (!pendingTeam3Swap || pendingTeam3Swap.side !== sideKey) {
+                  pendingTeam3Swap = { side: sideKey, posIdx: tappedPos };
+                  playBeep(600, 0.035, 0.09, 25);
+                  renderRefereeUI();
+                } else if (pendingTeam3Swap.posIdx === tappedPos) {
+                  pendingTeam3Swap = null;
+                  renderRefereeUI();
+                } else {
+                  swapTeam3PositionsBeforeSet(sideKey, pendingTeam3Swap.posIdx, tappedPos, curS);
+                }
+              });
+            });
+            t3Zone.querySelector('[data-t3-arrange-side]')?.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              if (isTimeoutActive()) return;
+              pendingTeam3Swap = null;
+              openRosterSheet(sideKey, 'lineup', true);
+            });
+          }
+          t3Zone.classList.remove('hidden');
+        } else {
+          t3Zone.classList.add('hidden');
+          t3Zone.innerHTML = '';
         }
       }
     }
@@ -3807,10 +4955,23 @@
           const dPos = ensureDoublesPos(lv);
           const curPair = dPos[sideKey];
           dPos[sideKey] = { even: curPair.odd, odd: curPair.even };
+        } else if (isTeam3Match(state.match) && !wasServingBefore) {
+          // Nội dung ĐỘI TUYỂN 3 NGƯỜI: khi bên ĐỠ CẦU ghi điểm và giành lại quyền phát cầu -> xoay vòng theo chiều kim đồng hồ (2→1, 3→2, 1→3)
+          ensureTeam3OrderAndSubs(lv, state.match);
+          lv.team3RotationsBySet[sideKey][curS] = ((Number(lv.team3RotationsBySet[sideKey][curS]) || 0) + 1) % 3;
+          recomputeTeam3OrderForSet(lv, sideKey, curS);
         }
+        pendingTeam3Swap = null;
         lv.serving = sideKey;
         playBeep(sideKey === 'A' ? 780 : 620, 0.055, 0.14, 55);
       } else {
+        if (isTeam3Match(state.match) && lv.scoreA === 0 && lv.scoreB === 0) {
+          ensureTeam3OrderAndSubs(lv, state.match);
+          lv.team3RotationsBySet.A[curS] = 0;
+          lv.team3RotationsBySet.B[curS] = 0;
+          recomputeTeam3OrderForSet(lv, 'A', curS);
+          recomputeTeam3OrderForSet(lv, 'B', curS);
+        }
         playBeep(420, 0.05, 0.1, [35, 40, 35]);
       }
 
@@ -3861,12 +5022,24 @@
       lv.firstServerBySet[`s${lv.currentSet}`] = lv.serving;
       if (isDoubleMatch(state.match)) {
         lv.doublesPos = { A: { even: 0, odd: 1 }, B: { even: 0, odd: 1 } };
+      } else if (isTeam3Match(state.match)) {
+        // Sang hiệp 2 hoặc hiệp 3 (đang 0–0): mở khóa cho phép HLV/trọng tài chủ động sắp xếp lại vị trí 1–2–3
+        ensureTeam3OrderAndSubs(lv, state.match);
+        ['A', 'B'].forEach(sk => {
+          lv.team3RotationsBySet[sk][lv.currentSet] = 0;
+          recomputeTeam3OrderForSet(lv, sk, lv.currentSet);
+        });
       }
+      pendingTeam3Swap = null;
       lv.activeTimeout = null;
       playBeep(920, 0.1, 0.16);
       syncLiveToFirebase('playing');
       renderRefereeUI();
-      showToast(`▶ Đã chuyển sang HIỆP ${lv.currentSet} & tự động đổi sân!`, 'ok');
+      if (isTeam3Match(state.match)) {
+        showToast(`▶ Sang HIỆP ${lv.currentSet} & đổi sân! Có thể chạm 2 ô VĐV để xếp lại vị trí 1–2–3 trước khi đấu.`, 'ok');
+      } else {
+        showToast(`▶ Đã chuyển sang HIỆP ${lv.currentSet} & tự động đổi sân!`, 'ok');
+      }
     }
 
     function switchToSet(targetSet) {
@@ -3893,6 +5066,12 @@
         if (!lv.firstServerBySet) lv.firstServerBySet = { s1: baseSrv1, s2: (baseSrv1 === 'A' ? 'B' : 'A'), s3: baseSrv1 };
         lv.firstServerBySet[`s${targetSet}`] = expectedSrv;
       }
+      pendingTeam3Swap = null;
+      if (isTeam3Match(state.match)) {
+        ensureTeam3OrderAndSubs(lv, state.match);
+        recomputeTeam3OrderForSet(lv, 'A', targetSet);
+        recomputeTeam3OrderForSet(lv, 'B', targetSet);
+      }
       recalcSetsWon(lv, state.rules);
       syncLiveToFirebase('playing');
       renderRefereeUI();
@@ -3903,6 +5082,7 @@
         showToast('Không còn bước nào để lùi!', 'warn');
         return;
       }
+      pendingTeam3Swap = null;
       state.live = undoStack.pop();
       if (state.status === 'submitted') state.status = 'playing';
       pendingSchemaSubmission = false;
@@ -4003,60 +5183,451 @@
       showToast(`${type === 'RED' ? '🟥 Đã rút Thẻ Đỏ' : '🟨 Đã rút Thẻ Vàng'} cho ${teamName}!`, 'warn');
     }
 
-    function openRosterSheet() {
+    let rosterSheetSide = 'A';
+    let rosterSheetTab = 'sub'; // 'sub' | 'lineup' | 'edit'
+    let rosterSheetSingleSideLocked = false;
+
+    function openRosterSheet(preferredSideKey = null, preferredTab = null, lockSingleSide = false) {
       if (!isCourtAuthorized || !state) return;
+      ensureRosterForMatch(state.live, state.match);
+      if (preferredSideKey === 'A' || preferredSideKey === 'B') rosterSheetSide = preferredSideKey;
+      const isT3 = isTeam3Match(state.match);
+      rosterSheetSingleSideLocked = Boolean(isT3 && lockSingleSide && (preferredSideKey === 'A' || preferredSideKey === 'B'));
+      if (preferredTab === 'sub' || preferredTab === 'lineup' || preferredTab === 'edit') {
+        rosterSheetTab = preferredTab;
+      } else {
+        rosterSheetTab = isT3 ? 'sub' : 'edit';
+      }
+      renderRosterSheetContent();
+      document.getElementById('rosterSheet').classList.remove('hidden');
+    }
+
+    function toggleTeam3SubCheckbox(sideKey, setNo, slotIdx, playerIdx) {
+      if (!isCourtAuthorized || !state?.live) return;
+      const lv = state.live;
+      const curSet = Number(lv.currentSet) || 1;
+      // Khóa tuyệt đối: chỉ cho phép thay người ở đúng hiệp hiện tại, không sửa hiệp trước/sau
+      if (Number(setNo) !== curSet) {
+        showToast(`🔒 Chỉ được thay người trong Hiệp ${curSet} đang thi đấu!`, 'warn');
+        return;
+      }
+      if (state.status === 'submitted' || lv.setScores?.[curSet]?.done) {
+        showToast(`🔒 Hiệp ${curSet} đã kết thúc — không thể thay người!`, 'warn');
+        return;
+      }
+      ensureRosterForMatch(lv, state.match);
+      const slots = lv.team3Subs?.[sideKey]?.[curSet];
+      if (!slots || !slots[slotIdx]) return;
+      const slot = slots[slotIdx];
+      const list = lv.roster?.[sideKey] || [];
+      const onBefore = getTeam3OnCourtSetBeforeSlot(lv, sideKey, setNo, slotIdx);
+
+      pushUndoSnapshot();
+      const wasComplete = (slot.outIdx !== null && slot.inIdx !== null);
+
+      if (slot.outIdx === playerIdx) {
+        slot.outIdx = null;
+        if (slot.inIdx === null) { slot.score = ''; slot.time = ''; }
+        playBeep(460, 0.045, 0.1, 25);
+      } else if (slot.inIdx === playerIdx) {
+        slot.inIdx = null;
+        if (slot.outIdx === null) { slot.score = ''; slot.time = ''; }
+        playBeep(460, 0.045, 0.1, 25);
+      } else if (onBefore.has(playerIdx)) {
+        slot.outIdx = playerIdx;
+        playBeep(640, 0.04, 0.1, 25);
+      } else {
+        slot.inIdx = playerIdx;
+        playBeep(740, 0.04, 0.1, 25);
+      }
+
+      const isNowComplete = (slot.outIdx !== null && slot.inIdx !== null);
+      if (isNowComplete) {
+        if (!slot.score) slot.score = `${lv.scoreA ?? 0}:${lv.scoreB ?? 0}`;
+        if (!slot.time) slot.time = nowHHMM();
+        const outNm = list[slot.outIdx]?.name || `VĐV ${slot.outIdx + 1}`;
+        const inNm = list[slot.inIdx]?.name || `Dự bị ${Math.max(1, slot.inIdx - 2)}`;
+        playBeep(880, 0.07, 0.15, [50, 35, 50]);
+        const curPosOfOut = (setNo === (lv.currentSet || 1)) ? (lv.team3Order?.[sideKey]?.indexOf(slot.outIdx) ?? -1) : -1;
+        const posNote = curPosOfOut >= 0 ? ` (vào đúng Số ${curPosOfOut + 1})` : '';
+        showToast(`⇄ Lần ${slotIdx + 1} (H${setNo} • ${slot.score}): ${outNm} RA ➔ ${inNm} VÀO${posNote}!`, 'ok');
+      } else if (wasComplete) {
+        showToast(`↩ Đã hủy cặp thay người Lần ${slotIdx + 1} (H${setNo})`, 'warn');
+      }
+
+      // Kiểm tra các lượt sau (slotIdx+1..2) để tránh xung đột nếu người bị thay đổi trạng thái
+      for (let nextK = slotIdx + 1; nextK < 3; nextK++) {
+        const nextSlot = slots[nextK];
+        if (!nextSlot) continue;
+        const onBeforeNext = getTeam3OnCourtSetBeforeSlot(lv, sideKey, setNo, nextK);
+        if (nextSlot.outIdx !== null && !onBeforeNext.has(nextSlot.outIdx)) nextSlot.outIdx = null;
+        if (nextSlot.inIdx !== null && onBeforeNext.has(nextSlot.inIdx)) nextSlot.inIdx = null;
+        if (nextSlot.outIdx === null && nextSlot.inIdx === null) {
+          nextSlot.score = '';
+          nextSlot.time = '';
+        }
+      }
+
+      applyTeam3SubsToRosterAndOrder(lv, sideKey, setNo);
+      syncLiveToFirebase(state.status === 'assigned' ? 'assigned' : 'playing');
+      renderRefereeUI();
+      renderRosterSheetContent();
+    }
+
+    function renderRosterSheetContent() {
+      if (!state || !state.live) return;
       const body = document.getElementById('rosterSheetBody');
-      const showH23 = Number(state.rules?.setsCount) !== 1;
-      const renderTeamTbl = (sideKey, title, color) => {
-        const list = state.live.roster[sideKey] || [];
-        return `
+      const titleEl = document.getElementById('rosterSheetTitle');
+      const lv = state.live;
+      const m = state.match;
+      const isT3 = isTeam3Match(m);
+      const setsCount = Number(state.rules?.setsCount) === 1 ? 1 : 3;
+      const showH23 = setsCount !== 1;
+      const nameA = m.sideA?.unit || m.sideA?.name || 'Bên Xanh';
+      const nameB = m.sideB?.unit || m.sideB?.name || 'Bên Đỏ';
+
+      if (!isT3) {
+        if (titleEl) titleEl.textContent = '👥 Số Áo • CT • Thay Người (H1–H3)';
+        const renderTeamTbl = (sideKey, title, color) => {
+          const list = lv.roster[sideKey] || [];
+          return `
+            <div class="sheet-section">
+              <h4 style="color:${color};">${escapeHtml(title)}</h4>
+              <table class="mini-tbl">
+                <thead>
+                  <tr>
+                    <th style="width:16%;">Số áo</th>
+                    <th style="width:44%;">Họ tên VĐV</th>
+                    <th style="width:12%;">CT</th>
+                    <th>Thay H1</th>
+                    ${showH23 ? '<th>Thay H2</th><th>Thay H3</th>' : ''}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${list.map((p, idx) => `
+                    <tr>
+                      <td><input type="text" data-rside="${sideKey}" data-ridx="${idx}" data-rfield="jersey" value="${escapeHtml(p.jersey || '')}" placeholder="Số" /></td>
+                      <td><input type="text" data-rside="${sideKey}" data-ridx="${idx}" data-rfield="name" value="${escapeHtml(p.name || '')}" placeholder="VĐV ${idx + 1}" style="text-align:left;" /></td>
+                      <td><input type="checkbox" data-rside="${sideKey}" data-ridx="${idx}" data-rfield="ct" ${p.ct ? 'checked' : ''} style="width:16px; height:16px; accent-color:#10b981;" /></td>
+                      <td><input type="text" data-rside="${sideKey}" data-ridx="${idx}" data-rfield="subH1" value="${escapeHtml(p.subH1 || '')}" placeholder="Ra/Vào" ${(lv.currentSet || 1) !== 1 ? 'disabled style="opacity:0.45;"' : ''} /></td>
+                      ${showH23 ? `
+                        <td><input type="text" data-rside="${sideKey}" data-ridx="${idx}" data-rfield="subH2" value="${escapeHtml(p.subH2 || '')}" placeholder="Ra/Vào" ${(lv.currentSet || 1) !== 2 ? 'disabled style="opacity:0.45;"' : ''} /></td>
+                        <td><input type="text" data-rside="${sideKey}" data-ridx="${idx}" data-rfield="subH3" value="${escapeHtml(p.subH3 || '')}" placeholder="Ra/Vào" ${(lv.currentSet || 1) !== 3 ? 'disabled style="opacity:0.45;"' : ''} /></td>
+                      ` : ''}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        };
+        body.innerHTML =
+          renderTeamTbl('A', `BÊN XANH: ${nameA}`, '#60a5fa') +
+          renderTeamTbl('B', `BÊN ĐỎ: ${nameB}`, '#fb7185');
+
+        body.querySelectorAll('[data-rside]').forEach(el => {
+          const evt = el.type === 'checkbox' ? 'change' : 'input';
+          el.addEventListener(evt, () => {
+            const s = el.getAttribute('data-rside');
+            const i = Number(el.getAttribute('data-ridx'));
+            const f = el.getAttribute('data-rfield');
+            state.live.roster[s][i][f] = el.type === 'checkbox' ? el.checked : el.value;
+            syncLiveToFirebase('playing');
+            renderRefereeUI();
+          });
+        });
+        return;
+      }
+
+      // ===== NỘI DUNG ĐỒNG ĐỘI 3 NGƯỜI: CHỈ HIỆN ĐÚNG BÊN TRỌNG TÀI ẤN + 3 CỘT CHECK (LẦN 1 • LẦN 2 • LẦN 3) =====
+      const sideKey = rosterSheetSide;
+      const sideName = sideKey === 'A' ? nameA : nameB;
+      const sideColor = sideKey === 'A' ? '#60a5fa' : '#fb7185';
+      const sideBadgeIcon = sideKey === 'A' ? '🔵 XANH' : '🔴 ĐỎ';
+      if (titleEl) {
+        titleEl.textContent = `👥 THAY NGƯỜI — ${sideKey === 'A' ? 'BÊN XANH' : 'BÊN ĐỎ'}: ${sideName}`;
+      }
+
+      const list = lv.roster?.[sideKey] || [];
+      // Luôn khóa cố định vào đúng hiệp đang thi đấu, không cho bấm qua lại các hiệp khác
+      const viewSetNo = Math.min(setsCount, Math.max(1, Number(lv.currentSet) || 1));
+      const slots = lv.team3Subs?.[sideKey]?.[viewSetNo] || [
+        { outIdx: null, inIdx: null, score: '', time: '' },
+        { outIdx: null, inIdx: null, score: '', time: '' },
+        { outIdx: null, inIdx: null, score: '', time: '' }
+      ];
+      const ord = lv.team3Order?.[sideKey] || [0, 1, 2];
+      const usedInCurSet = slots.filter(s => s && s.outIdx !== null && s.inIdx !== null).length;
+      const isCurSetLockedForSub = Boolean(state.status === 'submitted' || lv.setScores?.[viewSetNo]?.done);
+
+      // Nếu mở từ nút Thay người trên sân đội -> khóa cứng chỉ hiện đúng đội đó; chỉ hiện 2 tab đội khi mở từ Dock chung
+      const sideTabsHtml = rosterSheetSingleSideLocked
+        ? `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 10px; border-radius:10px; margin-bottom:8px; background:${sideKey === 'A' ? 'rgba(14,165,233,0.18)' : 'rgba(244,63,94,0.18)'}; border:1.5px solid ${sideKey === 'A' ? 'rgba(56,189,248,0.65)' : 'rgba(251,113,133,0.65)'};">
+             <span style="font-size:12.5px; font-weight:900; color:#ffffff;">${sideBadgeIcon}: ${escapeHtml(sideName)}</span>
+             <span style="font-size:11px; font-weight:800; color:#facc15;">Hiệp ${viewSetNo} • ${lv.scoreA ?? 0}-${lv.scoreB ?? 0}</span>
+           </div>`
+        : `<div class="sub-tabs-row">
+             <button type="button" data-sub-side-tab="A" class="sub-tab-btn ${sideKey === 'A' ? 'active-blue' : ''}">🔵 XANH: ${escapeHtml(nameA)}</button>
+             <button type="button" data-sub-side-tab="B" class="sub-tab-btn ${sideKey === 'B' ? 'active-red' : ''}">🔴 ĐỎ: ${escapeHtml(nameB)}</button>
+           </div>`;
+
+      const canEditViewSetLineup = canEditTeam3PositionsForSet(lv, viewSetNo);
+      const modeTabsHtml = `
+        <div class="sub-tabs-row-3">
+          <button type="button" data-sub-mode-tab="sub" class="sub-tab-btn ${rosterSheetTab === 'sub' ? 'active-mode' : ''}">☑ Thay người</button>
+          <button type="button" data-sub-mode-tab="lineup" class="sub-tab-btn ${rosterSheetTab === 'lineup' ? 'active-mode' : ''}">⚙ Sắp xếp vị trí 1-2-3</button>
+          <button type="button" data-sub-mode-tab="edit" class="sub-tab-btn ${rosterSheetTab === 'edit' ? 'active-mode' : ''}">📝 Số áo/CT</button>
+        </div>
+      `;
+
+      const setPillsHtml = `<span class="sub-set-pill active" style="cursor:default; pointer-events:none;">Hiệp ${viewSetNo} (${usedInCurSet}/3)</span>`;
+
+      let tabBodyHtml = '';
+      if (rosterSheetTab === 'lineup') {
+        const startOrdView = lv.team3StartOrderBySet?.[sideKey]?.[viewSetNo] || [0, 1, 2];
+        const posMeta = [
+          { idx: 0, title: 'SỐ 1 • PHÁT CẦU (Hàng sau)', clr: '#facc15' },
+          { idx: 1, title: 'SỐ 2 • HÀNG TRÊN PHẢI', clr: '#6ee7b7' },
+          { idx: 2, title: 'SỐ 3 • HÀNG TRÊN TRÁI', clr: '#7dd3fc' }
+        ];
+        tabBodyHtml = `
+          <div class="sub-set-pills-row">
+            ${setPillsHtml}
+            <span style="font-size:10.5px; font-weight:800; color:${canEditViewSetLineup ? '#6ee7b7' : '#fda4af'};">
+              ${canEditViewSetLineup ? '🔓 Đang 0–0 • Được phép xếp lại 1–2–3' : '🔒 Hiệp đã bắt đầu • Khóa đổi chỗ'}
+            </span>
+          </div>
           <div class="sheet-section">
-            <h4 style="color:${color};">${escapeHtml(title)}</h4>
-            <table class="mini-tbl">
+            <h4 style="color:${sideColor};">Sắp xếp vị trí xuất phát Hiệp ${viewSetNo} — ${escapeHtml(sideName)}</h4>
+            ${canEditViewSetLineup
+              ? `<div style="font-size:11px; color:#cbd5e1; margin-bottom:9px; line-height:1.4;">
+                   Chọn VĐV cho từng vị trí <strong>Số 1, Số 2, Số 3</strong> (có thể chọn bất kỳ ai trong 6 VĐV) hoặc bấm đổi cặp nhanh bên dưới.
+                 </div>`
+              : `<div style="font-size:11px; color:#fecdd3; background:rgba(136,19,55,0.45); border:1px solid rgba(244,63,94,0.55); border-radius:9px; padding:8px 10px; margin-bottom:9px; line-height:1.4;">
+                   🔒 <strong>Hiệp ${viewSetNo} đang diễn ra (hoặc đã đấu)</strong>: VĐV không được đổi chỗ tùy ý, chỉ tự động xoay vòng khi giành quyền phát cầu. Nếu thay người, VĐV mới sẽ vào <strong>đúng vị trí</strong> người ra.
+                 </div>`}
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              ${posMeta.map(pm => `
+                <div style="background:#081222; border:1px solid #243656; border-radius:10px; padding:7px 9px;">
+                  <label style="display:block; font-size:10.5px; font-weight:900; color:${pm.clr}; margin-bottom:4px;">${pm.title}</label>
+                  <select class="form-input" data-lineup-pos-sel="${pm.idx}" ${canEditViewSetLineup ? '' : 'disabled'}>
+                    ${list.map((p, pIdx) => {
+                      const tag = p.jersey ? `#${p.jersey} ` : (pIdx < 3 ? `VĐV${pIdx + 1} - ` : `DB${pIdx - 2} - `);
+                      const label = `${tag}${p.name || (pIdx < 3 ? `VĐV ${pIdx + 1}` : `Dự bị ${pIdx - 2}`)}`;
+                      return `<option value="${pIdx}" ${startOrdView[pm.idx] === pIdx ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+                    }).join('')}
+                  </select>
+                </div>
+              `).join('')}
+            </div>
+            ${canEditViewSetLineup ? `
+              <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:5px; margin-top:10px;">
+                <button type="button" class="mini-icon-btn accent" style="height:32px; font-size:11px;" data-lineup-qswap="0,1">1 ⇄ 2</button>
+                <button type="button" class="mini-icon-btn accent" style="height:32px; font-size:11px;" data-lineup-qswap="1,2">2 ⇄ 3</button>
+                <button type="button" class="mini-icon-btn accent" style="height:32px; font-size:11px;" data-lineup-qswap="0,2">1 ⇄ 3</button>
+                <button type="button" class="mini-icon-btn" style="height:32px; font-size:11px; border-color:#facc15; color:#fde047;" data-lineup-qrot="1">↻ Xoay</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } else if (rosterSheetTab === 'sub') {
+        const startSetOrd = lv.team3StartOrderBySet?.[sideKey]?.[viewSetNo] || getTeam3StartingIndices(list);
+        const ctIndices = [...startSetOrd];
+        const dbIndices = [];
+        list.forEach((p, idx) => {
+          if (!ctIndices.includes(idx)) dbIndices.push(idx);
+        });
+
+        const onBeforeByCol = [0, 1, 2].map(k => getTeam3OnCourtSetBeforeSlot(lv, sideKey, viewSetNo, k));
+
+        const renderPlayerMatrixRow = (idx, isCtGroup, seqNo) => {
+          const p = list[idx] || {};
+          const posInOrd = ord.indexOf(idx);
+          const posTag = posInOrd >= 0 ? `S${posInOrd + 1}` : (isCtGroup ? `CT${seqNo}` : `DB${seqNo}`);
+          const displayNm = p.name || (isCtGroup ? `VĐV chính thức ${seqNo}` : `Dự bị ${seqNo} (trống)`);
+          const jrTxt = p.jersey ? `<span style="color:#facc15; margin-right:3px;">#${escapeHtml(p.jersey)}</span>` : '';
+          const statusDot = p.onCourt ? '🟢' : '🟡';
+
+          const colsHtml = [0, 1, 2].map(k => {
+            const sl = slots[k] || {};
+            const isOut = sl.outIdx === idx;
+            const isIn = sl.inIdx === idx;
+            const isOnBefore = onBeforeByCol[k].has(idx);
+            let cls = 'sub-matrix-chk-btn ' + (isOnBefore ? 'hint-out' : 'hint-in');
+            let lbl = '☐';
+            if (isOut) {
+              cls = 'sub-matrix-chk-btn is-checked-out';
+              lbl = '✓ RA';
+            } else if (isIn) {
+              cls = 'sub-matrix-chk-btn is-checked-in';
+              lbl = '✓ VÀO';
+            }
+            return `
+              <td>
+                <button type="button" class="${cls}" data-sub-chk-col="${k}" data-sub-chk-pidx="${idx}" ${isCurSetLockedForSub ? 'disabled style="opacity:0.45; cursor:not-allowed;"' : ''} title="${isCurSetLockedForSub ? 'Hiệp đã kết thúc' : (isOut ? 'Bỏ chọn Ra sân' : (isIn ? 'Bỏ chọn Vào sân' : (isOnBefore ? 'Tích chọn RA SÂN ở Lần ' + (k + 1) : 'Tích chọn VÀO SÂN ở Lần ' + (k + 1))))}">
+                  ${lbl}
+                </button>
+              </td>
+            `;
+          }).join('');
+
+          return `
+            <tr>
+              <td style="text-align:left; padding:6px 7px;">
+                <div style="display:flex; align-items:center; gap:5px; min-width:0;">
+                  <span class="t3-slot-pill ${p.onCourt ? 'is-on' : 'is-res'}">${escapeHtml(posTag)}</span>
+                  <div style="min-width:0; flex:1;">
+                    <div style="font-size:12.5px; font-weight:800; color:${p.name ? '#ffffff' : '#64748b'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${jrTxt}${escapeHtml(displayNm)}</div>
+                    <div style="font-size:9.5px; font-weight:700; color:${p.onCourt ? '#6ee7b7' : '#fcd34d'};">${statusDot} ${p.onCourt ? (posInOrd >= 0 ? `Đang sân (Vị trí ${posInOrd + 1})` : 'Đang trên sân') : 'Đang dự bị'}</div>
+                  </div>
+                </div>
+              </td>
+              ${colsHtml}
+            </tr>
+          `;
+        };
+
+        const footerCellsHtml = [0, 1, 2].map(k => {
+          const sl = slots[k] || {};
+          if (sl.outIdx !== null && sl.inIdx !== null) {
+            return `<td><span class="sub-slot-foot-pill is-done">✔ ${escapeHtml(sl.score || '0:0')}</span></td>`;
+          }
+          if (sl.outIdx !== null || sl.inIdx !== null) {
+            return `<td><span class="sub-slot-foot-pill is-half">${sl.outIdx !== null ? 'Chọn Vào' : 'Chọn Ra'}</span></td>`;
+          }
+          return `<td><span class="sub-slot-foot-pill is-empty">Trống</span></td>`;
+        }).join('');
+
+        tabBodyHtml = `
+          <div class="sub-set-pills-row">
+            ${setPillsHtml}
+            <span style="font-size:10.5px; font-weight:700; color:#94a3b8;">Tích <strong style="color:#fda4af;">1 Ra</strong> + <strong style="color:#6ee7b7;">1 Vào</strong> trên cùng 1 cột</span>
+          </div>
+
+          <div class="sheet-section" style="padding:7px;">
+            <table class="sub-matrix-tbl">
               <thead>
                 <tr>
-                  <th style="width:14%;">Số áo</th>
-                  <th style="width:36%;">Họ tên VĐV</th>
-                  <th style="width:10%;">CT</th>
-                  <th>Thay H1</th>
-                  ${showH23 ? '<th>Thay H2</th><th>Thay H3</th>' : ''}
+                  <th style="text-align:left; padding-left:8px;">VĐV (${escapeHtml(sideName)})</th>
+                  <th style="width:54px;">Lần 1</th>
+                  <th style="width:54px;">Lần 2</th>
+                  <th style="width:54px;">Lần 3</th>
                 </tr>
               </thead>
               <tbody>
-                ${list.map((p, idx) => `
-                  <tr>
-                    <td><input type="text" data-rside="${sideKey}" data-ridx="${idx}" data-rfield="jersey" value="${escapeHtml(p.jersey || '')}" placeholder="Số" /></td>
-                    <td><input type="text" data-rside="${sideKey}" data-ridx="${idx}" data-rfield="name" value="${escapeHtml(p.name || '')}" placeholder="VĐV ${idx + 1}" style="text-align:left;" /></td>
-                    <td><input type="checkbox" data-rside="${sideKey}" data-ridx="${idx}" data-rfield="ct" ${p.ct ? 'checked' : ''} style="width:16px; height:16px; accent-color:#10b981;" /></td>
-                    <td><input type="text" data-rside="${sideKey}" data-ridx="${idx}" data-rfield="subH1" value="${escapeHtml(p.subH1 || '')}" placeholder="Ra/Vào" /></td>
-                    ${showH23 ? `
-                      <td><input type="text" data-rside="${sideKey}" data-ridx="${idx}" data-rfield="subH2" value="${escapeHtml(p.subH2 || '')}" placeholder="Ra/Vào" /></td>
-                      <td><input type="text" data-rside="${sideKey}" data-ridx="${idx}" data-rfield="subH3" value="${escapeHtml(p.subH3 || '')}" placeholder="Ra/Vào" /></td>
-                    ` : ''}
-                  </tr>
-                `).join('')}
+                <tr class="sub-group-sep is-ct-sep"><td colspan="4">🟢 3 VĐV Xuất phát Hiệp ${viewSetNo} (Thay vào đúng vị trí người ra)</td></tr>
+                ${ctIndices.map((idx, i) => renderPlayerMatrixRow(idx, true, i + 1)).join('')}
+                <tr class="sub-group-sep"><td colspan="4">🟡 3 VĐV Dự bị</td></tr>
+                ${dbIndices.map((idx, i) => renderPlayerMatrixRow(idx, false, i + 1)).join('')}
+              </tbody>
+              <tfoot>
+                <tr style="background:#091322;">
+                  <td style="text-align:left; padding-left:8px; font-size:10.5px; font-weight:800; color:#94a3b8;">Điểm lúc thay (H${viewSetNo})</td>
+                  ${footerCellsHtml}
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        `;
+      } else {
+        tabBodyHtml = `
+          <div class="sheet-section">
+            <h4 style="color:${sideColor};">Số áo • Tên VĐV • Tích chọn 3 Đấu thủ Chính thức (CT)</h4>
+            <div style="font-size:11px; color:#94a3b8; margin-bottom:8px;">
+              Tích <strong>CT</strong> cho 3 VĐV xuất phát đầu trận. Nếu chưa thay người trong hiệp hiện tại, thay đổi CT sẽ tự cập nhật 3 VĐV trên sân.
+            </div>
+            <table class="mini-tbl">
+              <thead>
+                <tr>
+                  <th style="width:14%;">Vị trí</th>
+                  <th style="width:16%;">Số áo</th>
+                  <th>Họ tên VĐV</th>
+                  <th style="width:12%;">CT</th>
+                  <th style="width:18%;">Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map((p, idx) => {
+                  const isOrigRes = idx >= 3;
+                  return `
+                    <tr>
+                      <td style="font-weight:900; color:${isOrigRes ? '#fcd34d' : '#7dd3fc'};">${isOrigRes ? `DB ${idx - 2}` : `VĐV ${idx + 1}`}</td>
+                      <td><input type="text" data-t3-field="jersey" data-t3-idx="${idx}" value="${escapeHtml(p.jersey || '')}" placeholder="Số" /></td>
+                      <td><input type="text" data-t3-field="name" data-t3-idx="${idx}" value="${escapeHtml(p.name || '')}" placeholder="${isOrigRes ? `Dự bị ${idx - 2}` : `VĐV ${idx + 1}`}" style="text-align:left;" /></td>
+                      <td><input type="checkbox" data-t3-field="ct" data-t3-idx="${idx}" ${p.ct ? 'checked' : ''} style="width:18px; height:18px; accent-color:#10b981; cursor:pointer;" /></td>
+                      <td style="font-size:10px; font-weight:800; color:${p.onCourt ? '#6ee7b7' : '#fcd34d'};">${p.onCourt ? '🟢 Trên sân' : '🟡 Dự bị'}</td>
+                    </tr>
+                  `;
+                }).join('')}
               </tbody>
             </table>
           </div>
         `;
-      };
+      }
 
-      body.innerHTML =
-        renderTeamTbl('A', `BÊN XANH: ${state.match.sideA?.unit || state.match.sideA?.name || ''}`, '#60a5fa') +
-        renderTeamTbl('B', `BÊN ĐỎ: ${state.match.sideB?.unit || state.match.sideB?.name || ''}`, '#fb7185');
+      body.innerHTML = sideTabsHtml + modeTabsHtml + tabBodyHtml;
 
-      body.querySelectorAll('[data-rside]').forEach(el => {
-        const evt = el.type === 'checkbox' ? 'change' : 'input';
-        el.addEventListener(evt, () => {
-          const s = el.getAttribute('data-rside');
-          const i = Number(el.getAttribute('data-ridx'));
-          const f = el.getAttribute('data-rfield');
-          state.live.roster[s][i][f] = el.type === 'checkbox' ? el.checked : el.value;
-          syncLiveToFirebase('playing');
+      body.querySelectorAll('[data-sub-side-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          rosterSheetSide = btn.getAttribute('data-sub-side-tab');
+          renderRosterSheetContent();
         });
       });
-
-      document.getElementById('rosterSheet').classList.remove('hidden');
+      body.querySelectorAll('[data-sub-mode-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          rosterSheetTab = btn.getAttribute('data-sub-mode-tab');
+          renderRosterSheetContent();
+        });
+      });
+      body.querySelectorAll('[data-sub-chk-col]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const col = Number(btn.getAttribute('data-sub-chk-col'));
+          const pIdx = Number(btn.getAttribute('data-sub-chk-pidx'));
+          toggleTeam3SubCheckbox(sideKey, viewSetNo, col, pIdx);
+        });
+      });
+      body.querySelectorAll('[data-lineup-pos-sel]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const posIdx = Number(sel.getAttribute('data-lineup-pos-sel'));
+          const pIdx = Number(sel.value);
+          setTeam3StarterAtPosBeforeSet(sideKey, viewSetNo, posIdx, pIdx);
+        });
+      });
+      body.querySelectorAll('[data-lineup-qswap]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [a, b] = btn.getAttribute('data-lineup-qswap').split(',').map(Number);
+          swapTeam3PositionsBeforeSet(sideKey, a, b, viewSetNo);
+        });
+      });
+      body.querySelector('[data-lineup-qrot]')?.addEventListener('click', () => {
+        rotateTeam3StartBeforeSet(sideKey, viewSetNo);
+      });
+      body.querySelectorAll('[data-t3-field]').forEach(el => {
+        const evt = el.type === 'checkbox' ? 'change' : 'input';
+        el.addEventListener(evt, () => {
+          const i = Number(el.getAttribute('data-t3-idx'));
+          const f = el.getAttribute('data-t3-field');
+          if (!state.live.roster?.[sideKey]?.[i]) return;
+          if (f === 'ct') {
+            state.live.roster[sideKey][i].ct = el.checked;
+            const newCt3 = getTeam3StartingIndices(state.live.roster[sideKey]);
+            [1, 2, 3].forEach(sn => {
+              if (canEditTeam3PositionsForSet(state.live, sn)) {
+                state.live.team3StartOrderBySet[sideKey][sn] = [...newCt3];
+                state.live.team3RotationsBySet[sideKey][sn] = 0;
+              }
+            });
+            applyTeam3SubsToRosterAndOrder(state.live, sideKey, lv.currentSet || 1);
+            syncLiveToFirebase(state.status === 'assigned' ? 'assigned' : 'playing');
+            renderRefereeUI();
+            renderRosterSheetContent();
+          } else {
+            state.live.roster[sideKey][i][f] = el.value;
+            syncLiveToFirebase(state.status === 'assigned' ? 'assigned' : 'playing');
+            renderRefereeUI();
+          }
+        });
+      });
     }
 
     function openReportSheet(autoFocusSubmit = false) {
@@ -4146,6 +5717,7 @@
               return `<div><strong>H${sn} Hội ý:</strong> Xanh [${escapeHtml(toSummary(sn, 'A'))}] • Đỏ [${escapeHtml(toSummary(sn, 'B'))}]</div>`;
             }).join('')}
             <div style="margin-top:4px;"><strong>Thẻ phạt (${lv.cards.length}):</strong> ${lv.cards.length ? lv.cards.map(c => `${c.type === 'RED' ? '🟥' : '🟨'} ${escapeHtml(c.teamName)} (${escapeHtml(c.jersey)} @ ${escapeHtml(c.score)})`).join('; ') : 'Không có'}</div>
+            ${(lv.subHistory && lv.subHistory.length) ? `<div style="margin-top:4px;"><strong>Thay người (${lv.subHistory.length}):</strong> ${lv.subHistory.map(s => `H${s.setNo}(${escapeHtml(s.score)}) ${s.side === 'A' ? 'Xanh' : 'Đỏ'}: ${escapeHtml(s.outName)} ➔ ${escapeHtml(s.inName)}`).join('; ')}</div>` : ''}
           </div>
         </div>
       `;
@@ -4318,6 +5890,7 @@
           },
           timeouts: lv.timeouts,
           cards: lv.cards,
+          subHistory: lv.subHistory || [],
           roster: lv.roster
         };
 
@@ -4605,11 +6178,16 @@
       if (!isCourtAuthorized || !state) return;
       swapDoublesPairOnSide('B', false);
     });
+    document.getElementById('pmEditTeam3RosterBtn')?.addEventListener('click', () => {
+      if (!isCourtAuthorized || !state) return;
+      openRosterSheet('A', 'edit');
+    });
     document.getElementById('pmStartMatchBtn').addEventListener('click', () => {
       if (!isCourtAuthorized || !state) return;
       const srv1 = state.live.serving === 'B' ? 'B' : 'A';
       state.live.firstServerSet1 = srv1;
       state.live.firstServerBySet = { s1: srv1, s2: srv1 === 'A' ? 'B' : 'A', s3: srv1 };
+      pendingTeam3Swap = null;
       state.status = 'playing';
       if (!state.live.startTime) state.live.startTime = nowHHMM();
       playBeep(880, 0.1, 0.16);
@@ -4687,7 +6265,7 @@
       renderRefereeUI();
     });
     document.getElementById('undoBtn').addEventListener('click', undoLastAction);
-    document.getElementById('rosterSheetBtn').addEventListener('click', openRosterSheet);
+    document.getElementById('rosterSheetBtn').addEventListener('click', () => openRosterSheet());
     document.getElementById('reportSheetBtn').addEventListener('click', () => openReportSheet(false));
     document.getElementById('submitResultBtn').addEventListener('click', () => openReportSheet(true));
 
@@ -4861,7 +6439,11 @@
       document.getElementById('practiceSheet').classList.remove('hidden');
     });
     document.getElementById('pracFormatSelect')?.addEventListener('change', (e) => {
-      const isDbl = e.target.value === 'double';
+      const fmt = e.target.value;
+      const isDbl = fmt === 'double';
+      const isT3 = fmt === 'team3';
+      document.getElementById('pracSimpleWrap')?.classList.toggle('hidden', isT3);
+      document.getElementById('pracTeam3Wrap')?.classList.toggle('hidden', !isT3);
       document.getElementById('pracNameA2Wrap')?.classList.toggle('hidden', !isDbl);
       document.getElementById('pracNameB2Wrap')?.classList.toggle('hidden', !isDbl);
       const lblA = document.getElementById('pracNameALbl');
@@ -4873,40 +6455,61 @@
       if (isDbl) {
         if (inpA && inpA.value === 'VĐV Xanh') inpA.value = 'VĐV Xanh 1';
         if (inpB && inpB.value === 'VĐV Đỏ') inpB.value = 'VĐV Đỏ 1';
-      } else {
+      } else if (!isT3) {
         if (inpA && inpA.value === 'VĐV Xanh 1') inpA.value = 'VĐV Xanh';
         if (inpB && inpB.value === 'VĐV Đỏ 1') inpB.value = 'VĐV Đỏ';
+      }
+      const compInp = document.getElementById('pracComp');
+      if (compInp && (!compInp.value.trim() || compInp.value.includes('giao hữu') || compInp.value.includes('Đội tuyển 3'))) {
+        compInp.value = isT3 ? 'Đội tuyển 3 nam (Đồng đội)' : (isDbl ? 'Đôi giao hữu Đá cầu' : 'Đấu giao hữu Đá cầu');
       }
     });
 
     document.getElementById('confirmPracticeBtn').addEventListener('click', () => {
       if (!isCourtAuthorized) return;
-      const isDbl = document.getElementById('pracFormatSelect')?.value === 'double';
-      const nA = document.getElementById('pracNameA').value.trim() || (isDbl ? 'VĐV Xanh 1' : 'VĐV Xanh');
-      const nA2 = document.getElementById('pracNameA2')?.value.trim() || 'VĐV Xanh 2';
-      const nB = document.getElementById('pracNameB').value.trim() || (isDbl ? 'VĐV Đỏ 1' : 'VĐV Đỏ');
-      const nB2 = document.getElementById('pracNameB2')?.value.trim() || 'VĐV Đỏ 2';
-      const comp = document.getElementById('pracComp').value.trim() || (isDbl ? 'Đôi giao hữu Đá cầu' : 'Đấu giao hữu Đá cầu');
+      const fmt = document.getElementById('pracFormatSelect')?.value || 'single';
+      const isDbl = fmt === 'double';
+      const isT3 = fmt === 'team3';
+      const comp = document.getElementById('pracComp').value.trim()
+        || (isT3 ? 'Đội tuyển 3 nam (Đồng đội)' : (isDbl ? 'Đôi giao hữu Đá cầu' : 'Đấu giao hữu Đá cầu'));
       isFreePractice = true;
       undoStack = [];
       forcedWinnerChoice = null;
       forcedWinReason = '';
       const rules = { ...RULE_PRESETS.hcm_30 };
+
+      let sideA, sideB;
+      if (isT3) {
+        const uA = document.getElementById('pracT3UnitA')?.value.trim() || 'Đội Xanh';
+        const uB = document.getElementById('pracT3UnitB')?.value.trim() || 'Đội Đỏ';
+        const pA = [1, 2, 3, 4, 5, 6].map(n => (document.getElementById(`pracT3A${n}`)?.value || '').trim());
+        const pB = [1, 2, 3, 4, 5, 6].map(n => (document.getElementById(`pracT3B${n}`)?.value || '').trim());
+        sideA = { name: uA, unit: uA, players: pA };
+        sideB = { name: uB, unit: uB, players: pB };
+      } else {
+        const nA = document.getElementById('pracNameA').value.trim() || (isDbl ? 'VĐV Xanh 1' : 'VĐV Xanh');
+        const nA2 = document.getElementById('pracNameA2')?.value.trim() || 'VĐV Xanh 2';
+        const nB = document.getElementById('pracNameB').value.trim() || (isDbl ? 'VĐV Đỏ 1' : 'VĐV Đỏ');
+        const nB2 = document.getElementById('pracNameB2')?.value.trim() || 'VĐV Đỏ 2';
+        sideA = { name: isDbl ? `${nA} - ${nA2}` : nA, unit: 'Bên Xanh', players: isDbl ? [nA, nA2] : [nA] };
+        sideB = { name: isDbl ? `${nB} - ${nB2}` : nB, unit: 'Bên Đỏ', players: isDbl ? [nB, nB2] : [nB] };
+      }
+
       const matchObj = {
         catId: 'practice',
         matchId: 'practice',
         tournamentName: 'BẤM ĐIỂM TỰ DO',
         ageGroup: '',
-        compType: isDbl ? 'double_men' : 'single_men',
+        compType: isT3 ? 'team_3_men' : (isDbl ? 'double_men' : 'single_men'),
         compLabel: comp,
-        isSingle: !isDbl,
+        isSingle: !isDbl && !isT3,
         isDouble: isDbl,
-        isTeam3: false,
+        isTeam3: isT3,
         roundName: 'Giao hữu',
         matchNo: '',
         allowDraw: false,
-        sideA: { name: isDbl ? `${nA} - ${nA2}` : nA, unit: 'Bên Xanh', players: isDbl ? [nA, nA2] : [nA] },
-        sideB: { name: isDbl ? `${nB} - ${nB2}` : nB, unit: 'Bên Đỏ', players: isDbl ? [nB, nB2] : [nB] }
+        sideA,
+        sideB
       };
       state = {
         assignmentId: `prac_${Date.now()}`,
