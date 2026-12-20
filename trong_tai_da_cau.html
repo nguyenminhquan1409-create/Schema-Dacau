@@ -1290,29 +1290,100 @@
       font-size: clamp(10.5px, 2.7vw, 12px);
     }
 
-    /* Lưới 3 ô vị trí 1-2-3 trên sân: Dọc điện thoại xếp 3 thẻ rộng hết cột; Ngang/Tablet mô phỏng sân tam giác nhìn từ trọng tài */
+    /* Lưới 3 ô vị trí 1-2-3 trên sân: Đồng bộ bố cục trực quan 2 cột x 2 hàng giống máy tính trên cả điện thoại và tablet */
     .t3-court-grid {
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: 1fr;
-      grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
       gap: 4px;
     }
+    /* Trên điện thoại (<640px): Số 1 gọn bề ngang (tên dọc mỗi chữ 1 hàng), Số 2 & Số 3 rộng hơn */
+    #leftTeam3Zone .t3-court-grid {
+      grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+    }
+    #rightTeam3Zone .t3-court-grid {
+      grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr);
+    }
+    /* Sân TRÁI hướng sang lưới ở giữa: cột trái (ngoài) = Số 1 (phát cầu), cột phải (gần lưới) = trên Số 3 (Trái), dưới Số 2 (Phải) */
+    #leftTeam3Zone .t3-pos-1 { grid-column: 1; grid-row: 1 / span 2; }
+    #leftTeam3Zone .t3-pos-3 { grid-column: 2; grid-row: 1; }
+    #leftTeam3Zone .t3-pos-2 { grid-column: 2; grid-row: 2; }
+    /* Sân PHẢI hướng sang lưới ở giữa: cột trái (gần lưới) = trên Số 2 (Phải), dưới Số 3 (Trái), cột phải (ngoài) = Số 1 (phát cầu) */
+    #rightTeam3Zone .t3-pos-2 { grid-column: 1; grid-row: 1; }
+    #rightTeam3Zone .t3-pos-3 { grid-column: 1; grid-row: 2; }
+    #rightTeam3Zone .t3-pos-1 { grid-column: 2; grid-row: 1 / span 2; }
+
     @media (min-width: 640px) {
-      .t3-court-grid {
+      #leftTeam3Zone .t3-court-grid,
+      #rightTeam3Zone .t3-court-grid {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
         gap: 5px;
       }
-      /* Sân TRÁI hướng sang lưới ở giữa: cột trái (ngoài) = Số 1 (phát cầu), cột phải (gần lưới) = trên Số 3 (Trái), dưới Số 2 (Phải) */
-      #leftTeam3Zone .t3-pos-1 { grid-column: 1; grid-row: 1 / span 2; }
-      #leftTeam3Zone .t3-pos-3 { grid-column: 2; grid-row: 1; }
-      #leftTeam3Zone .t3-pos-2 { grid-column: 2; grid-row: 2; }
-      /* Sân PHẢI hướng sang lưới ở giữa: cột trái (gần lưới) = trên Số 2 (Phải), dưới Số 3 (Trái), cột phải (ngoài) = Số 1 (phát cầu) */
-      #rightTeam3Zone .t3-pos-2 { grid-column: 1; grid-row: 1; }
-      #rightTeam3Zone .t3-pos-3 { grid-column: 1; grid-row: 2; }
-      #rightTeam3Zone .t3-pos-1 { grid-column: 2; grid-row: 1 / span 2; }
+    }
+    @media (max-width: 639px) {
+      .team3-roster-zone {
+        padding: 4px;
+        gap: 3px;
+      }
+      .t3-slot-card {
+        padding: 18px 3px 4px;
+        gap: 3px;
+        border-radius: 9px;
+      }
+      .t3-pos-tag {
+        top: 3px;
+        left: 3px;
+        font-size: 8px;
+        padding: 1px 4px;
+        letter-spacing: 0.1px;
+      }
+      #rightTeam3Zone .t3-pos-tag {
+        left: auto;
+        right: 3px;
+      }
+      .t3-swap-hint-chip {
+        top: 3px;
+        right: 3px;
+        font-size: 7.5px;
+        padding: 1px 3.5px;
+      }
+      #rightTeam3Zone .t3-swap-hint-chip {
+        right: auto;
+        left: 3px;
+      }
+      /* Vị trí Số 1 hẹp bề ngang trên điện thoại: đẩy chip Đổi xuống đáy thẻ để không đè nhãn SỐ 1 • SAU */
+      .t3-pos-1.is-editable-pos {
+        padding-bottom: 18px;
+      }
+      .t3-pos-1 .t3-swap-hint-chip,
+      #rightTeam3Zone .t3-pos-1 .t3-swap-hint-chip {
+        top: auto;
+        bottom: 3px;
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+      }
+      .t3-card-name {
+        font-size: 15px;
+        line-height: 1.15;
+      }
+      .t3-pos-1 .t3-card-name {
+        font-size: 14.5px;
+        line-height: 1.22;
+      }
+      .t3-pos-1 .dbl-role-badge {
+        height: auto;
+        padding: 2px 4px;
+        font-size: 8.5px;
+        gap: 2px;
+        border-radius: 7px;
+        max-width: 100%;
+      }
+      .t3-pos-1 .dbl-role-badge .sc-icon-sm {
+        width: 11px;
+        height: 11px;
+      }
     }
     .t3-slot-card {
       width: 100%;
@@ -4482,6 +4553,17 @@
       return `<span class="dbl-name-line">${escapeHtml(line1)}</span><span class="dbl-name-line">${escapeHtml(line2)}</span>`;
     }
 
+    function formatVerticalWordsNameHtml(fullName, jersey = '') {
+      const clean = String(fullName || '').trim().replace(/\s+/g, ' ');
+      const jr = jersey ? `#${String(jersey).trim()}` : '';
+      const words = clean ? clean.split(' ') : [];
+      const lines = [];
+      if (jr) lines.push(jr);
+      if (words.length) lines.push(...words);
+      if (!lines.length) lines.push('---');
+      return lines.map(w => `<span class="dbl-name-line">${escapeHtml(w)}</span>`).join('');
+    }
+
     function fitDoublesPlayerNames() {
       const view = document.getElementById('scoringView');
       if (!view || view.classList.contains('hidden')) return;
@@ -4493,19 +4575,63 @@
         });
       }
       if (view.classList.contains('is-team3-mode')) {
-        view.querySelectorAll('.t3-card-name').forEach(el => nodes.push(el));
+        const isNarrowMobile = window.innerWidth < 640;
+        view.querySelectorAll('.t3-card-name').forEach(el => {
+          // Vị trí Số 1 trên điện thoại hẹp bề ngang -> tự động chuyển tên dọc mỗi chữ 1 hàng; trên máy tính rộng -> hiển thị như bình thường
+          if (el.dataset.t3Pos === '1' && el.dataset.rawName !== undefined) {
+            const wantVert = isNarrowMobile ? '1' : '0';
+            if (el.dataset.isVert !== wantVert) {
+              el.innerHTML = isNarrowMobile
+                ? formatVerticalWordsNameHtml(el.dataset.rawName, el.dataset.rawJersey || '')
+                : formatDoublesPlayerNameHtml(el.dataset.rawName, el.dataset.rawJersey || '');
+              el.dataset.isVert = wantVert;
+            }
+          }
+          nodes.push(el);
+        });
       }
       nodes.forEach(el => {
         el.style.fontSize = '';
         const availW = el.clientWidth;
         if (availW <= 0) return;
+
+        // Đo chiều cao còn trống trong thẻ chứa (trừ padding và nhãn PHÁT CẦU nếu có)
+        const card = el.closest('.t3-slot-card, .dbl-slot-card');
+        let availH = 0;
+        if (card) {
+          const cs = window.getComputedStyle(card);
+          const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+          const badge = card.querySelector('.dbl-role-badge:not(.hidden)');
+          const badgeH = badge ? (badge.offsetHeight + 5) : 0;
+          availH = Math.max(20, card.clientHeight - padY - badgeH);
+        }
+
         const lines = el.querySelectorAll('.dbl-name-line');
         let maxW = 0;
         lines.forEach(sp => { if (sp.scrollWidth > maxW) maxW = sp.scrollWidth; });
+        const curH = el.scrollHeight;
+        const basePx = parseFloat(window.getComputedStyle(el).fontSize) || 16;
+
+        let scaleRatio = 1;
         if (maxW > availW) {
-          const basePx = parseFloat(window.getComputedStyle(el).fontSize) || 18;
-          const fitted = Math.max(11, Math.floor(basePx * (availW / maxW) * 0.95));
+          scaleRatio = Math.min(scaleRatio, (availW / maxW) * 0.94);
+        }
+        if (availH > 0 && curH > availH) {
+          scaleRatio = Math.min(scaleRatio, (availH / curH) * 0.94);
+        }
+
+        if (scaleRatio < 1) {
+          let fitted = Math.max(9.5, Math.floor(basePx * scaleRatio * 2) / 2);
           el.style.fontSize = `${fitted}px`;
+          // Kiểm tra lại thêm 1 vòng nếu vẫn nhô nhẹ do làm tròn font
+          let reMaxW = 0;
+          lines.forEach(sp => { if (sp.scrollWidth > reMaxW) reMaxW = sp.scrollWidth; });
+          while (fitted > 9.5 && (reMaxW > availW || (availH > 0 && el.scrollHeight > availH))) {
+            fitted = Math.max(9.5, fitted - 0.5);
+            el.style.fontSize = `${fitted}px`;
+            reMaxW = 0;
+            lines.forEach(sp => { if (sp.scrollWidth > reMaxW) reMaxW = sp.scrollWidth; });
+          }
         }
       });
     }
@@ -4737,7 +4863,7 @@
               <div class="${cardCls}" ${canEditPos ? `data-t3-tap-pos="${posIdx}" title="Chạm 2 ô để đổi vị trí Số 1–2–3 trước khi hiệp bắt đầu"` : ''}>
                 <span class="t3-pos-tag">${posLabel}</span>
                 ${swapHint}
-                <div class="t3-card-name">${formatDoublesPlayerNameHtml(pObj.name || `VĐV ${courtPosNo}`, pObj.jersey)}</div>
+                <div class="t3-card-name" data-t3-pos="${courtPosNo}" data-raw-name="${escapeHtml(pObj.name || `VĐV ${courtPosNo}`)}" data-raw-jersey="${escapeHtml(pObj.jersey || '')}" data-is-vert="${(courtPosNo === 1 && window.innerWidth < 640) ? '1' : '0'}">${(courtPosNo === 1 && window.innerWidth < 640) ? formatVerticalWordsNameHtml(pObj.name || `VĐV ${courtPosNo}`, pObj.jersey) : formatDoublesPlayerNameHtml(pObj.name || `VĐV ${courtPosNo}`, pObj.jersey)}</div>
                 ${isSlotServing ? `<span class="dbl-role-badge is-srv">${SHUTTLECOCK_SVG_SM}<span>PHÁT CẦU</span></span>` : ''}
               </div>
             `;
